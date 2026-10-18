@@ -29,6 +29,7 @@ import net.lenni0451.mcstructs_bedrock.text.components.TranslationBedrockCompone
 import net.lenni0451.mcstructs_bedrock.text.serializer.BedrockComponentSerializer;
 import net.lenni0451.mcstructs_bedrock.text.utils.BedrockTranslator;
 import net.raphimc.viabedrock.ViaBedrock;
+import net.raphimc.viabedrock.api.model.entity.ClientPlayerEntity;
 import net.raphimc.viabedrock.api.model.entity.Entity;
 import net.raphimc.viabedrock.api.model.scoreboard.ScoreboardEntry;
 import net.raphimc.viabedrock.api.model.scoreboard.ScoreboardObjective;
@@ -40,6 +41,7 @@ import net.raphimc.viabedrock.protocol.data.enums.bedrock.generated.*;
 import net.raphimc.viabedrock.protocol.data.enums.java.ObjectiveAction;
 import net.raphimc.viabedrock.protocol.data.enums.java.generated.BossEventOperationType;
 import net.raphimc.viabedrock.protocol.data.enums.java.generated.CustomChatCompletionsAction;
+import net.raphimc.viabedrock.protocol.data.enums.java.generated.GameMode;
 import net.raphimc.viabedrock.protocol.data.enums.java.generated.ObjectiveCriteriaRenderType;
 import net.raphimc.viabedrock.protocol.data.enums.java.generated.PlayerInfoUpdateAction;
 import net.raphimc.viabedrock.protocol.model.SkinData;
@@ -142,13 +144,17 @@ public final class HudPackets {
             }
 
             if (!profiles.isEmpty()) {
+                final ClientPlayerEntity clientPlayer = wrapper.user().get(EntityTracker.class).getClientPlayer();
+                final GameType levelGameType = wrapper.user().get(GameSessionStorage.class).getLevelGameType();
                 final PacketWrapper infoAddPacket = PacketWrapper.create(ClientboundPackets26_4.PLAYER_INFO_UPDATE, wrapper.user());
-                infoAddPacket.write(Types.PROFILE_ACTIONS_ENUM1_21_4, BitSets.create(8, PlayerInfoUpdateAction.ADD_PLAYER, PlayerInfoUpdateAction.UPDATE_LISTED, PlayerInfoUpdateAction.UPDATE_DISPLAY_NAME)); // actions
+                infoAddPacket.write(Types.PROFILE_ACTIONS_ENUM1_21_4, BitSets.create(8, PlayerInfoUpdateAction.ADD_PLAYER, PlayerInfoUpdateAction.UPDATE_GAME_MODE, PlayerInfoUpdateAction.UPDATE_LISTED, PlayerInfoUpdateAction.UPDATE_DISPLAY_NAME)); // actions
                 infoAddPacket.write(Types.VAR_INT, profiles.size()); // length
                 for (GameProfile profile : profiles) {
                     infoAddPacket.write(Types.UUID, profile.id()); // uuid
                     infoAddPacket.write(Types.STRING, StringUtil.encodeUuid(profile.id())); // username
                     infoAddPacket.write(Types.PROFILE_PROPERTY_ARRAY, profile.properties()); // properties
+                    final GameMode gameMode = profile.id().equals(clientPlayer.javaUuid()) ? clientPlayer.javaGameMode() : playerListStorage.getJavaGameMode(profile.id(), levelGameType);
+                    infoAddPacket.write(Types.VAR_INT, gameMode.ordinal()); // game mode
                     infoAddPacket.write(Types.BOOLEAN, true); // listed
                     infoAddPacket.write(Types.OPTIONAL_TAG, TextUtil.stringToNbt(profile.name())); // display name
                 }
