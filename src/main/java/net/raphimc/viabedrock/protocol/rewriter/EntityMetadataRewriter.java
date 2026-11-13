@@ -28,6 +28,7 @@ import com.viaversion.viaversion.api.minecraft.entitydata.EntityDataType;
 import com.viaversion.viaversion.api.type.types.version.VersionedTypes;
 import com.viaversion.viaversion.util.Key;
 import net.raphimc.viabedrock.ViaBedrock;
+import net.raphimc.viabedrock.api.model.entity.ArmadilloEntity;
 import net.raphimc.viabedrock.api.model.entity.ClientPlayerEntity;
 import net.raphimc.viabedrock.api.model.entity.Entity;
 import net.raphimc.viabedrock.api.model.entity.LivingEntity;
@@ -47,7 +48,6 @@ import net.raphimc.viabedrock.protocol.storage.EntityTracker;
 import net.raphimc.viabedrock.protocol.storage.GameSessionStorage;
 import net.raphimc.viabedrock.protocol.types.entitydata.EntityDataTypesBedrock;
 
-import java.util.Iterator;
 import java.util.List;
 import java.util.Set;
 import java.util.logging.Level;
@@ -874,10 +874,9 @@ public final class EntityMetadataRewriter {
             return;
         }
 
-        final Iterator<EntityProperty> intIterator = expectedProperties.intProperties().iterator();
-
-        for (int i : properties.intProperties().values()) {
-            final EntityProperty property = intIterator.next();
+        for (final var entry : properties.intProperties().int2IntEntrySet()) {
+            final EntityProperty property = expectedProperties.get(entry.getIntKey());
+            final int i = entry.getIntValue();
 
             if (property instanceof EntityProperty.BooleanProperty booleanProperty) {
                 final boolean value = i != 0;
@@ -913,6 +912,10 @@ public final class EntityMetadataRewriter {
 
                 ViaBedrock.getPlatform().getLogger().warning("Received int property " + integerProperty.identifier() + " for entity " + entity.type() + " with value " + value);
             } else if (property instanceof EntityProperty.EnumProperty enumProperty) {
+                if (i < 0 || i >= enumProperty.possibleValues().length) {
+                    ViaBedrock.getPlatform().getLogger().warning("Received invalid enum value " + i + " for property " + enumProperty.identifier() + " on entity " + entity.type());
+                    continue;
+                }
                 final String value = enumProperty.possibleValues()[i];
 
                 switch (enumProperty.identifier()) {
@@ -994,6 +997,13 @@ public final class EntityMetadataRewriter {
                             }
                         }
                     }
+                    case "minecraft:armadillo_state" -> {
+                        if (entity instanceof ArmadilloEntity armadillo) {
+                            armadillo.translateState(value, javaEntityData);
+                        } else {
+                            ViaBedrock.getPlatform().getLogger().warning("Received armadillo_state for non-ARMADILLO entity " + entity.type());
+                        }
+                    }
                     case "minecraft:chest_interaction" -> {
                         if (entity.javaType().is(EntityTypes26_4.COPPER_GOLEM)) {
                             final int state = switch (value) {
@@ -1038,11 +1048,11 @@ public final class EntityMetadataRewriter {
             }
         }
 
-        final Iterator<EntityProperty.FloatProperty> floatIterator = expectedProperties.floatProperties().iterator();
-
-        for (float value : properties.floatProperties().values()) {
-            final EntityProperty.FloatProperty property = floatIterator.next();
-
+        for (final var entry : properties.floatProperties().int2ObjectEntrySet()) {
+            if (!(expectedProperties.get(entry.getIntKey()) instanceof EntityProperty.FloatProperty property)) {
+                continue;
+            }
+            final float value = entry.getValue();
             ViaBedrock.getPlatform().getLogger().warning("Received float property " + property.identifier() + " for entity " + entity.type() + " with value " + value);
         }
     }
