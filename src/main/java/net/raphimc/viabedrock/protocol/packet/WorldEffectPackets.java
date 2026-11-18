@@ -60,6 +60,7 @@ import net.raphimc.viabedrock.protocol.types.BedrockTypes;
 
 import java.util.Map;
 import java.util.concurrent.ThreadLocalRandom;
+import java.util.function.IntUnaryOperator;
 import java.util.logging.Level;
 
 public final class WorldEffectPackets {
@@ -465,7 +466,7 @@ public final class WorldEffectPackets {
                             case ParticlesCrit -> javaParticle.withCount(data);
                             case ParticlesCrackBlock, ParticlesCrackBlockDown, ParticlesCrackBlockUp, ParticlesCrackBlockNorth,
                                  ParticlesCrackBlockSouth, ParticlesCrackBlockWest, ParticlesCrackBlockEast -> {
-                                final int javaBlockState = wrapper.user().get(BlockStateRewriter.class).javaId(data);
+                                final int javaBlockState = crackedBlockState(wrapper.user().get(BlockStateRewriter.class)::javaId, data);
                                 if (javaBlockState != -1) {
                                     final Particle p = new Particle(javaParticle.particle().id());
                                     p.add(Types.VAR_INT, javaBlockState); // block state
@@ -765,6 +766,15 @@ public final class WorldEffectPackets {
     }
 
     private WorldEffectPackets() {
+    }
+
+    /**
+     * Servers send a punched block's runtime id with the punched face in the top byte, for example
+     * {@code runtimeId | (face << 24)}. Hashed block ids use all 32 bits, so the full value is tried first.
+     */
+    static int crackedBlockState(final IntUnaryOperator javaId, final int data) {
+        final int javaBlockState = javaId.applyAsInt(data);
+        return javaBlockState != -1 ? javaBlockState : javaId.applyAsInt(data & 0xFFFFFF);
     }
 
 }
