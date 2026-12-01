@@ -549,10 +549,8 @@ public final class ClientPlayerPackets {
             wrapper.write(BedrockTypes.POSITION_2F, MathUtil.calculateMovementDirections(clientPlayer.authInputData(), clientPlayer.isSneaking())); // move vector
             wrapper.write(BedrockTypes.FLOAT_LE, clientPlayer.rotation().z()); // head yaw
             wrapper.write(BedrockTypes.UNSIGNED_VAR_INT, clientPlayer.authInputData().size()); // input flags count
-            for (PlayerAuthInputData inputData : PlayerAuthInputData.values()) {
-                if (clientPlayer.authInputData().contains(inputData)) {
-                    wrapper.write(BedrockTypes.VAR_INT, inputData.getValue()); // input flag
-                }
+            for (PlayerAuthInputData inputData : clientPlayer.authInputData()) {
+                wrapper.write(BedrockTypes.VAR_INT, inputData.getValue()); // input flag
             }
             wrapper.write(BedrockTypes.UNSIGNED_VAR_INT, InputMode.Mouse.getValue()); // input mode
             wrapper.write(BedrockTypes.UNSIGNED_VAR_INT, ClientPlayMode.Screen.getValue()); // play mode
