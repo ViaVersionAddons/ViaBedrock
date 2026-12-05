@@ -101,6 +101,14 @@ public final class EntityMetadataRewriter {
                         mobBitMask |= 0x01;
                     }
 
+                    if (entity.javaType().isOrHasParent(EntityTypes26_3.ABSTRACT_SKELETON)) {
+                        final boolean usingItem = bedrockFlags.contains(ActorFlags.USINGITEM) || bedrockFlags.contains(ActorFlags.CHARGING);
+                        if (usingItem || bedrockFlags.contains(ActorFlags.FACING_TARGET_TO_RANGE_ATTACK)) {
+                            mobBitMask |= 0x04;
+                        }
+                        javaEntityData.add(new EntityData(entity.getJavaEntityDataIndex(EntityDataFields.LIVING_ENTITY_FLAGS), VersionedTypes.V26_3.entityDataTypes().byteType, (byte) (usingItem ? 1 : 0)));
+                    }
+
                     javaEntityData.add(new EntityData(entity.getJavaEntityDataIndex(EntityDataFields.MOB_FLAGS), VersionedTypes.V26_3.entityDataTypes().byteType, mobBitMask));
                 }
 
