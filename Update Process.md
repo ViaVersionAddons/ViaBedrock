@@ -85,13 +85,14 @@ Proposals come from three strategies, and the report says which one produced eac
 
 ## Bedrock Edition Update
 
-1. Add new vanilla resource packs to `assets/viabedrock/data/custom/vanilla_resource_packs.json`.
-   `./gradlew generateBedrockPacks` prints the packs which are missing from that file.
-2. Download the enum metadata from a [Mojang/bedrock-protocol-docs release](https://github.com/Mojang/bedrock-protocol-docs/releases). Extract it to `run/protocol-docs` and run
+
+1. Download the enum metadata from a [Mojang/bedrock-protocol-docs release](https://github.com/Mojang/bedrock-protocol-docs/releases). Extract it to `run/protocol-docs` and run
    `./gradlew generateBedrockDataEnums`.
-3. Update manual enums.
-4. Extract the client resource packs with [brarchive-extractor](https://github.com/LPaicen/brarchive-extractor). The tools read the extracted packs from `run/client-data/resource_packs_unpacked` by
+2. Update manual enums.
+3. Extract the client resource packs with [brarchive-extractor](https://github.com/LPaicen/brarchive-extractor). The tools read the extracted packs from `run/client-data/resource_packs_unpacked` by
    default.
+4. Add new vanilla resource packs to `assets/viabedrock/data/custom/vanilla_resource_packs.json`.
+      `./gradlew generateBedrockPacks` prints the packs which are missing from that file.
 5. Update `assets/viabedrock/data` (see `Data Asset Sources.md`) and `BedrockMappingData`.
    `./gradlew generateBedrockSoundLists` and `./gradlew generateBedrockParticleList` generate the sound and particle files from the client. New block state upgrade schemas are applied to the mappings
    with

@@ -142,8 +142,8 @@ public enum ClientboundBedrockPackets implements ClientboundPacketType {
     ITEM_REGISTRY(MinecraftPacketIds.ItemRegistryPacket.getValue()),
     DEBUG_RENDERER(MinecraftPacketIds.ClientBoundDebugRendererPacket.getValue()),
     SYNC_ENTITY_PROPERTY(MinecraftPacketIds.SyncActorProperty.getValue()),
-    ADD_VOLUME_ENTITY(MinecraftPacketIds.AddVolumeEntityPacket.getValue()),
-    REMOVE_VOLUME_ENTITY(MinecraftPacketIds.RemoveVolumeEntityPacket.getValue()),
+    //ADD_VOLUME_ENTITY(MinecraftPacketIds.AddVolumeEntityPacket.getValue()),
+    //REMOVE_VOLUME_ENTITY(MinecraftPacketIds.RemoveVolumeEntityPacket.getValue()),
     SIMULATION_TYPE(MinecraftPacketIds.SimulationTypePacket.getValue()),
     NPC_DIALOGUE(MinecraftPacketIds.NpcDialoguePacket.getValue()),
     EDU_URI_RESOURCE(MinecraftPacketIds.EduUriResourcePacket.getValue()),
@@ -186,7 +186,7 @@ public enum ClientboundBedrockPackets implements ClientboundPacketType {
     PLAYER_LOCATION(MinecraftPacketIds.PlayerLocation.getValue()),
     //CAMERA_SPLINE(MinecraftPacketIds.CameraSplinePacket.getValue()),
     SYNC_WORLD_CLOCKS(MinecraftPacketIds.SyncWorldClocks.getValue()),
-    VOXEL_SHAPES(MinecraftPacketIds.VoxelShapesPacket.getValue()),
+    //VOXEL_SHAPES(MinecraftPacketIds.VoxelShapesPacket.getValue()),
     SET_PLAYER_FURNACE_OPTIONS(MinecraftPacketIds.SetPlayerFurnaceOptions.getValue()),
     RECORD_STARTED(MinecraftPacketIds.RecordStarted.getValue());
     //STONECUTTER_SET_RECIPE(MinecraftPacketIds.ClientboundStonecutterSetRecipePacket.getValue());

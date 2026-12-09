@@ -7,7 +7,7 @@ The Java data generator and its setup steps are in [generator/README.md](generat
 
 ### data/bedrock/biome_definitions.json
 
-[CloudburstMC/Data](https://github.com/CloudburstMC/Data/blob/a8a4341d7763d6eb8547cff3ca46b4153d60163d/stripped_biome_definitions.json)
+[CloudburstMC/Data](https://github.com/CloudburstMC/Data/blob/9a8789872e1d6137a301b190b453cb3b358eff6d/stripped_biome_definitions.json)
 
 ### data/bedrock/biomes.json
 
@@ -23,7 +23,7 @@ The Java data generator and its setup steps are in [generator/README.md](generat
 
 ### data/bedrock/block_palette.nbt
 
-[GeyserMC/Geyser](https://github.com/GeyserMC/Geyser/blob/fd35d5918ae8e8b6c05d91179315fa00413c1f65/core/src/main/resources/bedrock/block_palette.26_60.nbt)
+[GeyserMC/Geyser](https://github.com/GeyserMC/Geyser/blob/2f9088c2c962b17ac7dbbbe81b6f8cda3e257f4b/core/src/main/resources/bedrock/block_palette.26_70.nbt)
 
 ### data/bedrock/block_sounds.json
 
@@ -36,7 +36,7 @@ This file has been generated using `./gradlew generateBedrockSoundLists` from th
 [wiki.bedrock.dev](https://wiki.bedrock.dev/blocks/block-traits.html)
 
 ### data/bedrock/data_driven_blocks.nbt
-[CloudburstMC/Data](https://github.com/CloudburstMC/Data/blob/e5c84599b43b2670e9c22ae3d032f925a7d9590c/data_driven_blocks.nbt)
+[CloudburstMC/Data](https://github.com/CloudburstMC/Data/blob/9a8789872e1d6137a301b190b453cb3b358eff6d/data_driven_blocks.nbt)
 
 ### data/bedrock/effects.json
 
@@ -64,7 +64,7 @@ This file has been generated using `./gradlew generateBedrockParticleList` from 
 
 ### data/bedrock/runtime_item_states.json
 
-[CloudburstMC/Data](https://github.com/CloudburstMC/Data/blob/293c848098cc636a2758937fb6610b8bed1f12c5/runtime_item_states.json)
+[CloudburstMC/Data](https://github.com/CloudburstMC/Data/blob/9a8789872e1d6137a301b190b453cb3b358eff6d/runtime_item_states.json)
 
 ### data/bedrock/sounds.json
 
