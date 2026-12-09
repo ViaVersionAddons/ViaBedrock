@@ -19,9 +19,11 @@ package net.raphimc.viabedrock.protocol.data;
 
 import com.mojang.brigadier.arguments.*;
 import com.viaversion.viaversion.api.protocol.packet.PacketWrapper;
+import com.viaversion.viaversion.api.type.Types;
 import net.raphimc.viabedrock.api.brigadier.*;
 import net.raphimc.viabedrock.protocol.BedrockProtocol;
 
+import java.util.EnumMap;
 import java.util.HashMap;
 import java.util.Map;
 import java.util.function.BiConsumer;
@@ -29,97 +31,88 @@ import java.util.function.BiConsumer;
 public final class ArgumentTypeRegistry {
 
     private static final Map<Class<? extends ArgumentType<?>>, ArgumentTypeMapping> ARGUMENT_TYPES = new HashMap<>();
+    private static final Map<StringArgumentType.StringType, ArgumentTypeMapping> STRING_TYPES = new EnumMap<>(StringArgumentType.StringType.class);
 
     public static void init() {
-        if (!ARGUMENT_TYPES.isEmpty()) {
+        if (!ARGUMENT_TYPES.isEmpty() || !STRING_TYPES.isEmpty()) {
             throw new IllegalStateException("Argument types already initialized");
         }
 
-        // TODO: 26.4
-        /*
-        * register(BoolArgumentType.class, "brigadier:bool", null);
-        * register(FloatArgumentType.class, "brigadier:float", (wrapper, argumentType) -> {
-        *     final boolean hasMin = argumentType.getMinimum() != -Float.MAX_VALUE;
-        *     final boolean hasMax = argumentType.getMaximum() != Float.MAX_VALUE;
-        *     final byte flags = (byte) ((hasMin ? 1 : 0) | (hasMax ? 2 : 0));
-        *     wrapper.write(Types.BYTE, flags); // flags
-        *     if (hasMin) {
-        *         wrapper.write(Types.FLOAT, argumentType.getMinimum()); // min value
-        *     }
-        *     if (hasMax) {
-        *         wrapper.write(Types.FLOAT, argumentType.getMaximum()); // max value
-        *     }
-        * });
-        * register(DoubleArgumentType.class, "brigadier:double", (wrapper, argumentType) -> {
-        *     final boolean hasMin = argumentType.getMinimum() != -Double.MAX_VALUE;
-        *     final boolean hasMax = argumentType.getMaximum() != Double.MAX_VALUE;
-        *     final byte flags = (byte) ((hasMin ? 1 : 0) | (hasMax ? 2 : 0));
-        *     wrapper.write(Types.BYTE, flags); // flags
-        *     if (hasMin) {
-        *         wrapper.write(Types.DOUBLE, argumentType.getMinimum()); // min value
-        *     }
-        *     if (hasMax) {
-        *         wrapper.write(Types.DOUBLE, argumentType.getMaximum()); // max value
-        *     }
-        * });
-        * register(IntegerArgumentType.class, "brigadier:integer", (wrapper, argumentType) -> {
-        *     final boolean hasMin = argumentType.getMinimum() != Integer.MIN_VALUE;
-        *     final boolean hasMax = argumentType.getMaximum() != Integer.MAX_VALUE;
-        *     final byte flags = (byte) ((hasMin ? 1 : 0) | (hasMax ? 2 : 0));
-        *     wrapper.write(Types.BYTE, flags); // flags
-        *     if (hasMin) {
-        *         wrapper.write(Types.INT, argumentType.getMinimum()); // min value
-        *     }
-        *     if (hasMax) {
-        *         wrapper.write(Types.INT, argumentType.getMaximum()); // max value
-        *     }
-        * });
-        * register(LongArgumentType.class, "brigadier:long", (wrapper, argumentType) -> {
-        *     final boolean hasMin = argumentType.getMinimum() != Long.MIN_VALUE;
-        *     final boolean hasMax = argumentType.getMaximum() != Long.MAX_VALUE;
-        *     final byte flags = (byte) ((hasMin ? 1 : 0) | (hasMax ? 2 : 0));
-        *     wrapper.write(Types.BYTE, flags); // flags
-        *     if (hasMin) {
-        *         wrapper.write(Types.LONG, argumentType.getMinimum()); // min value
-        *     }
-        *     if (hasMax) {
-        *         wrapper.write(Types.LONG, argumentType.getMaximum()); // max value
-        *     }
-        * });
-        * register(StringArgumentType.class, "brigadier:string", (wrapper, argumentType) -> {
-        *     wrapper.write(Types.VAR_INT, argumentType.getType().ordinal()); // type
-        * });
-        * register(EnumArgumentType.class, "brigadier:string", (wrapper, argumentType) -> {
-        *     wrapper.write(Types.VAR_INT, StringArgumentType.StringType.SINGLE_WORD.ordinal()); // type
-        * });
-        * register(ValueArgumentType.class, "minecraft:angle", null);
-        * register(WildcardIntegerArgumentType.class, "brigadier:integer", (wrapper, argumentType) -> {
-        *     wrapper.write(Types.BYTE, (byte) 0); // flags
-        * });
-        * register(OperatorArgumentType.class, "minecraft:operation", null);
-        * register(CompareOperatorArgumentType.class, "brigadier:string", (wrapper, argumentType) -> {
-        *     wrapper.write(Types.VAR_INT, StringArgumentType.StringType.SINGLE_WORD.ordinal()); // type
-        * });
-        * register(TargetArgumentType.class, "minecraft:entity", (wrapper, argumentType) -> {
-        *     wrapper.write(Types.BYTE, (byte) 0); // flags
-        * });
-        * register(IntegerRangeArgumentType.class, "minecraft:int_range", null);
-        * register(EquipmentSlotArgumentType.class, "brigadier:string", (wrapper, argumentType) -> {
-        *     wrapper.write(Types.VAR_INT, StringArgumentType.StringType.SINGLE_WORD.ordinal()); // type
-        * });
-        * register(BlockPositionArgumentType.class, "minecraft:block_pos", null);
-        * register(PositionArgumentType.class, "minecraft:vec3", null);
-        * register(JsonArgumentType.class, "brigadier:string", (wrapper, argumentType) -> {
-        *     wrapper.write(Types.VAR_INT, StringArgumentType.StringType.GREEDY_PHRASE.ordinal()); // type
-        * });
-        * register(BlockStatesArgumentType.class, "brigadier:string", (wrapper, argumentType) -> {
-        *     wrapper.write(Types.VAR_INT, StringArgumentType.StringType.GREEDY_PHRASE.ordinal()); // type
-        * });
-         */
+        register(BoolArgumentType.class, "minecraft:bool", null);
+        register(FloatArgumentType.class, "minecraft:float", (wrapper, argumentType) -> {
+            final boolean hasMin = argumentType.getMinimum() != -Float.MAX_VALUE;
+            final boolean hasMax = argumentType.getMaximum() != Float.MAX_VALUE;
+            final byte flags = (byte) ((hasMin ? 1 : 0) | (hasMax ? 2 : 0));
+            wrapper.write(Types.BYTE, flags); // flags
+            if (hasMin) {
+                wrapper.write(Types.FLOAT, argumentType.getMinimum()); // min value
+            }
+            if (hasMax) {
+                wrapper.write(Types.FLOAT, argumentType.getMaximum()); // max value
+            }
+        });
+        register(DoubleArgumentType.class, "minecraft:double", (wrapper, argumentType) -> {
+            final boolean hasMin = argumentType.getMinimum() != -Double.MAX_VALUE;
+            final boolean hasMax = argumentType.getMaximum() != Double.MAX_VALUE;
+            final byte flags = (byte) ((hasMin ? 1 : 0) | (hasMax ? 2 : 0));
+            wrapper.write(Types.BYTE, flags); // flags
+            if (hasMin) {
+                wrapper.write(Types.DOUBLE, argumentType.getMinimum()); // min value
+            }
+            if (hasMax) {
+                wrapper.write(Types.DOUBLE, argumentType.getMaximum()); // max value
+            }
+        });
+        register(IntegerArgumentType.class, "minecraft:integer", (wrapper, argumentType) -> {
+            final boolean hasMin = argumentType.getMinimum() != Integer.MIN_VALUE;
+            final boolean hasMax = argumentType.getMaximum() != Integer.MAX_VALUE;
+            final byte flags = (byte) ((hasMin ? 1 : 0) | (hasMax ? 2 : 0));
+            wrapper.write(Types.BYTE, flags); // flags
+            if (hasMin) {
+                wrapper.write(Types.INT, argumentType.getMinimum()); // min value
+            }
+            if (hasMax) {
+                wrapper.write(Types.INT, argumentType.getMaximum()); // max value
+            }
+        });
+        register(LongArgumentType.class, "minecraft:long", (wrapper, argumentType) -> {
+            final boolean hasMin = argumentType.getMinimum() != Long.MIN_VALUE;
+            final boolean hasMax = argumentType.getMaximum() != Long.MAX_VALUE;
+            final byte flags = (byte) ((hasMin ? 1 : 0) | (hasMax ? 2 : 0));
+            wrapper.write(Types.BYTE, flags); // flags
+            if (hasMin) {
+                wrapper.write(Types.LONG, argumentType.getMinimum()); // min value
+            }
+            if (hasMax) {
+                wrapper.write(Types.LONG, argumentType.getMaximum()); // max value
+            }
+        });
+        // Since 26.4 each string mode is its own argument type
+        STRING_TYPES.put(StringArgumentType.StringType.SINGLE_WORD, mapping("minecraft:word", null));
+        STRING_TYPES.put(StringArgumentType.StringType.QUOTABLE_PHRASE, mapping("minecraft:quoted_string", null));
+        STRING_TYPES.put(StringArgumentType.StringType.GREEDY_PHRASE, mapping("minecraft:greedy_string", null));
+        register(EnumArgumentType.class, "minecraft:word", null);
+        register(ValueArgumentType.class, "minecraft:angle", null);
+        register(WildcardIntegerArgumentType.class, "minecraft:integer", (wrapper, argumentType) -> {
+            wrapper.write(Types.BYTE, (byte) 0); // flags
+        });
+        register(OperatorArgumentType.class, "minecraft:operation", null);
+        register(CompareOperatorArgumentType.class, "minecraft:word", null);
+        register(TargetArgumentType.class, "minecraft:entity", (wrapper, argumentType) -> {
+            wrapper.write(Types.BYTE, (byte) 0); // flags
+        });
+        register(IntegerRangeArgumentType.class, "minecraft:int_range", null);
+        register(EquipmentSlotArgumentType.class, "minecraft:word", null);
+        register(BlockPositionArgumentType.class, "minecraft:block_pos", null);
+        register(PositionArgumentType.class, "minecraft:vec3", (wrapper, argumentType) -> {
+            wrapper.write(Types.BOOLEAN, true); // center correct
+        });
+        register(JsonArgumentType.class, "minecraft:greedy_string", null);
+        register(BlockStatesArgumentType.class, "minecraft:greedy_string", null);
     }
 
     public static ArgumentTypeMapping getArgumentTypeMapping(final ArgumentType<?> type) {
-        final ArgumentTypeMapping value = ARGUMENT_TYPES.get(type.getClass());
+        final ArgumentTypeMapping value = type instanceof StringArgumentType stringType ? STRING_TYPES.get(stringType.getType()) : ARGUMENT_TYPES.get(type.getClass());
         if (value == null) {
             throw new IllegalArgumentException("Unknown argument type: " + type.getClass().getName());
         }
@@ -128,11 +121,15 @@ public final class ArgumentTypeRegistry {
     }
 
     private static <T extends ArgumentType<?>> void register(final Class<T> clazz, final String name, final BiConsumer<PacketWrapper, T> writer) {
+        ARGUMENT_TYPES.put(clazz, mapping(name, writer));
+    }
+
+    private static <T extends ArgumentType<?>> ArgumentTypeMapping mapping(final String name, final BiConsumer<PacketWrapper, T> writer) {
         if (!BedrockProtocol.MAPPINGS.getJavaCommandArgumentTypes().containsKey(name)) {
             throw new IllegalArgumentException("Unknown java argument type: " + name);
         }
 
-        ARGUMENT_TYPES.put(clazz, new ArgumentTypeMapping(BedrockProtocol.MAPPINGS.getJavaCommandArgumentTypes().get(name), (BiConsumer<PacketWrapper, ArgumentType<?>>) writer));
+        return new ArgumentTypeMapping(BedrockProtocol.MAPPINGS.getJavaCommandArgumentTypes().get(name), (BiConsumer<PacketWrapper, ArgumentType<?>>) writer);
     }
 
     private ArgumentTypeRegistry() {
