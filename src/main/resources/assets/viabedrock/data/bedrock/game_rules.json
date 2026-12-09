@@ -37,5 +37,6 @@
   "playersSleepingPercentage": 100,
   "projectilesCanBreakBlocks": true,
   "tntExplosionDropDecay": false,
-  "playerWaypoints": true
+  "playerWaypoints": true,
+  "invisibleArmor": false
 }
