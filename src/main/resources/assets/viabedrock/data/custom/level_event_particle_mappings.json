@@ -112,8 +112,24 @@
   "ColoredFlame": "minecraft:soul_fire_flame",
   "Sparkler": "minecraft:firework",
   "Conduit": "minecraft:nautilus",
-  "BubbleColumnUp": "minecraft:bubble_column_up",
-  "BubbleColumnDown": "minecraft:current_down",
+  "BubbleColumnUp": {
+    "particle": "minecraft:bubble_column_up",
+    "arguments": [
+      {
+        "type": "float",
+        "value": 0.0
+      }
+    ]
+  },
+  "BubbleColumnDown": {
+    "particle": "minecraft:current_down",
+    "arguments": [
+      {
+        "type": "float",
+        "value": 0.6
+      }
+    ]
+  },
   "Sneeze": null,
   "ShulkerBullet": "minecraft:end_rod",
   "Bleach": "minecraft:angry_villager",
