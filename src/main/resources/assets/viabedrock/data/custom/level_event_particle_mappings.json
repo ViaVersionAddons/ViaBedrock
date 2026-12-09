@@ -46,7 +46,7 @@
     ]
   },
   "IconCrack": "minecraft:item",
-  "SnowballPoof": "minecraft:item_snowball",
+  "SnowballPoof": null,
   "LargeExplode": "minecraft:explosion_emitter",
   "HugeExplosion": "minecraft:explosion_emitter",
   "BreezeWindExplosion": "minecraft:gust_emitter_small",

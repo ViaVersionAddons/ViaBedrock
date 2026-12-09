@@ -38,5 +38,6 @@
   "CHEST_BOAT": "minecraft:generic_9x3",
   "DECORATED_POT": null,
   "CRAFTER": "minecraft:crafter_3x3",
-  "RESERVED_CONTAINER_TYPE": null
+  "VIRTUAL_CONTAINER": null,
+  "DISC_PRESS": null
 }

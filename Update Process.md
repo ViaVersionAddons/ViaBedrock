@@ -33,7 +33,7 @@ java block state list before it is written, so a proposal is either something ja
 ./gradlew reportMappingGaps      # what is missing, stale or pointing at something java dropped
 ./gradlew reportMappingMistakes  # what loads fine but disagrees with the rest of the data
 ./gradlew syncDerivedMappings    # adds predictable block tags and potted states
-./gradlew proposeMappings        # writes block and identity proposals to run/mapping-proposals
+./gradlew proposeMappings        # writes block, item and identity proposals to run/mapping-proposals
 ./gradlew selfTestMappings       # hides each mapped block and checks the proposer reproduces it by hand
 ./gradlew applyMappingProposals  # merges the reviewed proposals into the data assets
 ./gradlew validateMappings       # checks derived data and loads the mapping data
@@ -44,9 +44,9 @@ After updating the Bedrock palette and Java registry, run `syncDerivedMappings`.
 
 Run the report and proposer. Read `run/mapping-proposals/block_states.txt`. Remove or edit incorrect entries in `run/mapping-proposals/block_states.json`. Then apply the proposals, validate the
 mappings, and review the git diff. The apply task checks proposals against the current Bedrock and Java data. Pass `--replace` only when you intend to change an existing block state mapping. For
-missing entities, effects, particles, and sounds, review `run/mapping-proposals/identifiers.json`. The proposer adds an entry only when both editions use the same identifier. Apply a reviewed category
+missing entities, effects, particles, and sounds, review `run/mapping-proposals/identifiers.json`; sound suggestions and unresolved sounds are also listed in `run/mapping-proposals/sounds.txt`. Sound proposals include exact identifier matches and common jump/land and mob/entity name conventions, so review them before applying. Apply a reviewed category
 with
-`./gradlew applyMappingProposals --args="--category=entities"`. Run `reportMappingMistakes` before applying item fixes; it records the current item IDs so the apply task can reject old proposals.
+`./gradlew applyMappingProposals --args="--category=entities"`. Run `proposeMappings` before applying item fixes; it records the current item IDs so the apply task can reject stale proposals.
 
 `reportMappingMistakes` is the other half. Everything it lists already loads, so nothing here is proof of a bug, but each finding is a mapping that disagrees with the rest of the data:
 
@@ -56,9 +56,11 @@ with
   changing.
 - `ignored-property` is a bedrock property which never changes the java state although java has a property of that name.
 
-Item suggestions land in `run/mapping-proposals/item_fixes.json` and go in with
-`./gradlew applyMappingProposals --args="--category=items"`, which only ever rewrites `java_id` and leaves
-`java_tag` and `java_name` alone.
+New Bedrock items missing from `item_mappings.json` are proposed in `run/mapping-proposals/items.json`; review
+`items.txt` and edit or remove incorrect proposals before applying them. `item_fixes.json` contains suggested
+`java_id` corrections for existing items. Apply reviewed additions and fixes with
+`./gradlew applyMappingProposals --args="--category=items"`. New item proposals are checked against the current
+Bedrock and Java item data; item fixes only rewrite `java_id`, leaving `java_tag` and `java_name` alone.
 
 Proposals come from three strategies, and the report says which one produced each block:
 

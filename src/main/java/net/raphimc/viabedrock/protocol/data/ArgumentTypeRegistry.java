@@ -36,6 +36,8 @@ public final class ArgumentTypeRegistry {
             throw new IllegalStateException("Argument types already initialized");
         }
 
+        // TODO: 26.4
+        /*
         register(BoolArgumentType.class, "brigadier:bool", null);
         register(FloatArgumentType.class, "brigadier:float", (wrapper, argumentType) -> {
             final boolean hasMin = argumentType.getMinimum() != -Float.MAX_VALUE;
@@ -113,7 +115,7 @@ public final class ArgumentTypeRegistry {
         });
         register(BlockStatesArgumentType.class, "brigadier:string", (wrapper, argumentType) -> {
             wrapper.write(Types.VAR_INT, StringArgumentType.StringType.GREEDY_PHRASE.ordinal()); // type
-        });
+        });*/
     }
 
     public static ArgumentTypeMapping getArgumentTypeMapping(final ArgumentType<?> type) {
