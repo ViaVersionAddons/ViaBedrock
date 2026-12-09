@@ -65,7 +65,7 @@ public class CommandsStorage extends StoredObject {
     private static final byte FLAG_EXECUTABLE = 1 << 2;
     private static final byte FLAG_REDIRECT = 1 << 3;
     private static final byte FLAG_CUSTOM_SUGGESTIONS = 1 << 4;
-    private static final String ASK_SERVER_SUGGESTION_TYPE = "minecraft:ask_server";
+    private static final int ASK_SERVER_SUGGESTION_TYPE = 0;
 
     public static final int RESULT_ALLOW_SEND = -1;
     public static final int RESULT_NO_OP = 0;
@@ -144,7 +144,7 @@ public class CommandsStorage extends StoredObject {
                     mapping.writer().accept(wrapper, argumentCommandNode.getType()); // argument data
                 }
                 if (argumentCommandNode.getCustomSuggestions() != null) {
-                    wrapper.write(Types.STRING, ASK_SERVER_SUGGESTION_TYPE); // custom suggestions type
+                    wrapper.write(Types.VAR_INT, ASK_SERVER_SUGGESTION_TYPE); // custom suggestions type
                 }
             }
         }

@@ -95,6 +95,7 @@ public final class PlayPackets {
                         }
                     }
                 });
+                create(Types.VAR_INT, 0); // properties
             }
         });
         protocol.registerClientbound(ClientboundBedrockPackets.GAME_RULES_CHANGED, null, wrapper -> {
