@@ -22,7 +22,7 @@ public enum ItemStackRequestActionType {
     CraftRecipeOptional(15),
     CraftRepairAndDisenchant(16),
     CraftLoom(17),
-    CraftReservedAction(18),
+    CraftDiscPress(18),
     CraftNonImplemented(19),
     CraftResults(20),
     ;

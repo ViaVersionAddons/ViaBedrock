@@ -10,7 +10,8 @@ public enum InputMode {
     Mouse(1),
     Touch(2),
     GamePad(3),
-    Count(5),
+    GamePadAndMouse(5),
+    Count(6),
     ;
 
     private static final Int2ObjectMap<InputMode> BY_VALUE = new Int2ObjectOpenHashMap<>();

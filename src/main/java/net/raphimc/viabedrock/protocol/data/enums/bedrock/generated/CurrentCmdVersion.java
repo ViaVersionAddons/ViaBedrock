@@ -53,8 +53,10 @@ public enum CurrentCmdVersion {
     LocateStructureOutput(42),
     PostBlockFlattening(43),
     TestForBlockCommandDoesNotIgnoreBlockState(44),
-    Count(56),
-    Latest(55),
+    GameTestRunSetMultiTag(56),
+    SameActorBlockReplacementRetainsItemsFix(57),
+    Count(58),
+    Latest(57),
     ;
 
     private static final Int2ObjectMap<CurrentCmdVersion> BY_VALUE = new Int2ObjectOpenHashMap<>();

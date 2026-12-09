@@ -68,7 +68,7 @@ public enum PlayerAuthInputData {
     SneakReleasedRaw(62),
     SneakPressedRaw(63),
     SneakCurrentRaw(64),
-    InternalUpdate(65),
+    SwapOffhand(65),
     ;
 
     private static final Int2ObjectMap<PlayerAuthInputData> BY_VALUE = new Int2ObjectOpenHashMap<>();
