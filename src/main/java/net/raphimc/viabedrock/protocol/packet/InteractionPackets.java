@@ -81,6 +81,11 @@ public final class InteractionPackets {
             return true;
         }
 
+        if (action == PlayerActionAction.CANCEL_USE_ITEM) {
+            // Bedrock has no transaction for this, and a release would fire bows and tridents
+            return true;
+        }
+
         if (action != PlayerActionAction.DROP_ITEM && action != PlayerActionAction.DROP_ALL_ITEMS) {
             return false;
         }
