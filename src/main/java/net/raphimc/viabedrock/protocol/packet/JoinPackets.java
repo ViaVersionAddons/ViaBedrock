@@ -567,7 +567,6 @@ public final class JoinPackets {
         joinGame.write(Types.STRING, chunkTracker.getDimension().getKey()); // dimension name
         joinGame.write(Types.VAR_INT, clientPlayer.javaGameMode().ordinal()); // game mode
         joinGame.write(Types.OPTIONAL_VAR_INT, null); // previous game mode
-        joinGame.write(Types.BOOLEAN, false); // is debug
         joinGame.write(Types.BOOLEAN, gameSession.isFlatGenerator()); // is flat
         joinGame.write(Types.OPTIONAL_GLOBAL_POSITION, null); // last death location
         joinGame.write(Types.VAR_INT, 0); // portal cooldown
