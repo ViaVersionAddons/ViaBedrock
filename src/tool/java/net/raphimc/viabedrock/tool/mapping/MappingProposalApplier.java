@@ -60,7 +60,8 @@ public final class MappingProposalApplier {
         final List<IdentifierChanges> identifierChanges = prepareIdentifierChanges(categories, replace);
 
         if (itemChanges != null) {
-            System.out.println("item java_ids changed " + itemChanges.count());
+            System.out.println("item java_ids changed " + itemChanges.fixed());
+            System.out.println("item mappings added " + itemChanges.added());
         }
         if (blockChanges != null) {
             System.out.println("added    " + blockChanges.added());
@@ -78,7 +79,7 @@ public final class MappingProposalApplier {
         if (blockChanges != null && blockChanges.changed()) {
             ToolPaths.writeJson(ToolPaths.CUSTOM_DATA.resolve("blockstate_mappings.json"), GsonUtil.sort(blockChanges.mappings()));
         }
-        if (itemChanges != null && itemChanges.count() > 0) {
+        if (itemChanges != null && (itemChanges.fixed() > 0 || itemChanges.added() > 0)) {
             ToolPaths.writeString(ToolPaths.CUSTOM_DATA.resolve("item_mappings.json"), itemChanges.content());
         }
         for (IdentifierChanges changes : identifierChanges) {
@@ -192,7 +193,8 @@ public final class MappingProposalApplier {
     }
 
     /**
-     * The item fixes are keyed by the bedrock item and the place the java_id sits.
+     * Item fixes are keyed by the bedrock item and the place the java_id sits. New item definitions are merged as
+     * separate top-level entries so the existing hand-formatted mappings are not reflowed.
      * <p>
      * They are applied to the text of the file rather than by reading and writing it back as json, because parts of
      * it are hand formatted on one line and a round trip would reflow them. This way the diff is the changed java_ids
@@ -208,17 +210,16 @@ public final class MappingProposalApplier {
 
         String content = Files.readString(itemsFile);
         final Map<String, String> fixes = MappingProposer.readProposals(fixesFile);
-        if (fixes.isEmpty()) {
-            return new ItemChanges(content, 0);
-        }
-        if (!Files.exists(MappingProposer.OUTPUT_DIR.resolve("item_fixes_expected.json"))) {
+        if (!fixes.isEmpty() && !Files.exists(MappingProposer.OUTPUT_DIR.resolve("item_fixes_expected.json"))) {
             throw new IllegalStateException("Item proposals have no source snapshot. Run ./gradlew reportMappingMistakes again.");
         }
-        final Map<String, String> expectedIds = MappingProposer.readProposals(MappingProposer.OUTPUT_DIR.resolve("item_fixes_expected.json"));
+        final Map<String, String> expectedIds = fixes.isEmpty() ? Map.of()
+            : MappingProposer.readProposals(MappingProposer.OUTPUT_DIR.resolve("item_fixes_expected.json"));
         final JsonObject mappings = JsonParser.parseString(content).getAsJsonObject();
-        final Set<String> javaItems = new MappingAssets().javaNamespaced("items");
+        final MappingAssets assets = new MappingAssets();
+        final Set<String> javaItems = assets.javaNamespaced("items");
 
-        int applied = 0;
+        int fixed = 0;
         for (Map.Entry<String, String> fix : fixes.entrySet()) {
             if (!javaItems.contains(fix.getValue())) {
                 throw new IllegalStateException("Java has no proposed item " + fix.getValue());
@@ -238,10 +239,79 @@ public final class MappingProposalApplier {
                 throw new IllegalStateException("Item mapping changed since the proposal was made: " + fix.getKey());
             }
             content = replaceJavaId(content, parts[0], currentJavaId, fix.getValue());
-            applied++;
+            fixed++;
         }
 
-        return new ItemChanges(content, applied);
+        final Path proposalsFile = MappingProposer.OUTPUT_DIR.resolve("items.json");
+        final JsonObject itemProposals = Files.exists(proposalsFile)
+            ? JsonParser.parseString(Files.readString(proposalsFile)).getAsJsonObject() : new JsonObject();
+        final Set<String> bedrockItems = assets.bedrockItems();
+        final Set<String> bedrockBlockItems = assets.bedrockBlockItems(net.raphimc.viabedrock.protocol.data.ProtocolConstants.LAST_BLOCK_ITEM_ID);
+        final Map<String, List<BlockState>> bedrockStatesByIdentifier = new HashMap<>();
+        for (net.raphimc.viabedrock.api.model.BedrockBlockState state : assets.bedrockBlockStates()) {
+            bedrockStatesByIdentifier.computeIfAbsent(state.namespacedIdentifier(), key -> new ArrayList<>()).add(state);
+        }
+        for (Map.Entry<String, JsonElement> proposal : itemProposals.entrySet()) {
+            final String identifier = proposal.getKey();
+            if (!bedrockItems.contains(identifier)) {
+                throw new IllegalStateException("Bedrock no longer has proposed item " + identifier);
+            }
+            if (mappings.has(identifier)) {
+                throw new IllegalStateException("Item mapping already exists for proposed item " + identifier + ". Regenerate proposals.");
+            }
+            final JsonObject definition = proposal.getValue().getAsJsonObject();
+            final boolean blockItem = bedrockBlockItems.contains(identifier);
+            if (definition.has("block") != blockItem || definition.has("meta") == blockItem) {
+                throw new IllegalStateException("Wrong mapping type for proposed item " + identifier);
+            }
+            final JsonObject mappingEntries = definition.getAsJsonObject(blockItem ? "block" : "meta");
+            if (mappingEntries.isEmpty() || (!blockItem && !mappingEntries.has(""))) {
+                throw new IllegalStateException("Incomplete mapping proposal for item " + identifier);
+            }
+            for (Map.Entry<String, JsonElement> mapping : mappingEntries.entrySet()) {
+                final JsonObject data = mapping.getValue().getAsJsonObject();
+                if (!data.has("java_id") || !javaItems.contains(Key.namespaced(data.get("java_id").getAsString()))) {
+                    throw new IllegalStateException("Invalid Java item in proposal for " + identifier + " at " + mapping.getKey());
+                }
+                if (blockItem) {
+                    final BlockState pattern = BlockState.fromString(mapping.getKey());
+                    final boolean matchesPalette = bedrockStatesByIdentifier.getOrDefault(identifier, List.of()).stream()
+                        .anyMatch(state -> state.properties().entrySet().containsAll(pattern.properties().entrySet()));
+                    if (!pattern.namespacedIdentifier().equals(identifier) || !matchesPalette) {
+                        throw new IllegalStateException("Invalid Bedrock block state in item proposal: " + mapping.getKey());
+                    }
+                }
+            }
+            mappings.add(identifier, definition);
+        }
+        content = appendItemMappings(content, itemProposals);
+        return new ItemChanges(content, fixed, itemProposals.size());
+    }
+
+    private static String appendItemMappings(final String content, final JsonObject additions) {
+        if (additions.isEmpty()) {
+            return content;
+        }
+        final String trimmed = content.stripTrailing();
+        final int closingBrace = trimmed.lastIndexOf('}');
+        if (closingBrace == -1) {
+            throw new IllegalStateException("Could not find the end of the item mappings JSON");
+        }
+        final boolean hasExistingEntries = !JsonParser.parseString(trimmed).getAsJsonObject().entrySet().isEmpty();
+        final StringBuilder appended = new StringBuilder(trimmed.substring(0, closingBrace).stripTrailing());
+        if (hasExistingEntries) {
+            appended.append(',');
+        }
+        appended.append('\n');
+        int index = 0;
+        for (Map.Entry<String, JsonElement> addition : additions.entrySet()) {
+            if (index++ > 0) {
+                appended.append(",\n");
+            }
+            appended.append("  ").append(GsonUtil.getGson().toJson(addition.getKey())).append(": ")
+                .append(GsonUtil.getGson().toJson(addition.getValue()).replace("\n", "\n  "));
+        }
+        return appended.append('\n').append('}').toString();
     }
 
     private static String replaceJavaId(final String content, final String bedrockIdentifier, final String oldJavaId, final String newJavaId) {
@@ -265,7 +335,7 @@ public final class MappingProposalApplier {
     private MappingProposalApplier() {
     }
 
-    private record ItemChanges(String content, int count) {
+    private record ItemChanges(String content, int fixed, int added) {
     }
 
     private record BlockChanges(JsonObject mappings, int before, int added, int replaced, int removed) {

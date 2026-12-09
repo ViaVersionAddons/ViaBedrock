@@ -16204,31 +16204,234 @@
       }
     }
   },
-  "minecraft:disc_press": {
+  "minecraft:brittle_ice": {
     "block": {
-      "minecraft:disc_press": {
-        "java_id": "minecraft:stonecutter"
+      "minecraft:brittle_ice": {
+        "java_id": "minecraft:brittle_ice"
+      }
+    }
+  },
+  "minecraft:calcite_double_slab": {
+    "block": {
+      "minecraft:calcite_double_slab": {
+        "java_id": "minecraft:calcite_slab"
+      }
+    }
+  },
+  "minecraft:calcite_pillar": {
+    "block": {
+      "minecraft:calcite_pillar": {
+        "java_id": "minecraft:calcite_pillar"
+      }
+    }
+  },
+  "minecraft:calcite_slab": {
+    "block": {
+      "minecraft:calcite_slab": {
+        "java_id": "minecraft:calcite_slab"
+      }
+    }
+  },
+  "minecraft:calcite_stairs": {
+    "block": {
+      "minecraft:calcite_stairs": {
+        "java_id": "minecraft:calcite_stairs"
+      }
+    }
+  },
+  "minecraft:calcite_wall": {
+    "block": {
+      "minecraft:calcite_wall": {
+        "java_id": "minecraft:calcite_wall"
+      }
+    }
+  },
+  "minecraft:chiseled_packed_ice": {
+    "block": {
+      "minecraft:chiseled_packed_ice": {
+        "java_id": "minecraft:chiseled_packed_ice"
+      }
+    }
+  },
+  "minecraft:chiseled_soulshale": {
+    "block": {
+      "minecraft:chiseled_soulshale": {
+        "java_id": "minecraft:chiseled_soulshale"
       }
     }
   },
   "minecraft:frostbite_spawn_egg": {
     "meta": {
       "": {
-        "java_id": "minecraft:stray_spawn_egg"
+        "java_id": "minecraft:frostbite_spawn_egg"
+      }
+    }
+  },
+  "minecraft:ice_ball": {
+    "meta": {
+      "": {
+        "java_id": "minecraft:ice_ball"
       }
     }
   },
   "minecraft:ice_crystal": {
-    "block": {
-      "minecraft:ice_crystal": {
-        "java_id": "minecraft:amethyst_cluster"
+    "meta": {
+      "": {
+        "java_id": "minecraft:ice_crystal"
       }
     }
   },
   "minecraft:icicle": {
+    "meta": {
+      "": {
+        "java_id": "minecraft:icicle"
+      }
+    }
+  },
+  "minecraft:music_disc_flurry": {
+    "meta": {
+      "": {
+        "java_id": "minecraft:music_disc_flurry"
+      }
+    }
+  },
+  "minecraft:packed_ice_brick_double_slab": {
     "block": {
-      "minecraft:icicle": {
-        "java_id": "minecraft:pointed_dripstone"
+      "minecraft:packed_ice_brick_double_slab": {
+        "java_id": "minecraft:packed_ice_brick_slab"
+      }
+    }
+  },
+  "minecraft:packed_ice_brick_slab": {
+    "block": {
+      "minecraft:packed_ice_brick_slab": {
+        "java_id": "minecraft:packed_ice_brick_slab"
+      }
+    }
+  },
+  "minecraft:packed_ice_brick_stairs": {
+    "block": {
+      "minecraft:packed_ice_brick_stairs": {
+        "java_id": "minecraft:packed_ice_brick_stairs"
+      }
+    }
+  },
+  "minecraft:packed_ice_brick_wall": {
+    "block": {
+      "minecraft:packed_ice_brick_wall": {
+        "java_id": "minecraft:packed_ice_brick_wall"
+      }
+    }
+  },
+  "minecraft:packed_ice_bricks": {
+    "block": {
+      "minecraft:packed_ice_bricks": {
+        "java_id": "minecraft:packed_ice_bricks"
+      }
+    }
+  },
+  "minecraft:polished_calcite": {
+    "block": {
+      "minecraft:polished_calcite": {
+        "java_id": "minecraft:polished_calcite"
+      }
+    }
+  },
+  "minecraft:polished_calcite_brick_double_slab": {
+    "block": {
+      "minecraft:polished_calcite_brick_double_slab": {
+        "java_id": "minecraft:polished_calcite_brick_slab"
+      }
+    }
+  },
+  "minecraft:polished_calcite_brick_slab": {
+    "block": {
+      "minecraft:polished_calcite_brick_slab": {
+        "java_id": "minecraft:polished_calcite_brick_slab"
+      }
+    }
+  },
+  "minecraft:polished_calcite_brick_stairs": {
+    "block": {
+      "minecraft:polished_calcite_brick_stairs": {
+        "java_id": "minecraft:polished_calcite_brick_stairs"
+      }
+    }
+  },
+  "minecraft:polished_calcite_brick_wall": {
+    "block": {
+      "minecraft:polished_calcite_brick_wall": {
+        "java_id": "minecraft:polished_calcite_brick_wall"
+      }
+    }
+  },
+  "minecraft:polished_calcite_bricks": {
+    "block": {
+      "minecraft:polished_calcite_bricks": {
+        "java_id": "minecraft:polished_calcite_bricks"
+      }
+    }
+  },
+  "minecraft:polished_calcite_double_slab": {
+    "block": {
+      "minecraft:polished_calcite_double_slab": {
+        "java_id": "minecraft:polished_calcite_slab"
+      }
+    }
+  },
+  "minecraft:polished_calcite_slab": {
+    "block": {
+      "minecraft:polished_calcite_slab": {
+        "java_id": "minecraft:polished_calcite_slab"
+      }
+    }
+  },
+  "minecraft:polished_calcite_stairs": {
+    "block": {
+      "minecraft:polished_calcite_stairs": {
+        "java_id": "minecraft:polished_calcite_stairs"
+      }
+    }
+  },
+  "minecraft:polished_calcite_wall": {
+    "block": {
+      "minecraft:polished_calcite_wall": {
+        "java_id": "minecraft:polished_calcite_wall"
+      }
+    }
+  },
+  "minecraft:snow_brick_double_slab": {
+    "block": {
+      "minecraft:snow_brick_double_slab": {
+        "java_id": "minecraft:snow_brick_slab"
+      }
+    }
+  },
+  "minecraft:snow_brick_slab": {
+    "block": {
+      "minecraft:snow_brick_slab": {
+        "java_id": "minecraft:snow_brick_slab"
+      }
+    }
+  },
+  "minecraft:snow_brick_stairs": {
+    "block": {
+      "minecraft:snow_brick_stairs": {
+        "java_id": "minecraft:snow_brick_stairs"
+      }
+    }
+  },
+  "minecraft:snow_brick_wall": {
+    "block": {
+      "minecraft:snow_brick_wall": {
+        "java_id": "minecraft:snow_brick_wall"
+      }
+    }
+  },
+  "minecraft:snow_bricks": {
+    "block": {
+      "minecraft:snow_bricks": {
+        "java_id": "minecraft:snow_bricks"
       }
     }
   }

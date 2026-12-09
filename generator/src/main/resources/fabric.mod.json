@@ -5,7 +5,7 @@
   "name": "ViaBedrock Data Generator",
   "description": "Dumps Java Edition data used by ViaBedrock.",
   "license": "GPL-3.0-only",
-  "environment": "client",
+  "environment": "*",
   "entrypoints": {
     "main": [
       "net.raphimc.viabedrock.generator.ViaBedrockDataGenerator"
