@@ -31,7 +31,7 @@ import com.viaversion.nbt.tag.Tag;
 import com.viaversion.viaversion.api.Via;
 import com.viaversion.viaversion.api.data.MappingDataBase;
 import com.viaversion.viaversion.api.minecraft.Particle;
-import com.viaversion.viaversion.api.minecraft.entities.EntityTypes26_3;
+import com.viaversion.viaversion.api.minecraft.entities.EntityTypes26_4;
 import com.viaversion.viaversion.api.minecraft.item.StructuredItem;
 import com.viaversion.viaversion.api.type.Types;
 import com.viaversion.viaversion.api.type.types.version.VersionedTypes;
@@ -125,10 +125,10 @@ public class BedrockMappingData extends MappingDataBase {
     private BiMap<String, Integer> bedrockEntities;
     private Map<ActorDataIds, DataItemType> bedrockEntityDataTypes;
     private Map<ActorFlags, String> bedrockEntityFlagMoLangQueries;
-    private Map<String, EntityTypes26_3> bedrockToJavaEntities;
+    private Map<String, EntityTypes26_4> bedrockToJavaEntities;
     private BiMap<String, Integer> javaBlockEntities;
     private BiMap<String, Integer> javaEntityAttributes;
-    private Map<EntityTypes26_3, List<String>> javaEntityDataFields;
+    private Map<EntityTypes26_4, List<String>> javaEntityDataFields;
 
     // Entity Effects
     private BiMap<String, Integer> javaEffects;
@@ -647,8 +647,8 @@ public class BedrockMappingData extends MappingDataBase {
                     continue;
                 }
                 final String javaIdentifier = entry.getValue().getAsString();
-                EntityTypes26_3 javaEntityType = null;
-                for (EntityTypes26_3 type : EntityTypes26_3.values()) {
+                EntityTypes26_4 javaEntityType = null;
+                for (EntityTypes26_4 type : EntityTypes26_4.values()) {
                     if (!type.isAbstractType() && type.identifier().equals(javaIdentifier)) {
                         javaEntityType = type;
                         break;
@@ -678,17 +678,17 @@ public class BedrockMappingData extends MappingDataBase {
             }
 
             final JsonObject javaEntityDataFieldsJson = this.readJson("java/entity_data_fields.json");
-            this.javaEntityDataFields = new EnumMap<>(EntityTypes26_3.class);
+            this.javaEntityDataFields = new EnumMap<>(EntityTypes26_4.class);
             for (Map.Entry<String, JsonElement> entry : javaEntityDataFieldsJson.entrySet()) {
-                if (EnumUtil.getEnumConstantOrNull(EntityTypes26_3.class, entry.getKey()) == null) {
+                if (EnumUtil.getEnumConstantOrNull(EntityTypes26_4.class, entry.getKey()) == null) {
                     throw new RuntimeException("Unknown java entity type: " + entry.getKey());
                 }
             }
-            for (final EntityTypes26_3 realType : EntityTypes26_3.values()) {
+            for (final EntityTypes26_4 realType : EntityTypes26_4.values()) {
                 if (realType.isAbstractType()) {
                     continue;
                 }
-                EntityTypes26_3 type = realType;
+                EntityTypes26_4 type = realType;
                 final List<String> allEntityTypeFields = new ArrayList<>();
                 do {
                     final JsonArray entityTypeFieldsJson = javaEntityDataFieldsJson.getAsJsonArray(type.name());
@@ -703,7 +703,7 @@ public class BedrockMappingData extends MappingDataBase {
                         }
                         allEntityTypeFields.addAll(0, entityTypeFields);
                     }
-                } while ((type = (EntityTypes26_3) type.getParent()) != null);
+                } while ((type = (EntityTypes26_4) type.getParent()) != null);
                 this.javaEntityDataFields.put(realType, allEntityTypeFields);
             }
         }
@@ -1177,7 +1177,7 @@ public class BedrockMappingData extends MappingDataBase {
         return this.bedrockEntityFlagMoLangQueries;
     }
 
-    public Map<String, EntityTypes26_3> getBedrockToJavaEntities() {
+    public Map<String, EntityTypes26_4> getBedrockToJavaEntities() {
         return this.bedrockToJavaEntities;
     }
 
@@ -1189,7 +1189,7 @@ public class BedrockMappingData extends MappingDataBase {
         return this.javaEntityAttributes;
     }
 
-    public Map<EntityTypes26_3, List<String>> getJavaEntityDataFields() {
+    public Map<EntityTypes26_4, List<String>> getJavaEntityDataFields() {
         return this.javaEntityDataFields;
     }
 
@@ -1332,7 +1332,7 @@ public class BedrockMappingData extends MappingDataBase {
                         if (!this.javaItems.containsKey(identifier)) {
                             throw new IllegalStateException("Unknown java item: " + identifier);
                         }
-                        particle.add(VersionedTypes.V26_3.item, new StructuredItem(this.javaItems.get(identifier), 1, ProtocolConstants.createStructuredDataContainer()));
+                        particle.add(VersionedTypes.V26_4.item, new StructuredItem(this.javaItems.get(identifier), 1, ProtocolConstants.createStructuredDataContainer()));
                     }
                     default -> throw new IllegalStateException("Unknown particle argument type: " + type);
                 }

@@ -96,7 +96,7 @@ This file can be dumped from a vanilla server with the Fabric mod in `generator`
 
 ### data/java/via_mappings.json
 
-[ViaVersion/Mappings](https://github.com/ViaVersion/Mappings/blob/e999640a3742e87080972cf13b15e329d5fada32/mappings/mapping-26.3.json)
+[ViaVersion/Mappings](https://github.com/ViaVersion/Mappings/blob/82f80f65074f2a189ed7d324b2d683bd71e862a9/mappings/mapping-26.4.json)
 
 ### block_state_upgrade_schema/*
 

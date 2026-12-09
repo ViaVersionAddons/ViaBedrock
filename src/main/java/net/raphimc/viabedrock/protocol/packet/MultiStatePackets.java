@@ -22,8 +22,8 @@ import com.viaversion.viaversion.api.protocol.remapper.PacketHandler;
 import com.viaversion.viaversion.api.type.Types;
 import com.viaversion.viaversion.protocols.base.ClientboundLoginPackets;
 import com.viaversion.viaversion.protocols.v1_21_7to1_21_9.packet.ServerboundConfigurationPackets1_21_9;
-import com.viaversion.viaversion.protocols.v26_2to26_3.packet.ClientboundConfigurationPackets26_3;
-import com.viaversion.viaversion.protocols.v26_2to26_3.packet.ClientboundPackets26_3;
+import com.viaversion.viaversion.protocols.v26_3to26_4.packet.ClientboundConfigurationPackets26_4;
+import com.viaversion.viaversion.protocols.v26_3to26_4.packet.ClientboundPackets26_4;
 import com.viaversion.viaversion.protocols.v26_2to26_3.packet.ServerboundPackets26_3;
 import com.viaversion.viaversion.util.Key;
 import net.lenni0451.mcstructs_bedrock.text.utils.BedrockTranslator;
@@ -141,17 +141,17 @@ public final class MultiStatePackets {
 
     public static void register(final BedrockProtocol protocol) {
         protocol.registerClientboundTransition(ClientboundBedrockPackets.DISCONNECT,
-            ClientboundPackets26_3.DISCONNECT, DISCONNECT_HANDLER,
+            ClientboundPackets26_4.DISCONNECT, DISCONNECT_HANDLER,
             ClientboundLoginPackets.LOGIN_DISCONNECT, DISCONNECT_HANDLER,
-            ClientboundConfigurationPackets26_3.DISCONNECT, DISCONNECT_HANDLER
+            ClientboundConfigurationPackets26_4.DISCONNECT, DISCONNECT_HANDLER
         );
         protocol.registerClientboundTransition(ClientboundBedrockPackets.PACKET_VIOLATION_WARNING,
-            ClientboundPackets26_3.DISCONNECT, PACKET_VIOLATION_WARNING_HANDLER,
+            ClientboundPackets26_4.DISCONNECT, PACKET_VIOLATION_WARNING_HANDLER,
             ClientboundLoginPackets.LOGIN_DISCONNECT, PACKET_VIOLATION_WARNING_HANDLER,
-            ClientboundConfigurationPackets26_3.DISCONNECT, PACKET_VIOLATION_WARNING_HANDLER
+            ClientboundConfigurationPackets26_4.DISCONNECT, PACKET_VIOLATION_WARNING_HANDLER
         );
         protocol.registerClientboundTransition(ClientboundBedrockPackets.NETWORK_STACK_LATENCY,
-            ClientboundPackets26_3.PING, NETWORK_STACK_LATENCY_HANDLER,
+            ClientboundPackets26_4.PING, NETWORK_STACK_LATENCY_HANDLER,
             State.LOGIN, (PacketHandler) wrapper -> {
                 NETWORK_STACK_LATENCY_HANDLER.handle(wrapper);
                 if (!wrapper.isCancelled()) {
@@ -164,7 +164,7 @@ public final class MultiStatePackets {
                     }
                 }
             },
-            ClientboundConfigurationPackets26_3.PING, NETWORK_STACK_LATENCY_HANDLER
+            ClientboundConfigurationPackets26_4.PING, NETWORK_STACK_LATENCY_HANDLER
         );
 
         protocol.registerServerbound(ServerboundPackets26_3.PONG, ServerboundBedrockPackets.NETWORK_STACK_LATENCY, PONG_HANDLER);
