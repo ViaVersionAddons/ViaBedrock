@@ -26,7 +26,7 @@ import com.viaversion.viaversion.api.minecraft.Particle;
 import com.viaversion.viaversion.api.protocol.packet.PacketWrapper;
 import com.viaversion.viaversion.api.type.Types;
 import com.viaversion.viaversion.api.type.types.version.VersionedTypes;
-import com.viaversion.viaversion.protocols.v26_2to26_3.packet.ClientboundPackets26_3;
+import com.viaversion.viaversion.protocols.v26_3to26_4.packet.ClientboundPackets26_4;
 import com.viaversion.viaversion.util.Key;
 import net.raphimc.viabedrock.ViaBedrock;
 import net.raphimc.viabedrock.api.model.BlockState;
@@ -112,7 +112,7 @@ public final class WorldEffectPackets {
          *     wrapper.cancel();
          *     // TODO: Server handle based sound manager
          * });*/
-        protocol.registerClientbound(ClientboundBedrockPackets.PLAY_SOUND, ClientboundPackets26_3.SOUND, wrapper -> {
+        protocol.registerClientbound(ClientboundBedrockPackets.PLAY_SOUND, ClientboundPackets26_4.SOUND, wrapper -> {
             final String name = wrapper.read(BedrockTypes.STRING); // sound name
             final BlockPosition position = wrapper.read(BedrockTypes.BLOCK_POSITION); // position
             final float volume = wrapper.read(BedrockTypes.FLOAT_LE); // volume
@@ -142,7 +142,7 @@ public final class WorldEffectPackets {
             wrapper.write(Types.FLOAT, pitch); // pitch
             wrapper.write(Types.LONG, ThreadLocalRandom.current().nextLong()); // seed
         });
-        protocol.registerClientbound(ClientboundBedrockPackets.STOP_SOUND, ClientboundPackets26_3.STOP_SOUND, wrapper -> {
+        protocol.registerClientbound(ClientboundBedrockPackets.STOP_SOUND, ClientboundPackets26_4.STOP_SOUND, wrapper -> {
             final String name = wrapper.read(BedrockTypes.STRING); // sound name
             final boolean stopAll = wrapper.read(Types.BOOLEAN); // stop all
             wrapper.read(Types.BOOLEAN); // stop music | Ignored because it seems to do nothing
@@ -161,7 +161,7 @@ public final class WorldEffectPackets {
                 wrapper.write(Types.STRING, javaSound.identifier()); // sound identifier
             }
         });
-        protocol.registerClientbound(ClientboundBedrockPackets.SPAWN_PARTICLE_EFFECT, ClientboundPackets26_3.LEVEL_PARTICLES, wrapper -> {
+        protocol.registerClientbound(ClientboundBedrockPackets.SPAWN_PARTICLE_EFFECT, ClientboundPackets26_4.LEVEL_PARTICLES, wrapper -> {
             final Dimension dimension = Dimension.getByValue(wrapper.read(Types.BYTE)); // dimension
             if (dimension != wrapper.user().get(ChunkTracker.class).getDimension()) {
                 wrapper.cancel();
@@ -191,7 +191,7 @@ public final class WorldEffectPackets {
                 default -> javaParticle;
             });
         });
-        protocol.registerClientbound(ClientboundBedrockPackets.LEVEL_SOUND_EVENT, ClientboundPackets26_3.SOUND, wrapper -> {
+        protocol.registerClientbound(ClientboundBedrockPackets.LEVEL_SOUND_EVENT, ClientboundPackets26_4.SOUND, wrapper -> {
 
             final String soundEvent = wrapper.read(BedrockTypes.STRING);
             if (soundEvent == null || soundEvent.isEmpty()) {
@@ -211,7 +211,7 @@ public final class WorldEffectPackets {
             final SoundDefinitions.ConfiguredSound configuredSound;
             switch (soundEvent) {
                 case "record.null" -> {
-                    wrapper.setPacketType(ClientboundPackets26_3.STOP_SOUND);
+                    wrapper.setPacketType(ClientboundPackets26_4.STOP_SOUND);
                     wrapper.write(Types.BYTE, (byte) 1); // flags
                     wrapper.write(Types.VAR_INT, SoundSource.RECORDS.ordinal()); // category id
                     return;
@@ -265,13 +265,13 @@ public final class WorldEffectPackets {
             wrapper.write(Types.FLOAT, MathUtil.randomFloatInclusive(configuredSound.minPitch(), configuredSound.maxPitch())); // pitch
             wrapper.write(Types.LONG, ThreadLocalRandom.current().nextLong()); // seed
         });
-        protocol.registerClientbound(ClientboundBedrockPackets.LEVEL_EVENT, ClientboundPackets26_3.LEVEL_EVENT, wrapper -> {
+        protocol.registerClientbound(ClientboundBedrockPackets.LEVEL_EVENT, ClientboundPackets26_4.LEVEL_EVENT, wrapper -> {
             final int rawLevelEvent = wrapper.read(BedrockTypes.VAR_INT); // event id
             final Position3f position = wrapper.read(BedrockTypes.POSITION_3F); // position
             int data = wrapper.read(BedrockTypes.VAR_INT); // data
 
             if ((rawLevelEvent & LevelEvent.ParticleLegacyEvent.getValue()) != 0 || rawLevelEvent == LevelEvent.ParticleGenericSpawn.getValue()) {
-                wrapper.setPacketType(ClientboundPackets26_3.LEVEL_PARTICLES);
+                wrapper.setPacketType(ClientboundPackets26_4.LEVEL_PARTICLES);
                 final int rawParticleType = rawLevelEvent == LevelEvent.ParticleGenericSpawn.getValue() ? data : rawLevelEvent & ~LevelEvent.ParticleLegacyEvent.getValue();
                 final ParticleType particleType = ParticleType.getByValue(rawParticleType);
                 if (particleType == null) {
@@ -288,7 +288,7 @@ public final class WorldEffectPackets {
                         case IconCrack, Food -> {
                             final BedrockItem bedrockItem = new BedrockItem(data >> 16, (short) (data & 0xFFFF), (byte) 1);
                             final Particle particle = new Particle(javaParticle.particle().id());
-                            particle.add(VersionedTypes.V26_3.item, wrapper.user().get(ItemRewriter.class).javaItem(bedrockItem)); // item
+                            particle.add(VersionedTypes.V26_4.item, wrapper.user().get(ItemRewriter.class).javaItem(bedrockItem)); // item
                             yield javaParticle.withParticle(particle);
                         }
                         case Terrain, BrushDust -> {
@@ -419,7 +419,7 @@ public final class WorldEffectPackets {
                         }); // data
                         wrapper.write(Types.BOOLEAN, false); // global
                     } else if (levelEventMapping instanceof BedrockMappingData.JavaSound javaSound) {
-                        wrapper.setPacketType(ClientboundPackets26_3.SOUND);
+                        wrapper.setPacketType(ClientboundPackets26_4.SOUND);
                         wrapper.write(Types.SOUND_EVENT, Holder.of(javaSound.id())); // sound id
                         wrapper.write(Types.VAR_INT, javaSound.category().ordinal()); // category
                         wrapper.write(Types.INT, (int) (position.x() * 8F)); // x
@@ -434,7 +434,7 @@ public final class WorldEffectPackets {
                         }); // pitch
                         wrapper.write(Types.LONG, ThreadLocalRandom.current().nextLong()); // seed
                     } else if (levelEventMapping instanceof BedrockMappingData.JavaParticle javaParticle) {
-                        wrapper.setPacketType(ClientboundPackets26_3.LEVEL_PARTICLES);
+                        wrapper.setPacketType(ClientboundPackets26_4.LEVEL_PARTICLES);
                         final Position3f particlePosition = switch (levelEvent) {
                             case ParticlesCrackBlockDown -> new Position3f(MathUtil.floor(position.x()) + 0.5F, MathUtil.floor(position.y()), MathUtil.floor(position.z()) + 0.5F);
                             case ParticlesCrackBlockUp -> new Position3f(MathUtil.floor(position.x()) + 0.5F, MathUtil.floor(position.y()) + 1F, MathUtil.floor(position.z()) + 0.5F);
@@ -471,7 +471,7 @@ public final class WorldEffectPackets {
                 }
             }
         });
-        protocol.registerClientbound(ClientboundBedrockPackets.LEVEL_EVENT_GENERIC, ClientboundPackets26_3.LEVEL_PARTICLES, wrapper -> {
+        protocol.registerClientbound(ClientboundBedrockPackets.LEVEL_EVENT_GENERIC, ClientboundPackets26_4.LEVEL_PARTICLES, wrapper -> {
             final int rawLevelEvent = wrapper.read(BedrockTypes.VAR_INT); // event id
             final CompoundTag data = (CompoundTag) wrapper.read(BedrockTypes.COMPOUND_TAG_VALUE); // data
 
@@ -563,7 +563,7 @@ public final class WorldEffectPackets {
                     final Position3f position = new Position3f(data.getFloat("originX"), data.getFloat("originY"), data.getFloat("originZ"));
                     final Particle particle = new Particle(BedrockProtocol.MAPPINGS.getJavaParticles().get("minecraft:sculk_soul"));
                     PacketFactory.writeJavaLevelParticles(wrapper, new Position3f(position.x() + 0.5F, position.y() + 1.15F, position.z() + 0.5F), new BedrockMappingData.JavaParticle(particle, 0F, 0F, 0F, 0F, 0));
-                    final PacketWrapper sound = PacketWrapper.create(ClientboundPackets26_3.SOUND, wrapper.user());
+                    final PacketWrapper sound = PacketWrapper.create(ClientboundPackets26_4.SOUND, wrapper.user());
                     sound.write(Types.SOUND_EVENT, Holder.of((int) BedrockProtocol.MAPPINGS.getJavaSounds().get("minecraft:block.sculk_catalyst.bloom"))); // sound id
                     sound.write(Types.VAR_INT, SoundSource.BLOCKS.ordinal()); // category
                     sound.write(Types.INT, (int) (position.x() * 8F)); // x
@@ -575,7 +575,7 @@ public final class WorldEffectPackets {
                     sound.send(BedrockProtocol.class);
                 }
                 case SculkCharge -> {
-                    wrapper.setPacketType(ClientboundPackets26_3.LEVEL_EVENT);
+                    wrapper.setPacketType(ClientboundPackets26_4.LEVEL_EVENT);
                     wrapper.write(Types.INT, net.raphimc.viabedrock.protocol.data.enums.java.LevelEvent.PARTICLES_SCULK_CHARGE.getValue()); // event id
                     wrapper.write(Types.BLOCK_POSITION1_14, new BlockPosition(data.getInt("x"), data.getInt("y"), data.getInt("z"))); // position
                     wrapper.write(Types.INT, (data.getShort("charge") << 6) | (data.getShort("facing") & 0x3F)); // data
@@ -597,7 +597,7 @@ public final class WorldEffectPackets {
                     PacketFactory.writeJavaLevelParticles(wrapper, position, new BedrockMappingData.JavaParticle(particle, 0F, 0F, 0F, 0F, 7));
                 }
                 case SleepingPlayers -> {
-                    wrapper.setPacketType(ClientboundPackets26_3.SYSTEM_CHAT);
+                    wrapper.setPacketType(ClientboundPackets26_4.SYSTEM_CHAT);
                     final TextDefinitions textDefinitions = wrapper.user().get(ResourcePackStorage.class).getTexts();
                     if (data.getInt("ableToSleep") != 0) {
                         final int playerCount = data.getInt("overworldPlayerCount");
@@ -644,7 +644,7 @@ public final class WorldEffectPackets {
                 }
             }
         });
-        protocol.registerClientbound(ClientboundBedrockPackets.BLOCK_EVENT, ClientboundPackets26_3.BLOCK_EVENT, wrapper -> {
+        protocol.registerClientbound(ClientboundBedrockPackets.BLOCK_EVENT, ClientboundPackets26_4.BLOCK_EVENT, wrapper -> {
             final ChunkTracker chunkTracker = wrapper.user().get(ChunkTracker.class);
             final BlockStateRewriter blockStateRewriter = wrapper.user().get(BlockStateRewriter.class);
             final BlockPosition position = wrapper.passthroughAndMap(BedrockTypes.BLOCK_POSITION, Types.BLOCK_POSITION1_14); // position

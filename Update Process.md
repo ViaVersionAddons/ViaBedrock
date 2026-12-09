@@ -71,14 +71,14 @@ Proposals come from three strategies, and the report says which one produced eac
 
 ## Java Edition Update
 
-1. Add missing enums to `JavaDataEnumGenerator` and run `./gradlew generateJavaDataEnums`
-2. Update `assets/viabedrock/data` (See `Data Asset Sources.md`) and `BedrockMappingData`
-3. Update data in the `protocol/data` package, including the version constants in `ProtocolConstants`
+1. Update data in the `protocol/data` package, including the version constants in `ProtocolConstants`
+2. Add missing enums to `JavaDataEnumGenerator` and run `./gradlew generateJavaDataEnums`
+3. Update `assets/viabedrock/data` (See `Data Asset Sources.md`) and `BedrockMappingData`
 4. Run `./gradlew generateMappingData` to generate the mapping classes
 5. Update hardcoded blockstates: Search all files for `new BlockState("`
-6. Replace `VersionedTypes.V26_3` and `EntityTypes26_3` with the new type
-7. Replace `ClientboundPackets26_3` and `ServerboundPackets26_3` with the new packet enum
-8. Replace `ClientboundConfigurationPackets26_3` and `ServerboundConfigurationPackets1_21_9` with the new packet enum
+6. Replace `VersionedTypes.V26_4` and `EntityTypes26_4` with the new type
+7. Replace `ClientboundPackets26_4` and `ServerboundPackets26_3` with the new packet enum
+8. Replace `ClientboundConfigurationPackets26_4` and `ServerboundConfigurationPackets1_21_9` with the new packet enum
 9. Check `StructuredDataKey` usages and update them to new Minecraft version if needed
 10. Update changed packet contents
 11. Update rewriters

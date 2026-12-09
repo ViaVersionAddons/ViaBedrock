@@ -20,7 +20,7 @@ sourceSets {
 }
 
 repositories {
-    //mavenLocal() // Uncomment when updating
+    mavenLocal() // Uncomment when updating
     maven {
         name = "ViaVersion"
         url = "https://repo.viaversion.com"
@@ -49,7 +49,7 @@ repositories {
 }
 
 dependencies {
-    compileOnly "com.viaversion:viaversion-common:5.12.0"
+    compileOnly "com.viaversion:viaversion-common:5.13.0-mc26.4-SNAPSHOT"
     compileOnly "org.yaml:snakeyaml:2.7"
     compileOnly "com.google.guava:guava:33.8.0-jre"
     compileOnly "io.netty:netty-handler:4.2.21.Final"

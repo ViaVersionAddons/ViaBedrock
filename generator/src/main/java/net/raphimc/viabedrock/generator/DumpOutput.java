@@ -18,6 +18,7 @@ public final class DumpOutput {
     }
 
     public static void prepare() throws IOException {
+        System.out.println("Preparing output directory..." + DIRECTORY.toAbsolutePath());
         Files.createDirectories(DIRECTORY);
         Files.deleteIfExists(DIRECTORY.resolve("registries.nbt"));
         Files.deleteIfExists(DIRECTORY.resolve("tags.nbt"));

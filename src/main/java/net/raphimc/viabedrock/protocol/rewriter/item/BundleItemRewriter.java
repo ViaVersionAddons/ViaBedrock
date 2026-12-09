@@ -61,7 +61,7 @@ public class BundleItemRewriter implements ItemRewriter.NbtRewriter {
             javaItems[i] = javaItems[javaItems.length - i - 1];
             javaItems[javaItems.length - i - 1] = temp;
         }
-        javaItem.dataContainer().set(VersionedTypes.V26_3.structuredDataKeys().bundleContents, javaItems);
+        javaItem.dataContainer().set(VersionedTypes.V26_4.structuredDataKeys().bundleContents, javaItems);
     }
 
 }
