@@ -42,9 +42,9 @@ This file has been generated using `./gradlew generateBedrockSoundLists` from th
 
 [minecraft.wiki](https://minecraft.wiki/w/Effect)
 
-### data/bedrock/entity_identifiers.nbt
+### data/bedrock/entity_identifiers.dat
 
-[Kaooot/bedrock-network-data](https://github.com/Kaooot/bedrock-network-data/blob/6abdab1f549ffafdd627f4d4de34709a0e981345/release/1.26.40/entity_identifiers.nbt)
+[CloudburstMC/Data](https://github.com/CloudburstMC/Data/blob/dd2130a5f71c598cd6ce59e15bf4af29fdfe5be0/entity_identifiers.dat)
 
 ### data/bedrock/game_rules.json
 

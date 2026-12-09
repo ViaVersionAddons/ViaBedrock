@@ -591,7 +591,7 @@ public class BedrockMappingData extends MappingDataBase {
         }
 
         { // Entities
-            final CompoundTag entityIdentifiersTag = this.readNbt("bedrock/entity_identifiers.nbt");
+            final CompoundTag entityIdentifiersTag = this.readBedrockNbt("bedrock/entity_identifiers.dat");
             final ListTag<CompoundTag> entityIdentifiersListTag = entityIdentifiersTag.getListTag("idlist", CompoundTag.class);
             this.bedrockEntities = HashBiMap.create(entityIdentifiersListTag.size());
             for (CompoundTag entry : entityIdentifiersListTag) {
@@ -1275,6 +1275,22 @@ public class BedrockMappingData extends MappingDataBase {
             }
 
             return NBTIO.readTag(new DataInputStream(new GZIPInputStream(inputStream)), TagLimiter.noop(), true, CompoundTag.class);
+        } catch (final IOException e) {
+            this.getLogger().log(Level.SEVERE, "Failed to read " + file, e);
+            return null;
+        }
+    }
+
+    private CompoundTag readBedrockNbt(String file) {
+        file = "assets/viabedrock/data/" + file;
+        try (InputStream inputStream = this.getClass().getClassLoader().getResourceAsStream(file)) {
+            if (inputStream == null) {
+                this.getLogger().severe("Failed to open " + file);
+                return null;
+            }
+
+            // TODO: Cursed
+            return (CompoundTag) BedrockTypes.NETWORK_TAG.read(Unpooled.wrappedBuffer(inputStream.readAllBytes()));
         } catch (final IOException e) {
             this.getLogger().log(Level.SEVERE, "Failed to read " + file, e);
             return null;
