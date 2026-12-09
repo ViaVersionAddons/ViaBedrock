@@ -70,6 +70,30 @@ public final class PlayPackets {
                         wrapper.read(BedrockTypes.STRING); // scenarioId
                         wrapper.read(BedrockTypes.STRING); // serverId
                     }
+
+                    if (wrapper.read(Types.BOOLEAN)) { // Transfer Player UI Options
+                        if (wrapper.read(Types.BOOLEAN)) {
+                            wrapper.read(BedrockTypes.STRING); // Title Text
+                        }
+                        if (wrapper.read(Types.BOOLEAN)) {
+                            wrapper.read(BedrockTypes.STRING); // Body Text
+                        }
+                        if (wrapper.read(Types.BOOLEAN)) {
+                            wrapper.read(Types.BOOLEAN); // Title Visible
+                        }
+                        if (wrapper.read(Types.BOOLEAN)) {
+                            wrapper.read(Types.BOOLEAN); // Body Visible
+                        }
+                        if (wrapper.read(Types.BOOLEAN)) {
+                            wrapper.read(BedrockTypes.STRING); // Cancel Button Text
+                        }
+                        if (wrapper.read(Types.BOOLEAN)) {
+                            wrapper.read(Types.BOOLEAN); // Cancel Button Visible
+                        }
+                        if (wrapper.read(Types.BOOLEAN)) {
+                            wrapper.read(BedrockTypes.FLOAT_LE); // Cancel Button Delay Seconds
+                        }
+                    }
                 });
             }
         });

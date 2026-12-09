@@ -124,7 +124,8 @@ public final class ResourcePackPackets {
                 wrapper.read(BedrockTypes.STRING); // base game version
                 final Experiment[] experiments = wrapper.read(BedrockTypes.EXPERIMENT_ARRAY); // experiments
                 wrapper.read(Types.BOOLEAN); // experiments previously toggled
-                wrapper.read(Types.BOOLEAN); // include editor packs
+                wrapper.read(Types.BYTE); // editor pack types
+
                 for (Experiment experiment : experiments) {
                     if (experiment.enabled()) {
                         ViaBedrock.getPlatform().getLogger().log(Level.WARNING, "This server uses an experimental resource pack: " + experiment.name());

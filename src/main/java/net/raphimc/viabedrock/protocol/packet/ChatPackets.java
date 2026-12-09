@@ -146,6 +146,7 @@ public final class ChatPackets {
                             case translate, popup, jukeboxPopup -> {
                                 String message = originalMessage = wrapper.read(BedrockTypes.STRING); // message
                                 final String[] parameters = wrapper.read(BedrockTypes.STRING_ARRAY); // parameters
+                                wrapper.read(Types.BOOLEAN); // is queue
                                 if (localize) {
                                     message = BedrockTranslator.translate(message, translator, parameters);
                                 }
@@ -186,6 +187,7 @@ public final class ChatPackets {
                 final String messageId = wrapper.read(BedrockTypes.STRING); // message id
                 final boolean successful = wrapper.read(Types.BOOLEAN); // is successful
                 final String[] parameters = wrapper.read(BedrockTypes.STRING_ARRAY); // parameters
+                wrapper.read(BedrockTypes.OPTIONAL_STRING); // raw message
 
                 message.append(successful ? "§r" : "§c");
                 message.append(BedrockTranslator.translate(messageId, translator, parameters));

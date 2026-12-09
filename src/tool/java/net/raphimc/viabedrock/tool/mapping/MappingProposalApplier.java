@@ -23,6 +23,7 @@ import com.viaversion.viaversion.libs.gson.JsonObject;
 import com.viaversion.viaversion.libs.gson.JsonParser;
 import com.viaversion.viaversion.util.GsonUtil;
 import com.viaversion.viaversion.util.Key;
+import net.raphimc.viabedrock.api.model.BedrockBlockState;
 import net.raphimc.viabedrock.api.model.BlockState;
 import net.raphimc.viabedrock.tool.ToolArgs;
 import net.raphimc.viabedrock.tool.ToolPaths;
@@ -248,7 +249,7 @@ public final class MappingProposalApplier {
         final Set<String> bedrockItems = assets.bedrockItems();
         final Set<String> bedrockBlockItems = assets.bedrockBlockItems(net.raphimc.viabedrock.protocol.data.ProtocolConstants.LAST_BLOCK_ITEM_ID);
         final Map<String, List<BlockState>> bedrockStatesByIdentifier = new HashMap<>();
-        for (net.raphimc.viabedrock.api.model.BedrockBlockState state : assets.bedrockBlockStates()) {
+        for (BedrockBlockState state : assets.bedrockBlockStates()) {
             bedrockStatesByIdentifier.computeIfAbsent(state.namespacedIdentifier(), key -> new ArrayList<>()).add(state);
         }
         for (Map.Entry<String, JsonElement> proposal : itemProposals.entrySet()) {

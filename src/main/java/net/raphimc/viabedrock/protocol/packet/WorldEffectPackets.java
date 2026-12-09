@@ -125,6 +125,12 @@ public final class WorldEffectPackets {
             if (wrapper.read(Types.BOOLEAN)) { // has playback position
                 wrapper.read(BedrockTypes.FLOAT_LE); // playback position
             }
+            if (wrapper.read(Types.BOOLEAN)) { // has start delay
+                wrapper.read(BedrockTypes.FLOAT_LE); // start delay
+            }
+            if (wrapper.read(Types.BOOLEAN)) { // has sound options
+                wrapper.read(BedrockTypes.LONG_LE); // sound options
+            }
 
             final BedrockMappingData.JavaSound javaSound = BedrockProtocol.MAPPINGS.getBedrockToJavaSounds().get(name);
             if (javaSound == null) {

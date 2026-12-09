@@ -320,8 +320,10 @@ public final class JoinPackets {
                         wrapper.read(BedrockTypes.STRING); // store name
                     }
                     if (wrapper.read(Types.BOOLEAN)) { // has presence info
-                        wrapper.read(BedrockTypes.STRING); // experience name
-                        wrapper.read(BedrockTypes.STRING); // world name
+                        wrapper.read(BedrockTypes.STRING); // presence id
+                    }
+                    if (wrapper.read(Types.BOOLEAN)) { // has managed chat
+                        wrapper.read(Types.BOOLEAN); // managed chat enabled
                     }
                 }
                 wrapper.read(BedrockTypes.STRING); // server id
