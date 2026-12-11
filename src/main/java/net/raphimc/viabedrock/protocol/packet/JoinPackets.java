@@ -174,8 +174,6 @@ public final class JoinPackets {
                     final PacketWrapper setLocalPlayerAsInitialized = PacketWrapper.create(ServerboundBedrockPackets.SET_LOCAL_PLAYER_AS_INITIALIZED, wrapper.user());
                     setLocalPlayerAsInitialized.write(BedrockTypes.UNSIGNED_VAR_LONG, clientPlayer.runtimeId()); // entity runtime id
                     setLocalPlayerAsInitialized.sendToServer(BedrockProtocol.class);
-
-                    PacketFactory.sendJavaGameEvent(wrapper.user(), GameEventType.LEVEL_CHUNKS_LOAD_START, 0F);
                 } else {
                     wrapper.setPacketType(ClientboundPackets26_3.DISCONNECT);
                     writePlayStatusKickMessage(wrapper, status);
@@ -410,6 +408,8 @@ public final class JoinPackets {
                 requestChunkRadius.write(Types.BYTE, ProtocolConstants.BEDROCK_REQUEST_CHUNK_RADIUS_MAX_RADIUS); // max radius
                 requestChunkRadius.sendToServer(BedrockProtocol.class);
                 PacketFactory.sendBedrockLoadingScreen(wrapper.user(), ServerboundLoadingScreenPacketType.StartLoadingScreen, null);
+                // Java waits for this event before checking if the spawn chunk is loaded.
+                PacketFactory.sendJavaGameEvent(wrapper.user(), GameEventType.LEVEL_CHUNKS_LOAD_START, 0F);
             }, State.PLAY, (PacketHandler) PacketWrapper::cancel // Bedrock client ignores multiple start game packets
         );
         protocol.registerClientboundTransition(ClientboundBedrockPackets.BIOME_DEFINITION_LIST,
