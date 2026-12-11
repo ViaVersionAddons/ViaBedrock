@@ -21,7 +21,7 @@ tasks.register("runViaProxy", JavaExec) {
     finalizedBy(cleanupTask)
 
     def viaProxyConfiguration = configurations.create("viaProxy")
-    viaProxyConfiguration.dependencies.add(dependencies.create("net.raphimc:ViaProxy:3.4.15-SNAPSHOT") {
+    viaProxyConfiguration.dependencies.add(dependencies.create("net.raphimc:ViaProxy:3.5.0-SNAPSHOT") {
         transitive = false
     })
 
