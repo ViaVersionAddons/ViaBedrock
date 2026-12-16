@@ -186,6 +186,7 @@ public enum ClientboundBedrockPackets implements ClientboundPacketType {
     PLAYER_LOCATION(MinecraftPacketIds.PlayerLocation.getValue()),
     VOXEL_SHAPES(MinecraftPacketIds.VoxelShapesPacket.getValue()),
     CAMERA_SPLINE(MinecraftPacketIds.CameraSplinePacket.getValue()),
+    LOCATOR_BAR(MinecraftPacketIds.LocatorBarPacket.getValue()),
     SYNC_WORLD_CLOCKS(MinecraftPacketIds.SyncWorldClocks.getValue()),
     SET_PLAYER_FURNACE_OPTIONS(MinecraftPacketIds.SetPlayerFurnaceOptions.getValue()),
     RECORD_STARTED(MinecraftPacketIds.RecordStarted.getValue());
