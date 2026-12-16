@@ -27,6 +27,7 @@ import com.viaversion.viaversion.api.minecraft.entitydata.EntityDataType;
 import com.viaversion.viaversion.api.type.types.version.VersionedTypes;
 import com.viaversion.viaversion.util.Key;
 import net.raphimc.viabedrock.ViaBedrock;
+import net.raphimc.viabedrock.api.model.entity.ClientPlayerEntity;
 import net.raphimc.viabedrock.api.model.entity.Entity;
 import net.raphimc.viabedrock.api.model.entity.LivingEntity;
 import net.raphimc.viabedrock.api.model.entity.properties.EntityProperty;
@@ -52,7 +53,7 @@ public final class EntityMetadataRewriter {
         final EntityTracker entityTracker = user.get(EntityTracker.class);
 
         switch (id) {
-            case RESERVED_0, RESERVED_092 -> { // Entity flags mask
+            case RESERVED_0, RESERVED_092, RESERVED_139 -> { // Entity flags mask
                 final Set<ActorFlags> bedrockFlags = entity.entityFlags();
                 byte javaBitMask = 0; // https://minecraft.wiki/w/Java_Edition_protocol/Entity_metadata#Entity
                 if (bedrockFlags.contains(ActorFlags.ONFIRE)) {
@@ -95,18 +96,27 @@ public final class EntityMetadataRewriter {
                     javaEntityData.add(new EntityData(entity.getJavaEntityDataIndex(EntityDataFields.FLAGS), VersionedTypes.V26_4.entityDataTypes().byteType, arrowBitMask));
                 }
 
+                final boolean skeleton = entity.javaType().isOrHasParent(EntityTypes26_4.ABSTRACT_SKELETON);
+                final boolean usingItem = bedrockFlags.contains(ActorFlags.USINGITEM) || (skeleton && bedrockFlags.contains(ActorFlags.CHARGING));
+                if (entity.javaType().isOrHasParent(EntityTypes26_4.LIVING_ENTITY) && !(entity instanceof ClientPlayerEntity)) {
+                    byte useFlags = 0;
+                    if (usingItem) {
+                        useFlags = 0x01;
+                        if (bedrockFlags.contains(ActorFlags.USING_OFFHAND_ITEM)) {
+                            useFlags |= 0x02;
+                        }
+                    }
+                    javaEntityData.add(new EntityData(entity.getJavaEntityDataIndex(EntityDataFields.LIVING_ENTITY_FLAGS), VersionedTypes.V26_4.entityDataTypes().byteType, useFlags));
+                }
+
                 if (entity.javaType().isOrHasParent(EntityTypes26_4.MOB)) {
                     byte mobBitMask = 0;
                     if (bedrockFlags.contains(ActorFlags.NOAI)) {
                         mobBitMask |= 0x01;
                     }
 
-                    if (entity.javaType().isOrHasParent(EntityTypes26_4.ABSTRACT_SKELETON)) {
-                        final boolean usingItem = bedrockFlags.contains(ActorFlags.USINGITEM) || bedrockFlags.contains(ActorFlags.CHARGING);
-                        if (usingItem || bedrockFlags.contains(ActorFlags.FACING_TARGET_TO_RANGE_ATTACK)) {
-                            mobBitMask |= 0x04;
-                        }
-                        javaEntityData.add(new EntityData(entity.getJavaEntityDataIndex(EntityDataFields.LIVING_ENTITY_FLAGS), VersionedTypes.V26_4.entityDataTypes().byteType, (byte) (usingItem ? 1 : 0)));
+                    if (skeleton && (usingItem || bedrockFlags.contains(ActorFlags.FACING_TARGET_TO_RANGE_ATTACK))) {
+                        mobBitMask |= 0x04;
                     }
 
                     javaEntityData.add(new EntityData(entity.getJavaEntityDataIndex(EntityDataFields.MOB_FLAGS), VersionedTypes.V26_4.entityDataTypes().byteType, mobBitMask));
