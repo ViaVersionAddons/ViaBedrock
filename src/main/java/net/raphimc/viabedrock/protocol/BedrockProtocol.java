@@ -73,7 +73,6 @@ public class BedrockProtocol extends StatelessTransitionProtocol<ClientboundBedr
         ClientboundBedrockPackets.BIOME_DEFINITION_LIST,
         ClientboundBedrockPackets.DIMENSION_DATA,
         ClientboundBedrockPackets.AVAILABLE_COMMANDS,
-        ClientboundBedrockPackets.VOXEL_SHAPES,
         ClientboundBedrockPackets.START_GAME
     );
 
@@ -147,7 +146,6 @@ public class BedrockProtocol extends StatelessTransitionProtocol<ClientboundBedr
         user.put(new PacketSyncStorage(user));
         user.put(new ChannelStorage());
         user.put(new PlayerListStorage());
-        user.put(new LocatorBarStorage(user));
         user.put(new ScoreboardTracker());
         user.put(new InventoryTracker(user));
         user.put(new BreakingTracker(user));

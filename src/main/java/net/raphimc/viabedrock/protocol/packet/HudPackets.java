@@ -56,22 +56,6 @@ import java.util.logging.Level;
 public final class HudPackets {
 
     public static void register(final BedrockProtocol protocol) {
-        protocol.registerClientbound(ClientboundBedrockPackets.LOCATOR_BAR, null, wrapper -> {
-            wrapper.cancel();
-            wrapper.user().get(LocatorBarStorage.class).read(wrapper);
-        });
-        protocol.registerClientbound(ClientboundBedrockPackets.PLAYER_LOCATION, null, wrapper -> {
-            wrapper.cancel();
-            final long actor = wrapper.read(BedrockTypes.VAR_LONG);
-            final int variant = wrapper.read(BedrockTypes.UNSIGNED_VAR_INT);
-            final PlayerLocationPacketType type = PlayerLocationPacketType.getByValue(wrapper.read(BedrockTypes.VAR_INT));
-            if (type == null || variant != type.getValue() || wrapper.user().get(PlayerListStorage.class).getPlayer(actor) == null) {
-                return;
-            }
-            wrapper.user().get(LocatorBarStorage.class).setLocation(actor, type == PlayerLocationPacketType.PLAYER_LOCATION_COORDINATES
-                    ? wrapper.read(BedrockTypes.POSITION_3F) : null);
-        });
-
         protocol.registerClientbound(ClientboundBedrockPackets.PLAYER_LIST, null, wrapper -> {
             final PlayerListStorage playerListStorage = wrapper.user().get(PlayerListStorage.class);
             final ScoreboardTracker scoreboardTracker = wrapper.user().get(ScoreboardTracker.class);
@@ -145,7 +129,6 @@ public final class HudPackets {
                     for (UUID uuid : uuidsToRemove) {
                         final Pair<Long, String> entry = playerListStorage.removePlayer(uuid);
                         if (entry != null) {
-                            wrapper.user().get(LocatorBarStorage.class).setLocation(entry.key(), null);
                             removeNames.add(entry.value());
                             final Pair<ScoreboardObjective, ScoreboardEntry> scoreboardEntry = scoreboardTracker.getEntryForPlayer(entry.key());
                             if (scoreboardEntry != null) {
