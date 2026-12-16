@@ -113,7 +113,6 @@ public final class ClientPlayerPackets {
                         wrapper.write(Types.STRING, chunkTracker.getDimension().getKey()); // dimension name
                         wrapper.write(Types.VAR_INT, clientPlayer.javaGameMode().ordinal()); // game mode
                         wrapper.write(Types.OPTIONAL_VAR_INT, null); // previous game mode
-                        wrapper.write(Types.BOOLEAN, false); // is debug
                         wrapper.write(Types.BOOLEAN, gameSession.isFlatGenerator()); // is flat
                         wrapper.write(Types.OPTIONAL_GLOBAL_POSITION, null); // last death position
                         wrapper.write(Types.VAR_INT, 0); // portal cooldown
