@@ -315,9 +315,6 @@
   },
   "minecraft:arrow": {
     "meta": {
-      "": {
-        "java_id": "minecraft:tipped_arrow"
-      },
       "0": {
         "java_id": "minecraft:arrow"
       },
@@ -489,6 +486,9 @@
       "43": {
         "java_id": "minecraft:tipped_arrow",
         "java_tag": "{Potion:\"minecraft:strong_slowness\"}"
+      },
+      "": {
+        "java_id": "minecraft:tipped_arrow"
       }
     }
   },
@@ -543,10 +543,6 @@
   },
   "minecraft:balloon": {
     "meta": {
-      "": {
-        "java_id": "minecraft:heart_of_the_sea",
-        "java_name": "item.balloon.purple.name"
-      },
       "0": {
         "java_id": "minecraft:heart_of_the_sea",
         "java_name": "item.balloon.white.name"
@@ -610,6 +606,10 @@
       "15": {
         "java_id": "minecraft:heart_of_the_sea",
         "java_name": "item.balloon.black.name"
+      },
+      "": {
+        "java_id": "minecraft:heart_of_the_sea",
+        "java_name": "item.balloon.purple.name"
       }
     }
   },
@@ -788,29 +788,17 @@
   },
   "minecraft:banner": {
     "meta": {
-      "": {
-        "java_id": "minecraft:purple_banner"
-      },
-      "8": {
-        "java_id": "minecraft:gray_banner"
-      },
-      "7": {
-        "java_id": "minecraft:light_gray_banner"
-      },
-      "15": {
-        "java_id": "minecraft:white_banner"
-      },
-      "12": {
-        "java_id": "minecraft:light_blue_banner"
-      },
-      "14": {
-        "java_id": "minecraft:orange_banner"
+      "0": {
+        "java_id": "minecraft:black_banner"
       },
       "1": {
         "java_id": "minecraft:red_banner"
       },
-      "0": {
-        "java_id": "minecraft:black_banner"
+      "2": {
+        "java_id": "minecraft:green_banner"
+      },
+      "3": {
+        "java_id": "minecraft:brown_banner"
       },
       "4": {
         "java_id": "minecraft:blue_banner"
@@ -818,26 +806,38 @@
       "5": {
         "java_id": "minecraft:purple_banner"
       },
-      "13": {
-        "java_id": "minecraft:magenta_banner"
+      "6": {
+        "java_id": "minecraft:cyan_banner"
+      },
+      "7": {
+        "java_id": "minecraft:light_gray_banner"
+      },
+      "8": {
+        "java_id": "minecraft:gray_banner"
       },
       "9": {
         "java_id": "minecraft:pink_banner"
       },
-      "3": {
-        "java_id": "minecraft:brown_banner"
+      "10": {
+        "java_id": "minecraft:lime_banner"
       },
       "11": {
         "java_id": "minecraft:yellow_banner"
       },
-      "10": {
-        "java_id": "minecraft:lime_banner"
+      "12": {
+        "java_id": "minecraft:light_blue_banner"
       },
-      "2": {
-        "java_id": "minecraft:green_banner"
+      "13": {
+        "java_id": "minecraft:magenta_banner"
       },
-      "6": {
-        "java_id": "minecraft:cyan_banner"
+      "14": {
+        "java_id": "minecraft:orange_banner"
+      },
+      "15": {
+        "java_id": "minecraft:white_banner"
+      },
+      "": {
+        "java_id": "minecraft:purple_banner"
       }
     }
   },
@@ -885,29 +885,14 @@
   },
   "minecraft:bed": {
     "meta": {
-      "": {
-        "java_id": "minecraft:purple_bed"
-      },
-      "7": {
-        "java_id": "minecraft:gray_bed"
-      },
-      "6": {
-        "java_id": "minecraft:pink_bed"
-      },
-      "14": {
-        "java_id": "minecraft:red_bed"
-      },
-      "15": {
-        "java_id": "minecraft:black_bed"
-      },
-      "11": {
-        "java_id": "minecraft:blue_bed"
-      },
-      "13": {
-        "java_id": "minecraft:green_bed"
-      },
       "0": {
         "java_id": "minecraft:white_bed"
+      },
+      "1": {
+        "java_id": "minecraft:orange_bed"
+      },
+      "2": {
+        "java_id": "minecraft:magenta_bed"
       },
       "3": {
         "java_id": "minecraft:light_blue_bed"
@@ -915,26 +900,41 @@
       "4": {
         "java_id": "minecraft:yellow_bed"
       },
-      "12": {
-        "java_id": "minecraft:brown_bed"
+      "5": {
+        "java_id": "minecraft:lime_bed"
+      },
+      "6": {
+        "java_id": "minecraft:pink_bed"
+      },
+      "7": {
+        "java_id": "minecraft:gray_bed"
       },
       "8": {
         "java_id": "minecraft:light_gray_bed"
       },
-      "2": {
-        "java_id": "minecraft:magenta_bed"
+      "9": {
+        "java_id": "minecraft:cyan_bed"
       },
       "10": {
         "java_id": "minecraft:purple_bed"
       },
-      "9": {
-        "java_id": "minecraft:cyan_bed"
+      "11": {
+        "java_id": "minecraft:blue_bed"
       },
-      "1": {
-        "java_id": "minecraft:orange_bed"
+      "12": {
+        "java_id": "minecraft:brown_bed"
       },
-      "5": {
-        "java_id": "minecraft:lime_bed"
+      "13": {
+        "java_id": "minecraft:green_bed"
+      },
+      "14": {
+        "java_id": "minecraft:red_bed"
+      },
+      "15": {
+        "java_id": "minecraft:black_bed"
+      },
+      "": {
+        "java_id": "minecraft:purple_bed"
       }
     }
   },
@@ -1194,10 +1194,38 @@
       }
     }
   },
+  "minecraft:black_concrete_double_slab": {
+    "block": {
+      "minecraft:black_concrete_double_slab[minecraft:vertical_half=bottom]": {
+        "java_id": "minecraft:black_concrete"
+      }
+    }
+  },
   "minecraft:black_concrete_powder": {
     "block": {
       "minecraft:black_concrete_powder": {
         "java_id": "minecraft:black_concrete_powder"
+      }
+    }
+  },
+  "minecraft:black_concrete_slab": {
+    "block": {
+      "minecraft:black_concrete_slab[minecraft:vertical_half=bottom]": {
+        "java_id": "minecraft:black_concrete_slab"
+      }
+    }
+  },
+  "minecraft:black_concrete_stairs": {
+    "block": {
+      "minecraft:black_concrete_stairs": {
+        "java_id": "minecraft:black_concrete_stairs"
+      }
+    }
+  },
+  "minecraft:black_cushion": {
+    "meta": {
+      "": {
+        "java_id": "minecraft:black_cushion"
       }
     }
   },
@@ -1254,6 +1282,27 @@
     "block": {
       "minecraft:black_wool": {
         "java_id": "minecraft:black_wool"
+      }
+    }
+  },
+  "minecraft:black_wool_double_slab": {
+    "block": {
+      "minecraft:black_wool_double_slab[minecraft:vertical_half=bottom]": {
+        "java_id": "minecraft:black_wool"
+      }
+    }
+  },
+  "minecraft:black_wool_slab": {
+    "block": {
+      "minecraft:black_wool_slab[minecraft:vertical_half=bottom]": {
+        "java_id": "minecraft:black_wool_slab"
+      }
+    }
+  },
+  "minecraft:black_wool_stairs": {
+    "block": {
+      "minecraft:black_wool_stairs": {
+        "java_id": "minecraft:black_wool_stairs"
       }
     }
   },
@@ -1372,10 +1421,38 @@
       }
     }
   },
+  "minecraft:blue_concrete_double_slab": {
+    "block": {
+      "minecraft:blue_concrete_double_slab[minecraft:vertical_half=bottom]": {
+        "java_id": "minecraft:blue_concrete"
+      }
+    }
+  },
   "minecraft:blue_concrete_powder": {
     "block": {
       "minecraft:blue_concrete_powder": {
         "java_id": "minecraft:blue_concrete_powder"
+      }
+    }
+  },
+  "minecraft:blue_concrete_slab": {
+    "block": {
+      "minecraft:blue_concrete_slab[minecraft:vertical_half=bottom]": {
+        "java_id": "minecraft:blue_concrete_slab"
+      }
+    }
+  },
+  "minecraft:blue_concrete_stairs": {
+    "block": {
+      "minecraft:blue_concrete_stairs": {
+        "java_id": "minecraft:blue_concrete_stairs"
+      }
+    }
+  },
+  "minecraft:blue_cushion": {
+    "meta": {
+      "": {
+        "java_id": "minecraft:blue_cushion"
       }
     }
   },
@@ -1456,12 +1533,29 @@
       }
     }
   },
+  "minecraft:blue_wool_double_slab": {
+    "block": {
+      "minecraft:blue_wool_double_slab[minecraft:vertical_half=bottom]": {
+        "java_id": "minecraft:blue_wool"
+      }
+    }
+  },
+  "minecraft:blue_wool_slab": {
+    "block": {
+      "minecraft:blue_wool_slab[minecraft:vertical_half=bottom]": {
+        "java_id": "minecraft:blue_wool_slab"
+      }
+    }
+  },
+  "minecraft:blue_wool_stairs": {
+    "block": {
+      "minecraft:blue_wool_stairs": {
+        "java_id": "minecraft:blue_wool_stairs"
+      }
+    }
+  },
   "minecraft:board": {
     "meta": {
-      "": {
-        "java_id": "minecraft:warped_sign",
-        "java_name": "tile.chalkboard.oneByOne.name"
-      },
       "0": {
         "java_id": "minecraft:warped_sign",
         "java_name": "tile.chalkboard.oneByOne.name"
@@ -1473,6 +1567,10 @@
       "2": {
         "java_id": "minecraft:warped_sign",
         "java_name": "tile.chalkboard.threeByTwo.name"
+      },
+      "": {
+        "java_id": "minecraft:warped_sign",
+        "java_name": "tile.chalkboard.oneByOne.name"
       }
     }
   },
@@ -1667,6 +1765,13 @@
       }
     }
   },
+  "minecraft:brittle_ice": {
+    "block": {
+      "minecraft:brittle_ice": {
+        "java_id": "minecraft:ice"
+      }
+    }
+  },
   "minecraft:brown_bundle": {
     "meta": {
       "": {
@@ -1703,10 +1808,38 @@
       }
     }
   },
+  "minecraft:brown_concrete_double_slab": {
+    "block": {
+      "minecraft:brown_concrete_double_slab[minecraft:vertical_half=bottom]": {
+        "java_id": "minecraft:brown_concrete"
+      }
+    }
+  },
   "minecraft:brown_concrete_powder": {
     "block": {
       "minecraft:brown_concrete_powder": {
         "java_id": "minecraft:brown_concrete_powder"
+      }
+    }
+  },
+  "minecraft:brown_concrete_slab": {
+    "block": {
+      "minecraft:brown_concrete_slab[minecraft:vertical_half=bottom]": {
+        "java_id": "minecraft:brown_concrete_slab"
+      }
+    }
+  },
+  "minecraft:brown_concrete_stairs": {
+    "block": {
+      "minecraft:brown_concrete_stairs": {
+        "java_id": "minecraft:brown_concrete_stairs"
+      }
+    }
+  },
+  "minecraft:brown_cushion": {
+    "meta": {
+      "": {
+        "java_id": "minecraft:brown_cushion"
       }
     }
   },
@@ -1790,6 +1923,27 @@
     "block": {
       "minecraft:brown_wool": {
         "java_id": "minecraft:brown_wool"
+      }
+    }
+  },
+  "minecraft:brown_wool_double_slab": {
+    "block": {
+      "minecraft:brown_wool_double_slab[minecraft:vertical_half=bottom]": {
+        "java_id": "minecraft:brown_wool"
+      }
+    }
+  },
+  "minecraft:brown_wool_slab": {
+    "block": {
+      "minecraft:brown_wool_slab[minecraft:vertical_half=bottom]": {
+        "java_id": "minecraft:brown_wool_slab"
+      }
+    }
+  },
+  "minecraft:brown_wool_stairs": {
+    "block": {
+      "minecraft:brown_wool_stairs": {
+        "java_id": "minecraft:brown_wool_stairs"
       }
     }
   },
@@ -1888,9 +2042,6 @@
   },
   "minecraft:cake": {
     "meta": {
-      "": {
-        "java_id": "minecraft:cake"
-      },
       "0": {
         "java_id": "minecraft:cake"
       },
@@ -1917,6 +2068,9 @@
       "6": {
         "java_id": "minecraft:cake",
         "java_tag": "{BlockStateTag:{bites:6}}"
+      },
+      "": {
+        "java_id": "minecraft:cake"
       }
     }
   },
@@ -1924,6 +2078,41 @@
     "block": {
       "minecraft:calcite": {
         "java_id": "minecraft:calcite"
+      }
+    }
+  },
+  "minecraft:calcite_double_slab": {
+    "block": {
+      "minecraft:calcite_double_slab": {
+        "java_id": "minecraft:diorite_slab"
+      }
+    }
+  },
+  "minecraft:calcite_pillar": {
+    "block": {
+      "minecraft:calcite_pillar": {
+        "java_id": "minecraft:quartz_pillar"
+      }
+    }
+  },
+  "minecraft:calcite_slab": {
+    "block": {
+      "minecraft:calcite_slab": {
+        "java_id": "minecraft:diorite_slab"
+      }
+    }
+  },
+  "minecraft:calcite_stairs": {
+    "block": {
+      "minecraft:calcite_stairs": {
+        "java_id": "minecraft:diorite_stairs"
+      }
+    }
+  },
+  "minecraft:calcite_wall": {
+    "block": {
+      "minecraft:calcite_wall": {
+        "java_id": "minecraft:diorite_wall"
       }
     }
   },
@@ -2126,10 +2315,6 @@
   },
   "minecraft:chemistry_table": {
     "meta": {
-      "": {
-        "java_id": "minecraft:cartography_table",
-        "java_name": "tile.compoundcreator.name"
-      },
       "1": {
         "java_id": "minecraft:cartography_table",
         "java_name": "tile.compoundcreator.name"
@@ -2139,6 +2324,10 @@
         "java_name": "tile.compoundcreator.name"
       },
       "3": {
+        "java_id": "minecraft:cartography_table",
+        "java_name": "tile.compoundcreator.name"
+      },
+      "": {
         "java_id": "minecraft:cartography_table",
         "java_name": "tile.compoundcreator.name"
       }
@@ -2371,6 +2560,13 @@
       }
     }
   },
+  "minecraft:chiseled_packed_ice": {
+    "block": {
+      "minecraft:chiseled_packed_ice": {
+        "java_id": "minecraft:packed_ice"
+      }
+    }
+  },
   "minecraft:chiseled_polished_blackstone": {
     "block": {
       "minecraft:chiseled_polished_blackstone": {
@@ -2403,6 +2599,13 @@
     "block": {
       "minecraft:chiseled_sandstone": {
         "java_id": "minecraft:chiseled_sandstone"
+      }
+    }
+  },
+  "minecraft:chiseled_soulshale": {
+    "block": {
+      "minecraft:chiseled_soulshale": {
+        "java_id": "minecraft:chiseled_polished_blackstone"
       }
     }
   },
@@ -3448,10 +3651,38 @@
       }
     }
   },
+  "minecraft:cyan_concrete_double_slab": {
+    "block": {
+      "minecraft:cyan_concrete_double_slab[minecraft:vertical_half=bottom]": {
+        "java_id": "minecraft:cyan_concrete"
+      }
+    }
+  },
   "minecraft:cyan_concrete_powder": {
     "block": {
       "minecraft:cyan_concrete_powder": {
         "java_id": "minecraft:cyan_concrete_powder"
+      }
+    }
+  },
+  "minecraft:cyan_concrete_slab": {
+    "block": {
+      "minecraft:cyan_concrete_slab[minecraft:vertical_half=bottom]": {
+        "java_id": "minecraft:cyan_concrete_slab"
+      }
+    }
+  },
+  "minecraft:cyan_concrete_stairs": {
+    "block": {
+      "minecraft:cyan_concrete_stairs": {
+        "java_id": "minecraft:cyan_concrete_stairs"
+      }
+    }
+  },
+  "minecraft:cyan_cushion": {
+    "meta": {
+      "": {
+        "java_id": "minecraft:cyan_cushion"
       }
     }
   },
@@ -3508,6 +3739,27 @@
     "block": {
       "minecraft:cyan_wool": {
         "java_id": "minecraft:cyan_wool"
+      }
+    }
+  },
+  "minecraft:cyan_wool_double_slab": {
+    "block": {
+      "minecraft:cyan_wool_double_slab[minecraft:vertical_half=bottom]": {
+        "java_id": "minecraft:cyan_wool"
+      }
+    }
+  },
+  "minecraft:cyan_wool_slab": {
+    "block": {
+      "minecraft:cyan_wool_slab[minecraft:vertical_half=bottom]": {
+        "java_id": "minecraft:cyan_wool_slab"
+      }
+    }
+  },
+  "minecraft:cyan_wool_stairs": {
+    "block": {
+      "minecraft:cyan_wool_stairs": {
+        "java_id": "minecraft:cyan_wool_stairs"
       }
     }
   },
@@ -5374,9 +5626,6 @@
   },
   "minecraft:empty_map": {
     "meta": {
-      "": {
-        "java_id": "minecraft:map"
-      },
       "0": {
         "java_id": "minecraft:map"
       },
@@ -5386,6 +5635,9 @@
       "2": {
         "java_id": "minecraft:map",
         "java_name": "item.emptyLocatorMap.name"
+      },
+      "": {
+        "java_id": "minecraft:map"
       }
     }
   },
@@ -5724,9 +5976,6 @@
   },
   "minecraft:filled_map": {
     "meta": {
-      "": {
-        "java_id": "minecraft:filled_map"
-      },
       "0": {
         "java_id": "minecraft:filled_map"
       },
@@ -5779,6 +6028,9 @@
       "14": {
         "java_id": "minecraft:filled_map",
         "java_name": "item.map.exploration.trial_chambers.name"
+      },
+      "": {
+        "java_id": "minecraft:filled_map"
       }
     }
   },
@@ -5968,6 +6220,13 @@
       }
     }
   },
+  "minecraft:frostbite_spawn_egg": {
+    "meta": {
+      "": {
+        "java_id": "minecraft:stray_spawn_egg"
+      }
+    }
+  },
   "minecraft:frosted_ice": {
     "block": {
       "minecraft:frosted_ice": {
@@ -6076,10 +6335,6 @@
   },
   "minecraft:glow_stick": {
     "meta": {
-      "": {
-        "java_id": "minecraft:stick",
-        "java_name": "item.glow_stick.purple.name"
-      },
       "0": {
         "java_id": "minecraft:stick",
         "java_name": "item.glow_stick.black.name"
@@ -6207,6 +6462,10 @@
       "47": {
         "java_id": "minecraft:stick",
         "java_name": "item.glow_stick.white.name"
+      },
+      "": {
+        "java_id": "minecraft:stick",
+        "java_name": "item.glow_stick.purple.name"
       }
     }
   },
@@ -6234,9 +6493,6 @@
   },
   "minecraft:goat_horn": {
     "meta": {
-      "": {
-        "java_id": "minecraft:goat_horn"
-      },
       "0": {
         "java_id": "minecraft:goat_horn",
         "java_tag": "{instrument:\"minecraft:ponder_goat_horn\"}"
@@ -6268,6 +6524,9 @@
       "7": {
         "java_id": "minecraft:goat_horn",
         "java_tag": "{instrument:\"minecraft:dream_goat_horn\"}"
+      },
+      "": {
+        "java_id": "minecraft:goat_horn"
       }
     }
   },
@@ -6511,10 +6770,38 @@
       }
     }
   },
+  "minecraft:gray_concrete_double_slab": {
+    "block": {
+      "minecraft:gray_concrete_double_slab[minecraft:vertical_half=bottom]": {
+        "java_id": "minecraft:gray_concrete"
+      }
+    }
+  },
   "minecraft:gray_concrete_powder": {
     "block": {
       "minecraft:gray_concrete_powder": {
         "java_id": "minecraft:gray_concrete_powder"
+      }
+    }
+  },
+  "minecraft:gray_concrete_slab": {
+    "block": {
+      "minecraft:gray_concrete_slab[minecraft:vertical_half=bottom]": {
+        "java_id": "minecraft:gray_concrete_slab"
+      }
+    }
+  },
+  "minecraft:gray_concrete_stairs": {
+    "block": {
+      "minecraft:gray_concrete_stairs": {
+        "java_id": "minecraft:gray_concrete_stairs"
+      }
+    }
+  },
+  "minecraft:gray_cushion": {
+    "meta": {
+      "": {
+        "java_id": "minecraft:gray_cushion"
       }
     }
   },
@@ -6574,6 +6861,27 @@
       }
     }
   },
+  "minecraft:gray_wool_double_slab": {
+    "block": {
+      "minecraft:gray_wool_double_slab[minecraft:vertical_half=bottom]": {
+        "java_id": "minecraft:gray_wool"
+      }
+    }
+  },
+  "minecraft:gray_wool_slab": {
+    "block": {
+      "minecraft:gray_wool_slab[minecraft:vertical_half=bottom]": {
+        "java_id": "minecraft:gray_wool_slab"
+      }
+    }
+  },
+  "minecraft:gray_wool_stairs": {
+    "block": {
+      "minecraft:gray_wool_stairs": {
+        "java_id": "minecraft:gray_wool_stairs"
+      }
+    }
+  },
   "minecraft:green_bundle": {
     "meta": {
       "": {
@@ -6610,10 +6918,38 @@
       }
     }
   },
+  "minecraft:green_concrete_double_slab": {
+    "block": {
+      "minecraft:green_concrete_double_slab[minecraft:vertical_half=bottom]": {
+        "java_id": "minecraft:green_concrete"
+      }
+    }
+  },
   "minecraft:green_concrete_powder": {
     "block": {
       "minecraft:green_concrete_powder": {
         "java_id": "minecraft:green_concrete_powder"
+      }
+    }
+  },
+  "minecraft:green_concrete_slab": {
+    "block": {
+      "minecraft:green_concrete_slab[minecraft:vertical_half=bottom]": {
+        "java_id": "minecraft:green_concrete_slab"
+      }
+    }
+  },
+  "minecraft:green_concrete_stairs": {
+    "block": {
+      "minecraft:green_concrete_stairs": {
+        "java_id": "minecraft:green_concrete_stairs"
+      }
+    }
+  },
+  "minecraft:green_cushion": {
+    "meta": {
+      "": {
+        "java_id": "minecraft:green_cushion"
       }
     }
   },
@@ -6670,6 +7006,27 @@
     "block": {
       "minecraft:green_wool": {
         "java_id": "minecraft:green_wool"
+      }
+    }
+  },
+  "minecraft:green_wool_double_slab": {
+    "block": {
+      "minecraft:green_wool_double_slab[minecraft:vertical_half=bottom]": {
+        "java_id": "minecraft:green_wool"
+      }
+    }
+  },
+  "minecraft:green_wool_slab": {
+    "block": {
+      "minecraft:green_wool_slab[minecraft:vertical_half=bottom]": {
+        "java_id": "minecraft:green_wool_slab"
+      }
+    }
+  },
+  "minecraft:green_wool_stairs": {
+    "block": {
+      "minecraft:green_wool_stairs": {
+        "java_id": "minecraft:green_wool_stairs"
       }
     }
   },
@@ -7172,11 +7529,32 @@
       }
     }
   },
+  "minecraft:ice_ball": {
+    "meta": {
+      "": {
+        "java_id": "minecraft:snowball"
+      }
+    }
+  },
   "minecraft:ice_bomb": {
     "meta": {
       "": {
         "java_id": "minecraft:snowball",
         "java_name": "item.ice_bomb.name"
+      }
+    }
+  },
+  "minecraft:ice_crystal": {
+    "meta": {
+      "": {
+        "java_id": "minecraft:amethyst_cluster"
+      }
+    }
+  },
+  "minecraft:icicle": {
+    "meta": {
+      "": {
+        "java_id": "minecraft:pointed_dripstone"
       }
     }
   },
@@ -7532,6 +7910,13 @@
       "minecraft:soul_campfire": {
         "java_id": "minecraft:soul_campfire",
         "java_name": "tile.soul_campfire.name"
+      }
+    }
+  },
+  "minecraft:item.straw_bed": {
+    "block": {
+      "minecraft:straw_bed": {
+        "java_id": "minecraft:straw_bed"
       }
     }
   },
@@ -8042,10 +8427,38 @@
       }
     }
   },
+  "minecraft:light_blue_concrete_double_slab": {
+    "block": {
+      "minecraft:light_blue_concrete_double_slab[minecraft:vertical_half=bottom]": {
+        "java_id": "minecraft:light_blue_concrete"
+      }
+    }
+  },
   "minecraft:light_blue_concrete_powder": {
     "block": {
       "minecraft:light_blue_concrete_powder": {
         "java_id": "minecraft:light_blue_concrete_powder"
+      }
+    }
+  },
+  "minecraft:light_blue_concrete_slab": {
+    "block": {
+      "minecraft:light_blue_concrete_slab[minecraft:vertical_half=bottom]": {
+        "java_id": "minecraft:light_blue_concrete_slab"
+      }
+    }
+  },
+  "minecraft:light_blue_concrete_stairs": {
+    "block": {
+      "minecraft:light_blue_concrete_stairs": {
+        "java_id": "minecraft:light_blue_concrete_stairs"
+      }
+    }
+  },
+  "minecraft:light_blue_cushion": {
+    "meta": {
+      "": {
+        "java_id": "minecraft:light_blue_cushion"
       }
     }
   },
@@ -8105,6 +8518,27 @@
       }
     }
   },
+  "minecraft:light_blue_wool_double_slab": {
+    "block": {
+      "minecraft:light_blue_wool_double_slab[minecraft:vertical_half=bottom]": {
+        "java_id": "minecraft:light_blue_wool"
+      }
+    }
+  },
+  "minecraft:light_blue_wool_slab": {
+    "block": {
+      "minecraft:light_blue_wool_slab[minecraft:vertical_half=bottom]": {
+        "java_id": "minecraft:light_blue_wool_slab"
+      }
+    }
+  },
+  "minecraft:light_blue_wool_stairs": {
+    "block": {
+      "minecraft:light_blue_wool_stairs": {
+        "java_id": "minecraft:light_blue_wool_stairs"
+      }
+    }
+  },
   "minecraft:light_gray_bundle": {
     "meta": {
       "": {
@@ -8141,10 +8575,38 @@
       }
     }
   },
+  "minecraft:light_gray_concrete_double_slab": {
+    "block": {
+      "minecraft:light_gray_concrete_double_slab[minecraft:vertical_half=bottom]": {
+        "java_id": "minecraft:light_gray_concrete"
+      }
+    }
+  },
   "minecraft:light_gray_concrete_powder": {
     "block": {
       "minecraft:light_gray_concrete_powder": {
         "java_id": "minecraft:light_gray_concrete_powder"
+      }
+    }
+  },
+  "minecraft:light_gray_concrete_slab": {
+    "block": {
+      "minecraft:light_gray_concrete_slab[minecraft:vertical_half=bottom]": {
+        "java_id": "minecraft:light_gray_concrete_slab"
+      }
+    }
+  },
+  "minecraft:light_gray_concrete_stairs": {
+    "block": {
+      "minecraft:light_gray_concrete_stairs": {
+        "java_id": "minecraft:light_gray_concrete_stairs"
+      }
+    }
+  },
+  "minecraft:light_gray_cushion": {
+    "meta": {
+      "": {
+        "java_id": "minecraft:light_gray_cushion"
       }
     }
   },
@@ -8194,6 +8656,27 @@
     "block": {
       "minecraft:light_gray_wool": {
         "java_id": "minecraft:light_gray_wool"
+      }
+    }
+  },
+  "minecraft:light_gray_wool_double_slab": {
+    "block": {
+      "minecraft:light_gray_wool_double_slab[minecraft:vertical_half=bottom]": {
+        "java_id": "minecraft:light_gray_wool"
+      }
+    }
+  },
+  "minecraft:light_gray_wool_slab": {
+    "block": {
+      "minecraft:light_gray_wool_slab[minecraft:vertical_half=bottom]": {
+        "java_id": "minecraft:light_gray_wool_slab"
+      }
+    }
+  },
+  "minecraft:light_gray_wool_stairs": {
+    "block": {
+      "minecraft:light_gray_wool_stairs": {
+        "java_id": "minecraft:light_gray_wool_stairs"
       }
     }
   },
@@ -8261,10 +8744,38 @@
       }
     }
   },
+  "minecraft:lime_concrete_double_slab": {
+    "block": {
+      "minecraft:lime_concrete_double_slab[minecraft:vertical_half=bottom]": {
+        "java_id": "minecraft:lime_concrete"
+      }
+    }
+  },
   "minecraft:lime_concrete_powder": {
     "block": {
       "minecraft:lime_concrete_powder": {
         "java_id": "minecraft:lime_concrete_powder"
+      }
+    }
+  },
+  "minecraft:lime_concrete_slab": {
+    "block": {
+      "minecraft:lime_concrete_slab[minecraft:vertical_half=bottom]": {
+        "java_id": "minecraft:lime_concrete_slab"
+      }
+    }
+  },
+  "minecraft:lime_concrete_stairs": {
+    "block": {
+      "minecraft:lime_concrete_stairs": {
+        "java_id": "minecraft:lime_concrete_stairs"
+      }
+    }
+  },
+  "minecraft:lime_cushion": {
+    "meta": {
+      "": {
+        "java_id": "minecraft:lime_cushion"
       }
     }
   },
@@ -8324,11 +8835,29 @@
       }
     }
   },
+  "minecraft:lime_wool_double_slab": {
+    "block": {
+      "minecraft:lime_wool_double_slab[minecraft:vertical_half=bottom]": {
+        "java_id": "minecraft:lime_wool"
+      }
+    }
+  },
+  "minecraft:lime_wool_slab": {
+    "block": {
+      "minecraft:lime_wool_slab[minecraft:vertical_half=bottom]": {
+        "java_id": "minecraft:lime_wool_slab"
+      }
+    }
+  },
+  "minecraft:lime_wool_stairs": {
+    "block": {
+      "minecraft:lime_wool_stairs": {
+        "java_id": "minecraft:lime_wool_stairs"
+      }
+    }
+  },
   "minecraft:lingering_potion": {
     "meta": {
-      "": {
-        "java_id": "minecraft:lingering_potion"
-      },
       "0": {
         "java_id": "minecraft:lingering_potion",
         "java_tag": "{Potion:\"minecraft:water\"}"
@@ -8502,6 +9031,9 @@
       "42": {
         "java_id": "minecraft:lingering_potion",
         "java_tag": "{Potion:\"minecraft:strong_slowness\"}"
+      },
+      "": {
+        "java_id": "minecraft:lingering_potion"
       }
     }
   },
@@ -8646,10 +9178,38 @@
       }
     }
   },
+  "minecraft:magenta_concrete_double_slab": {
+    "block": {
+      "minecraft:magenta_concrete_double_slab[minecraft:vertical_half=bottom]": {
+        "java_id": "minecraft:magenta_concrete"
+      }
+    }
+  },
   "minecraft:magenta_concrete_powder": {
     "block": {
       "minecraft:magenta_concrete_powder": {
         "java_id": "minecraft:magenta_concrete_powder"
+      }
+    }
+  },
+  "minecraft:magenta_concrete_slab": {
+    "block": {
+      "minecraft:magenta_concrete_slab[minecraft:vertical_half=bottom]": {
+        "java_id": "minecraft:magenta_concrete_slab"
+      }
+    }
+  },
+  "minecraft:magenta_concrete_stairs": {
+    "block": {
+      "minecraft:magenta_concrete_stairs": {
+        "java_id": "minecraft:magenta_concrete_stairs"
+      }
+    }
+  },
+  "minecraft:magenta_cushion": {
+    "meta": {
+      "": {
+        "java_id": "minecraft:magenta_cushion"
       }
     }
   },
@@ -8706,6 +9266,27 @@
     "block": {
       "minecraft:magenta_wool": {
         "java_id": "minecraft:magenta_wool"
+      }
+    }
+  },
+  "minecraft:magenta_wool_double_slab": {
+    "block": {
+      "minecraft:magenta_wool_double_slab[minecraft:vertical_half=bottom]": {
+        "java_id": "minecraft:magenta_wool"
+      }
+    }
+  },
+  "minecraft:magenta_wool_slab": {
+    "block": {
+      "minecraft:magenta_wool_slab[minecraft:vertical_half=bottom]": {
+        "java_id": "minecraft:magenta_wool_slab"
+      }
+    }
+  },
+  "minecraft:magenta_wool_stairs": {
+    "block": {
+      "minecraft:magenta_wool_stairs": {
+        "java_id": "minecraft:magenta_wool_stairs"
       }
     }
   },
@@ -8897,10 +9478,6 @@
   },
   "minecraft:medicine": {
     "meta": {
-      "": {
-        "java_id": "minecraft:milk_bucket",
-        "java_name": "item.medicine..name"
-      },
       "0": {
         "java_id": "minecraft:milk_bucket",
         "java_name": "item.medicine.blindness.name"
@@ -8916,6 +9493,10 @@
       "3": {
         "java_id": "minecraft:milk_bucket",
         "java_name": "item.medicine.weakness.name"
+      },
+      "": {
+        "java_id": "minecraft:milk_bucket",
+        "java_name": "item.medicine..name"
       }
     }
   },
@@ -9204,6 +9785,13 @@
       }
     }
   },
+  "minecraft:music_disc_bounce": {
+    "meta": {
+      "": {
+        "java_id": "minecraft:music_disc_bounce"
+      }
+    }
+  },
   "minecraft:music_disc_cat": {
     "meta": {
       "": {
@@ -9236,6 +9824,13 @@
     "meta": {
       "": {
         "java_id": "minecraft:music_disc_far"
+      }
+    }
+  },
+  "minecraft:music_disc_flurry": {
+    "meta": {
+      "": {
+        "java_id": "minecraft:music_disc_precipice"
       }
     }
   },
@@ -9791,10 +10386,38 @@
       }
     }
   },
+  "minecraft:orange_concrete_double_slab": {
+    "block": {
+      "minecraft:orange_concrete_double_slab[minecraft:vertical_half=bottom]": {
+        "java_id": "minecraft:orange_concrete"
+      }
+    }
+  },
   "minecraft:orange_concrete_powder": {
     "block": {
       "minecraft:orange_concrete_powder": {
         "java_id": "minecraft:orange_concrete_powder"
+      }
+    }
+  },
+  "minecraft:orange_concrete_slab": {
+    "block": {
+      "minecraft:orange_concrete_slab[minecraft:vertical_half=bottom]": {
+        "java_id": "minecraft:orange_concrete_slab"
+      }
+    }
+  },
+  "minecraft:orange_concrete_stairs": {
+    "block": {
+      "minecraft:orange_concrete_stairs": {
+        "java_id": "minecraft:orange_concrete_stairs"
+      }
+    }
+  },
+  "minecraft:orange_cushion": {
+    "meta": {
+      "": {
+        "java_id": "minecraft:orange_cushion"
       }
     }
   },
@@ -9816,6 +10439,13 @@
     "meta": {
       "": {
         "java_id": "minecraft:orange_harness"
+      }
+    }
+  },
+  "minecraft:orange_poplar_leaves": {
+    "block": {
+      "minecraft:orange_poplar_leaves": {
+        "java_id": "minecraft:orange_poplar_leaves"
       }
     }
   },
@@ -9858,6 +10488,27 @@
     "block": {
       "minecraft:orange_wool": {
         "java_id": "minecraft:orange_wool"
+      }
+    }
+  },
+  "minecraft:orange_wool_double_slab": {
+    "block": {
+      "minecraft:orange_wool_double_slab[minecraft:vertical_half=bottom]": {
+        "java_id": "minecraft:orange_wool"
+      }
+    }
+  },
+  "minecraft:orange_wool_slab": {
+    "block": {
+      "minecraft:orange_wool_slab[minecraft:vertical_half=bottom]": {
+        "java_id": "minecraft:orange_wool_slab"
+      }
+    }
+  },
+  "minecraft:orange_wool_stairs": {
+    "block": {
+      "minecraft:orange_wool_stairs": {
+        "java_id": "minecraft:orange_wool_stairs"
       }
     }
   },
@@ -9984,6 +10635,41 @@
   "minecraft:packed_ice": {
     "block": {
       "minecraft:packed_ice": {
+        "java_id": "minecraft:packed_ice"
+      }
+    }
+  },
+  "minecraft:packed_ice_brick_double_slab": {
+    "block": {
+      "minecraft:packed_ice_brick_double_slab": {
+        "java_id": "minecraft:prismarine_brick_slab"
+      }
+    }
+  },
+  "minecraft:packed_ice_brick_slab": {
+    "block": {
+      "minecraft:packed_ice_brick_slab": {
+        "java_id": "minecraft:prismarine_brick_slab"
+      }
+    }
+  },
+  "minecraft:packed_ice_brick_stairs": {
+    "block": {
+      "minecraft:packed_ice_brick_stairs": {
+        "java_id": "minecraft:prismarine_brick_stairs"
+      }
+    }
+  },
+  "minecraft:packed_ice_brick_wall": {
+    "block": {
+      "minecraft:packed_ice_brick_wall": {
+        "java_id": "minecraft:prismarine_wall"
+      }
+    }
+  },
+  "minecraft:packed_ice_bricks": {
+    "block": {
+      "minecraft:packed_ice_bricks": {
         "java_id": "minecraft:packed_ice"
       }
     }
@@ -10244,6 +10930,13 @@
       }
     }
   },
+  "minecraft:photo_item": {
+    "meta": {
+      "": {
+        "java_id": "minecraft:paper"
+      }
+    }
+  },
   "minecraft:pig_spawn_egg": {
     "meta": {
       "": {
@@ -10322,10 +11015,38 @@
       }
     }
   },
+  "minecraft:pink_concrete_double_slab": {
+    "block": {
+      "minecraft:pink_concrete_double_slab[minecraft:vertical_half=bottom]": {
+        "java_id": "minecraft:pink_concrete"
+      }
+    }
+  },
   "minecraft:pink_concrete_powder": {
     "block": {
       "minecraft:pink_concrete_powder": {
         "java_id": "minecraft:pink_concrete_powder"
+      }
+    }
+  },
+  "minecraft:pink_concrete_slab": {
+    "block": {
+      "minecraft:pink_concrete_slab[minecraft:vertical_half=bottom]": {
+        "java_id": "minecraft:pink_concrete_slab"
+      }
+    }
+  },
+  "minecraft:pink_concrete_stairs": {
+    "block": {
+      "minecraft:pink_concrete_stairs": {
+        "java_id": "minecraft:pink_concrete_stairs"
+      }
+    }
+  },
+  "minecraft:pink_cushion": {
+    "meta": {
+      "": {
+        "java_id": "minecraft:pink_cushion"
       }
     }
   },
@@ -10396,6 +11117,27 @@
     "block": {
       "minecraft:pink_wool": {
         "java_id": "minecraft:pink_wool"
+      }
+    }
+  },
+  "minecraft:pink_wool_double_slab": {
+    "block": {
+      "minecraft:pink_wool_double_slab[minecraft:vertical_half=bottom]": {
+        "java_id": "minecraft:pink_wool"
+      }
+    }
+  },
+  "minecraft:pink_wool_slab": {
+    "block": {
+      "minecraft:pink_wool_slab[minecraft:vertical_half=bottom]": {
+        "java_id": "minecraft:pink_wool_slab"
+      }
+    }
+  },
+  "minecraft:pink_wool_stairs": {
+    "block": {
+      "minecraft:pink_wool_stairs": {
+        "java_id": "minecraft:pink_wool_stairs"
       }
     }
   },
@@ -10607,6 +11349,76 @@
       }
     }
   },
+  "minecraft:polished_calcite": {
+    "block": {
+      "minecraft:polished_calcite": {
+        "java_id": "minecraft:polished_diorite"
+      }
+    }
+  },
+  "minecraft:polished_calcite_brick_double_slab": {
+    "block": {
+      "minecraft:polished_calcite_brick_double_slab": {
+        "java_id": "minecraft:quartz_slab"
+      }
+    }
+  },
+  "minecraft:polished_calcite_brick_slab": {
+    "block": {
+      "minecraft:polished_calcite_brick_slab": {
+        "java_id": "minecraft:quartz_slab"
+      }
+    }
+  },
+  "minecraft:polished_calcite_brick_stairs": {
+    "block": {
+      "minecraft:polished_calcite_brick_stairs": {
+        "java_id": "minecraft:quartz_stairs"
+      }
+    }
+  },
+  "minecraft:polished_calcite_brick_wall": {
+    "block": {
+      "minecraft:polished_calcite_brick_wall": {
+        "java_id": "minecraft:diorite_wall"
+      }
+    }
+  },
+  "minecraft:polished_calcite_bricks": {
+    "block": {
+      "minecraft:polished_calcite_bricks": {
+        "java_id": "minecraft:quartz_bricks"
+      }
+    }
+  },
+  "minecraft:polished_calcite_double_slab": {
+    "block": {
+      "minecraft:polished_calcite_double_slab": {
+        "java_id": "minecraft:polished_diorite_slab"
+      }
+    }
+  },
+  "minecraft:polished_calcite_slab": {
+    "block": {
+      "minecraft:polished_calcite_slab": {
+        "java_id": "minecraft:polished_diorite_slab"
+      }
+    }
+  },
+  "minecraft:polished_calcite_stairs": {
+    "block": {
+      "minecraft:polished_calcite_stairs": {
+        "java_id": "minecraft:polished_diorite_stairs"
+      }
+    }
+  },
+  "minecraft:polished_calcite_wall": {
+    "block": {
+      "minecraft:polished_calcite_wall": {
+        "java_id": "minecraft:diorite_wall"
+      }
+    }
+  },
   "minecraft:polished_cinnabar": {
     "block": {
       "minecraft:polished_cinnabar": {
@@ -10809,6 +11621,146 @@
       }
     }
   },
+  "minecraft:poplar_boat": {
+    "meta": {
+      "": {
+        "java_id": "minecraft:poplar_boat"
+      }
+    }
+  },
+  "minecraft:poplar_button": {
+    "block": {
+      "minecraft:poplar_button": {
+        "java_id": "minecraft:poplar_button"
+      }
+    }
+  },
+  "minecraft:poplar_chest_boat": {
+    "meta": {
+      "": {
+        "java_id": "minecraft:poplar_chest_boat"
+      }
+    }
+  },
+  "minecraft:poplar_door": {
+    "block": {
+      "minecraft:poplar_door": {
+        "java_id": "minecraft:poplar_door"
+      }
+    }
+  },
+  "minecraft:poplar_double_slab": {
+    "block": {
+      "minecraft:poplar_double_slab[minecraft:vertical_half=bottom]": {
+        "java_id": "minecraft:poplar_planks"
+      }
+    }
+  },
+  "minecraft:poplar_fence": {
+    "block": {
+      "minecraft:poplar_fence": {
+        "java_id": "minecraft:poplar_fence"
+      }
+    }
+  },
+  "minecraft:poplar_fence_gate": {
+    "block": {
+      "minecraft:poplar_fence_gate[open_bit=0]": {
+        "java_id": "minecraft:poplar_fence_gate"
+      }
+    }
+  },
+  "minecraft:poplar_hanging_sign": {
+    "block": {
+      "minecraft:poplar_hanging_sign": {
+        "java_id": "minecraft:poplar_hanging_sign"
+      }
+    }
+  },
+  "minecraft:poplar_log": {
+    "block": {
+      "minecraft:poplar_log[pillar_axis=y]": {
+        "java_id": "minecraft:poplar_log"
+      }
+    }
+  },
+  "minecraft:poplar_planks": {
+    "block": {
+      "minecraft:poplar_planks": {
+        "java_id": "minecraft:poplar_planks"
+      }
+    }
+  },
+  "minecraft:poplar_pressure_plate": {
+    "block": {
+      "minecraft:poplar_pressure_plate": {
+        "java_id": "minecraft:poplar_pressure_plate"
+      }
+    }
+  },
+  "minecraft:poplar_sapling": {
+    "block": {
+      "minecraft:poplar_sapling": {
+        "java_id": "minecraft:poplar_sapling"
+      }
+    }
+  },
+  "minecraft:poplar_shelf": {
+    "block": {
+      "minecraft:poplar_shelf": {
+        "java_id": "minecraft:poplar_shelf"
+      }
+    }
+  },
+  "minecraft:poplar_sign": {
+    "meta": {
+      "": {
+        "java_id": "minecraft:poplar_sign"
+      }
+    }
+  },
+  "minecraft:poplar_slab": {
+    "block": {
+      "minecraft:poplar_slab[minecraft:vertical_half=bottom]": {
+        "java_id": "minecraft:poplar_slab"
+      }
+    }
+  },
+  "minecraft:poplar_stairs": {
+    "block": {
+      "minecraft:poplar_stairs": {
+        "java_id": "minecraft:poplar_stairs"
+      }
+    }
+  },
+  "minecraft:poplar_standing_sign": {
+    "block": {
+      "minecraft:poplar_standing_sign": {
+        "java_id": "minecraft:poplar_sign"
+      }
+    }
+  },
+  "minecraft:poplar_trapdoor": {
+    "block": {
+      "minecraft:poplar_trapdoor[open_bit=0]": {
+        "java_id": "minecraft:poplar_trapdoor"
+      }
+    }
+  },
+  "minecraft:poplar_wall_sign": {
+    "block": {
+      "minecraft:poplar_wall_sign": {
+        "java_id": "minecraft:poplar_sign"
+      }
+    }
+  },
+  "minecraft:poplar_wood": {
+    "block": {
+      "minecraft:poplar_wood[pillar_axis=y]": {
+        "java_id": "minecraft:poplar_wood"
+      }
+    }
+  },
   "minecraft:popped_chorus_fruit": {
     "meta": {
       "": {
@@ -10838,6 +11790,13 @@
       }
     }
   },
+  "minecraft:portfolio": {
+    "meta": {
+      "": {
+        "java_id": "minecraft:book"
+      }
+    }
+  },
   "minecraft:potato": {
     "meta": {
       "": {
@@ -10862,9 +11821,6 @@
   },
   "minecraft:potion": {
     "meta": {
-      "": {
-        "java_id": "minecraft:potion"
-      },
       "0": {
         "java_id": "minecraft:potion",
         "java_tag": "{Potion:\"minecraft:water\"}"
@@ -11038,6 +11994,9 @@
       "42": {
         "java_id": "minecraft:potion",
         "java_tag": "{Potion:\"minecraft:strong_slowness\"}"
+      },
+      "": {
+        "java_id": "minecraft:potion"
       }
     }
   },
@@ -11244,10 +12203,38 @@
       }
     }
   },
+  "minecraft:purple_concrete_double_slab": {
+    "block": {
+      "minecraft:purple_concrete_double_slab[minecraft:vertical_half=bottom]": {
+        "java_id": "minecraft:purple_concrete"
+      }
+    }
+  },
   "minecraft:purple_concrete_powder": {
     "block": {
       "minecraft:purple_concrete_powder": {
         "java_id": "minecraft:purple_concrete_powder"
+      }
+    }
+  },
+  "minecraft:purple_concrete_slab": {
+    "block": {
+      "minecraft:purple_concrete_slab[minecraft:vertical_half=bottom]": {
+        "java_id": "minecraft:purple_concrete_slab"
+      }
+    }
+  },
+  "minecraft:purple_concrete_stairs": {
+    "block": {
+      "minecraft:purple_concrete_stairs": {
+        "java_id": "minecraft:purple_concrete_stairs"
+      }
+    }
+  },
+  "minecraft:purple_cushion": {
+    "meta": {
+      "": {
+        "java_id": "minecraft:purple_cushion"
       }
     }
   },
@@ -11304,6 +12291,27 @@
     "block": {
       "minecraft:purple_wool": {
         "java_id": "minecraft:purple_wool"
+      }
+    }
+  },
+  "minecraft:purple_wool_double_slab": {
+    "block": {
+      "minecraft:purple_wool_double_slab[minecraft:vertical_half=bottom]": {
+        "java_id": "minecraft:purple_wool"
+      }
+    }
+  },
+  "minecraft:purple_wool_slab": {
+    "block": {
+      "minecraft:purple_wool_slab[minecraft:vertical_half=bottom]": {
+        "java_id": "minecraft:purple_wool_slab"
+      }
+    }
+  },
+  "minecraft:purple_wool_stairs": {
+    "block": {
+      "minecraft:purple_wool_stairs": {
+        "java_id": "minecraft:purple_wool_stairs"
       }
     }
   },
@@ -11549,10 +12557,38 @@
       }
     }
   },
+  "minecraft:red_concrete_double_slab": {
+    "block": {
+      "minecraft:red_concrete_double_slab[minecraft:vertical_half=bottom]": {
+        "java_id": "minecraft:red_concrete"
+      }
+    }
+  },
   "minecraft:red_concrete_powder": {
     "block": {
       "minecraft:red_concrete_powder": {
         "java_id": "minecraft:red_concrete_powder"
+      }
+    }
+  },
+  "minecraft:red_concrete_slab": {
+    "block": {
+      "minecraft:red_concrete_slab[minecraft:vertical_half=bottom]": {
+        "java_id": "minecraft:red_concrete_slab"
+      }
+    }
+  },
+  "minecraft:red_concrete_stairs": {
+    "block": {
+      "minecraft:red_concrete_stairs": {
+        "java_id": "minecraft:red_concrete_stairs"
+      }
+    }
+  },
+  "minecraft:red_cushion": {
+    "meta": {
+      "": {
+        "java_id": "minecraft:red_cushion"
       }
     }
   },
@@ -11634,6 +12670,13 @@
       }
     }
   },
+  "minecraft:red_poplar_leaves": {
+    "block": {
+      "minecraft:red_poplar_leaves": {
+        "java_id": "minecraft:red_poplar_leaves"
+      }
+    }
+  },
   "minecraft:red_sand": {
     "block": {
       "minecraft:red_sand": {
@@ -11677,6 +12720,13 @@
       }
     }
   },
+  "minecraft:red_shrub": {
+    "meta": {
+      "": {
+        "java_id": "minecraft:red_shrub"
+      }
+    }
+  },
   "minecraft:red_shulker_box": {
     "block": {
       "minecraft:red_shulker_box": {
@@ -11716,6 +12766,27 @@
     "block": {
       "minecraft:red_wool": {
         "java_id": "minecraft:red_wool"
+      }
+    }
+  },
+  "minecraft:red_wool_double_slab": {
+    "block": {
+      "minecraft:red_wool_double_slab[minecraft:vertical_half=bottom]": {
+        "java_id": "minecraft:red_wool"
+      }
+    }
+  },
+  "minecraft:red_wool_slab": {
+    "block": {
+      "minecraft:red_wool_slab[minecraft:vertical_half=bottom]": {
+        "java_id": "minecraft:red_wool_slab"
+      }
+    }
+  },
+  "minecraft:red_wool_stairs": {
+    "block": {
+      "minecraft:red_wool_stairs": {
+        "java_id": "minecraft:red_wool_stairs"
       }
     }
   },
@@ -12059,6 +13130,13 @@
       }
     }
   },
+  "minecraft:shelf_mushroom": {
+    "meta": {
+      "": {
+        "java_id": "minecraft:shelf_mushroom"
+      }
+    }
+  },
   "minecraft:shelter_pottery_sherd": {
     "meta": {
       "": {
@@ -12378,6 +13456,41 @@
       }
     }
   },
+  "minecraft:snow_brick_double_slab": {
+    "block": {
+      "minecraft:snow_brick_double_slab": {
+        "java_id": "minecraft:smooth_quartz_slab"
+      }
+    }
+  },
+  "minecraft:snow_brick_slab": {
+    "block": {
+      "minecraft:snow_brick_slab": {
+        "java_id": "minecraft:smooth_quartz_slab"
+      }
+    }
+  },
+  "minecraft:snow_brick_stairs": {
+    "block": {
+      "minecraft:snow_brick_stairs": {
+        "java_id": "minecraft:smooth_quartz_stairs"
+      }
+    }
+  },
+  "minecraft:snow_brick_wall": {
+    "block": {
+      "minecraft:snow_brick_wall": {
+        "java_id": "minecraft:diorite_wall"
+      }
+    }
+  },
+  "minecraft:snow_bricks": {
+    "block": {
+      "minecraft:snow_bricks": {
+        "java_id": "minecraft:snow_block"
+      }
+    }
+  },
   "minecraft:snow_golem_spawn_egg": {
     "meta": {
       "": {
@@ -12444,10 +13557,6 @@
   },
   "minecraft:sparkler": {
     "meta": {
-      "": {
-        "java_id": "minecraft:stick",
-        "java_name": "item.sparkler.purple.name"
-      },
       "0": {
         "java_id": "minecraft:stick",
         "java_name": "item.sparkler.black.name"
@@ -12575,6 +13684,10 @@
       "47": {
         "java_id": "minecraft:stick",
         "java_name": "item.sparkler.white.name"
+      },
+      "": {
+        "java_id": "minecraft:stick",
+        "java_name": "item.sparkler.purple.name"
       }
     }
   },
@@ -12608,9 +13721,6 @@
   },
   "minecraft:splash_potion": {
     "meta": {
-      "": {
-        "java_id": "minecraft:splash_potion"
-      },
       "0": {
         "java_id": "minecraft:splash_potion",
         "java_tag": "{Potion:\"minecraft:water\"}"
@@ -12784,6 +13894,9 @@
       "42": {
         "java_id": "minecraft:splash_potion",
         "java_tag": "{Potion:\"minecraft:strong_slowness\"}"
+      },
+      "": {
+        "java_id": "minecraft:splash_potion"
       }
     }
   },
@@ -13180,6 +14293,13 @@
       }
     }
   },
+  "minecraft:straw_bed": {
+    "meta": {
+      "": {
+        "java_id": "minecraft:straw_bed"
+      }
+    }
+  },
   "minecraft:stray_spawn_egg": {
     "meta": {
       "": {
@@ -13334,6 +14454,20 @@
       }
     }
   },
+  "minecraft:stripped_poplar_log": {
+    "block": {
+      "minecraft:stripped_poplar_log[pillar_axis=y]": {
+        "java_id": "minecraft:stripped_poplar_log"
+      }
+    }
+  },
+  "minecraft:stripped_poplar_wood": {
+    "block": {
+      "minecraft:stripped_poplar_wood[pillar_axis=y]": {
+        "java_id": "minecraft:stripped_poplar_wood"
+      }
+    }
+  },
   "minecraft:stripped_spruce_log": {
     "block": {
       "minecraft:stripped_spruce_log[pillar_axis=y]": {
@@ -13459,6 +14593,13 @@
     "block": {
       "minecraft:sulfur_slab[minecraft:vertical_half=bottom]": {
         "java_id": "minecraft:sulfur_slab"
+      }
+    }
+  },
+  "minecraft:sulfur_spike": {
+    "block": {
+      "minecraft:sulfur_spike": {
+        "java_id": "minecraft:sulfur_spike"
       }
     }
   },
@@ -14803,10 +15944,38 @@
       }
     }
   },
+  "minecraft:white_concrete_double_slab": {
+    "block": {
+      "minecraft:white_concrete_double_slab[minecraft:vertical_half=bottom]": {
+        "java_id": "minecraft:white_concrete"
+      }
+    }
+  },
   "minecraft:white_concrete_powder": {
     "block": {
       "minecraft:white_concrete_powder": {
         "java_id": "minecraft:white_concrete_powder"
+      }
+    }
+  },
+  "minecraft:white_concrete_slab": {
+    "block": {
+      "minecraft:white_concrete_slab[minecraft:vertical_half=bottom]": {
+        "java_id": "minecraft:white_concrete_slab"
+      }
+    }
+  },
+  "minecraft:white_concrete_stairs": {
+    "block": {
+      "minecraft:white_concrete_stairs": {
+        "java_id": "minecraft:white_concrete_stairs"
+      }
+    }
+  },
+  "minecraft:white_cushion": {
+    "meta": {
+      "": {
+        "java_id": "minecraft:white_cushion"
       }
     }
   },
@@ -14870,6 +16039,27 @@
     "block": {
       "minecraft:white_wool": {
         "java_id": "minecraft:white_wool"
+      }
+    }
+  },
+  "minecraft:white_wool_double_slab": {
+    "block": {
+      "minecraft:white_wool_double_slab[minecraft:vertical_half=bottom]": {
+        "java_id": "minecraft:white_wool"
+      }
+    }
+  },
+  "minecraft:white_wool_slab": {
+    "block": {
+      "minecraft:white_wool_slab[minecraft:vertical_half=bottom]": {
+        "java_id": "minecraft:white_wool_slab"
+      }
+    }
+  },
+  "minecraft:white_wool_stairs": {
+    "block": {
+      "minecraft:white_wool_stairs": {
+        "java_id": "minecraft:white_wool_stairs"
       }
     }
   },
@@ -15077,10 +16267,38 @@
       }
     }
   },
+  "minecraft:yellow_concrete_double_slab": {
+    "block": {
+      "minecraft:yellow_concrete_double_slab[minecraft:vertical_half=bottom]": {
+        "java_id": "minecraft:yellow_concrete"
+      }
+    }
+  },
   "minecraft:yellow_concrete_powder": {
     "block": {
       "minecraft:yellow_concrete_powder": {
         "java_id": "minecraft:yellow_concrete_powder"
+      }
+    }
+  },
+  "minecraft:yellow_concrete_slab": {
+    "block": {
+      "minecraft:yellow_concrete_slab[minecraft:vertical_half=bottom]": {
+        "java_id": "minecraft:yellow_concrete_slab"
+      }
+    }
+  },
+  "minecraft:yellow_concrete_stairs": {
+    "block": {
+      "minecraft:yellow_concrete_stairs": {
+        "java_id": "minecraft:yellow_concrete_stairs"
+      }
+    }
+  },
+  "minecraft:yellow_cushion": {
+    "meta": {
+      "": {
+        "java_id": "minecraft:yellow_cushion"
       }
     }
   },
@@ -15102,6 +16320,13 @@
     "meta": {
       "": {
         "java_id": "minecraft:yellow_harness"
+      }
+    }
+  },
+  "minecraft:yellow_poplar_leaves": {
+    "block": {
+      "minecraft:yellow_poplar_leaves": {
+        "java_id": "minecraft:yellow_poplar_leaves"
       }
     }
   },
@@ -15137,6 +16362,27 @@
     "block": {
       "minecraft:yellow_wool": {
         "java_id": "minecraft:yellow_wool"
+      }
+    }
+  },
+  "minecraft:yellow_wool_double_slab": {
+    "block": {
+      "minecraft:yellow_wool_double_slab[minecraft:vertical_half=bottom]": {
+        "java_id": "minecraft:yellow_wool"
+      }
+    }
+  },
+  "minecraft:yellow_wool_slab": {
+    "block": {
+      "minecraft:yellow_wool_slab[minecraft:vertical_half=bottom]": {
+        "java_id": "minecraft:yellow_wool_slab"
+      }
+    }
+  },
+  "minecraft:yellow_wool_stairs": {
+    "block": {
+      "minecraft:yellow_wool_stairs": {
+        "java_id": "minecraft:yellow_wool_stairs"
       }
     }
   },
@@ -15186,1049 +16432,6 @@
     "meta": {
       "": {
         "java_id": "minecraft:zombie_villager_spawn_egg"
-      }
-    }
-  },
-  "minecraft:music_disc_bounce": {
-    "meta": {
-      "": {
-        "java_id": "minecraft:music_disc_bounce"
-      }
-    }
-  },
-  "minecraft:sulfur_spike": {
-    "block": {
-      "minecraft:sulfur_spike": {
-        "java_id": "minecraft:sulfur_spike"
-      }
-    }
-  },
-  "minecraft:black_cushion": {
-    "meta": {
-      "": {
-        "java_id": "minecraft:black_cushion"
-      }
-    }
-  },
-  "minecraft:blue_cushion": {
-    "meta": {
-      "": {
-        "java_id": "minecraft:blue_cushion"
-      }
-    }
-  },
-  "minecraft:brown_cushion": {
-    "meta": {
-      "": {
-        "java_id": "minecraft:brown_cushion"
-      }
-    }
-  },
-  "minecraft:cyan_cushion": {
-    "meta": {
-      "": {
-        "java_id": "minecraft:cyan_cushion"
-      }
-    }
-  },
-  "minecraft:gray_cushion": {
-    "meta": {
-      "": {
-        "java_id": "minecraft:gray_cushion"
-      }
-    }
-  },
-  "minecraft:green_cushion": {
-    "meta": {
-      "": {
-        "java_id": "minecraft:green_cushion"
-      }
-    }
-  },
-  "minecraft:light_blue_cushion": {
-    "meta": {
-      "": {
-        "java_id": "minecraft:light_blue_cushion"
-      }
-    }
-  },
-  "minecraft:light_gray_cushion": {
-    "meta": {
-      "": {
-        "java_id": "minecraft:light_gray_cushion"
-      }
-    }
-  },
-  "minecraft:lime_cushion": {
-    "meta": {
-      "": {
-        "java_id": "minecraft:lime_cushion"
-      }
-    }
-  },
-  "minecraft:magenta_cushion": {
-    "meta": {
-      "": {
-        "java_id": "minecraft:magenta_cushion"
-      }
-    }
-  },
-  "minecraft:orange_cushion": {
-    "meta": {
-      "": {
-        "java_id": "minecraft:orange_cushion"
-      }
-    }
-  },
-  "minecraft:pink_cushion": {
-    "meta": {
-      "": {
-        "java_id": "minecraft:pink_cushion"
-      }
-    }
-  },
-  "minecraft:purple_cushion": {
-    "meta": {
-      "": {
-        "java_id": "minecraft:purple_cushion"
-      }
-    }
-  },
-  "minecraft:red_cushion": {
-    "meta": {
-      "": {
-        "java_id": "minecraft:red_cushion"
-      }
-    }
-  },
-  "minecraft:white_cushion": {
-    "meta": {
-      "": {
-        "java_id": "minecraft:white_cushion"
-      }
-    }
-  },
-  "minecraft:yellow_cushion": {
-    "meta": {
-      "": {
-        "java_id": "minecraft:yellow_cushion"
-      }
-    }
-  },
-  "minecraft:orange_poplar_leaves": {
-    "block": {
-      "minecraft:orange_poplar_leaves": {
-        "java_id": "minecraft:orange_poplar_leaves"
-      }
-    }
-  },
-  "minecraft:poplar_boat": {
-    "meta": {
-      "": {
-        "java_id": "minecraft:poplar_boat"
-      }
-    }
-  },
-  "minecraft:poplar_button": {
-    "block": {
-      "minecraft:poplar_button": {
-        "java_id": "minecraft:poplar_button"
-      }
-    }
-  },
-  "minecraft:poplar_chest_boat": {
-    "meta": {
-      "": {
-        "java_id": "minecraft:poplar_chest_boat"
-      }
-    }
-  },
-  "minecraft:poplar_door": {
-    "block": {
-      "minecraft:poplar_door": {
-        "java_id": "minecraft:poplar_door"
-      }
-    }
-  },
-  "minecraft:poplar_double_slab": {
-    "block": {
-      "minecraft:poplar_double_slab[minecraft:vertical_half=bottom]": {
-        "java_id": "minecraft:poplar_planks"
-      }
-    }
-  },
-  "minecraft:poplar_fence": {
-    "block": {
-      "minecraft:poplar_fence": {
-        "java_id": "minecraft:poplar_fence"
-      }
-    }
-  },
-  "minecraft:poplar_fence_gate": {
-    "block": {
-      "minecraft:poplar_fence_gate[open_bit=0]": {
-        "java_id": "minecraft:poplar_fence_gate"
-      }
-    }
-  },
-  "minecraft:poplar_hanging_sign": {
-    "block": {
-      "minecraft:poplar_hanging_sign": {
-        "java_id": "minecraft:poplar_hanging_sign"
-      }
-    }
-  },
-  "minecraft:poplar_log": {
-    "block": {
-      "minecraft:poplar_log[pillar_axis=y]": {
-        "java_id": "minecraft:poplar_log"
-      }
-    }
-  },
-  "minecraft:poplar_planks": {
-    "block": {
-      "minecraft:poplar_planks": {
-        "java_id": "minecraft:poplar_planks"
-      }
-    }
-  },
-  "minecraft:poplar_pressure_plate": {
-    "block": {
-      "minecraft:poplar_pressure_plate": {
-        "java_id": "minecraft:poplar_pressure_plate"
-      }
-    }
-  },
-  "minecraft:poplar_sapling": {
-    "block": {
-      "minecraft:poplar_sapling": {
-        "java_id": "minecraft:poplar_sapling"
-      }
-    }
-  },
-  "minecraft:poplar_shelf": {
-    "block": {
-      "minecraft:poplar_shelf": {
-        "java_id": "minecraft:poplar_shelf"
-      }
-    }
-  },
-  "minecraft:poplar_sign": {
-    "meta": {
-      "": {
-        "java_id": "minecraft:poplar_sign"
-      }
-    }
-  },
-  "minecraft:poplar_slab": {
-    "block": {
-      "minecraft:poplar_slab[minecraft:vertical_half=bottom]": {
-        "java_id": "minecraft:poplar_slab"
-      }
-    }
-  },
-  "minecraft:poplar_stairs": {
-    "block": {
-      "minecraft:poplar_stairs": {
-        "java_id": "minecraft:poplar_stairs"
-      }
-    }
-  },
-  "minecraft:poplar_standing_sign": {
-    "block": {
-      "minecraft:poplar_standing_sign": {
-        "java_id": "minecraft:poplar_sign"
-      }
-    }
-  },
-  "minecraft:poplar_trapdoor": {
-    "block": {
-      "minecraft:poplar_trapdoor[open_bit=0]": {
-        "java_id": "minecraft:poplar_trapdoor"
-      }
-    }
-  },
-  "minecraft:poplar_wall_sign": {
-    "block": {
-      "minecraft:poplar_wall_sign": {
-        "java_id": "minecraft:poplar_sign"
-      }
-    }
-  },
-  "minecraft:poplar_wood": {
-    "block": {
-      "minecraft:poplar_wood[pillar_axis=y]": {
-        "java_id": "minecraft:poplar_wood"
-      }
-    }
-  },
-  "minecraft:red_poplar_leaves": {
-    "block": {
-      "minecraft:red_poplar_leaves": {
-        "java_id": "minecraft:red_poplar_leaves"
-      }
-    }
-  },
-  "minecraft:stripped_poplar_log": {
-    "block": {
-      "minecraft:stripped_poplar_log[pillar_axis=y]": {
-        "java_id": "minecraft:stripped_poplar_log"
-      }
-    }
-  },
-  "minecraft:stripped_poplar_wood": {
-    "block": {
-      "minecraft:stripped_poplar_wood[pillar_axis=y]": {
-        "java_id": "minecraft:stripped_poplar_wood"
-      }
-    }
-  },
-  "minecraft:yellow_poplar_leaves": {
-    "block": {
-      "minecraft:yellow_poplar_leaves": {
-        "java_id": "minecraft:yellow_poplar_leaves"
-      }
-    }
-  },
-  "minecraft:item.straw_bed": {
-    "block": {
-      "minecraft:straw_bed": {
-        "java_id": "minecraft:straw_bed"
-      }
-    }
-  },
-  "minecraft:straw_bed": {
-    "meta": {
-      "": {
-        "java_id": "minecraft:straw_bed"
-      }
-    }
-  },
-  "minecraft:lime_wool_stairs": {
-    "block": {
-      "minecraft:lime_wool_stairs": {
-        "java_id": "minecraft:lime_wool_stairs"
-      }
-    }
-  },
-  "minecraft:light_blue_wool_slab": {
-    "block": {
-      "minecraft:light_blue_wool_slab[minecraft:vertical_half=bottom]": {
-        "java_id": "minecraft:light_blue_wool_slab"
-      }
-    }
-  },
-  "minecraft:light_gray_concrete_double_slab": {
-    "block": {
-      "minecraft:light_gray_concrete_double_slab[minecraft:vertical_half=bottom]": {
-        "java_id": "minecraft:light_gray_concrete"
-      }
-    }
-  },
-  "minecraft:black_concrete_double_slab": {
-    "block": {
-      "minecraft:black_concrete_double_slab[minecraft:vertical_half=bottom]": {
-        "java_id": "minecraft:black_concrete"
-      }
-    }
-  },
-  "minecraft:black_concrete_slab": {
-    "block": {
-      "minecraft:black_concrete_slab[minecraft:vertical_half=bottom]": {
-        "java_id": "minecraft:black_concrete_slab"
-      }
-    }
-  },
-  "minecraft:black_concrete_stairs": {
-    "block": {
-      "minecraft:black_concrete_stairs": {
-        "java_id": "minecraft:black_concrete_stairs"
-      }
-    }
-  },
-  "minecraft:black_wool_double_slab": {
-    "block": {
-      "minecraft:black_wool_double_slab[minecraft:vertical_half=bottom]": {
-        "java_id": "minecraft:black_wool"
-      }
-    }
-  },
-  "minecraft:black_wool_slab": {
-    "block": {
-      "minecraft:black_wool_slab[minecraft:vertical_half=bottom]": {
-        "java_id": "minecraft:black_wool_slab"
-      }
-    }
-  },
-  "minecraft:black_wool_stairs": {
-    "block": {
-      "minecraft:black_wool_stairs": {
-        "java_id": "minecraft:black_wool_stairs"
-      }
-    }
-  },
-  "minecraft:blue_concrete_double_slab": {
-    "block": {
-      "minecraft:blue_concrete_double_slab[minecraft:vertical_half=bottom]": {
-        "java_id": "minecraft:blue_concrete"
-      }
-    }
-  },
-  "minecraft:blue_concrete_slab": {
-    "block": {
-      "minecraft:blue_concrete_slab[minecraft:vertical_half=bottom]": {
-        "java_id": "minecraft:blue_concrete_slab"
-      }
-    }
-  },
-  "minecraft:blue_concrete_stairs": {
-    "block": {
-      "minecraft:blue_concrete_stairs": {
-        "java_id": "minecraft:blue_concrete_stairs"
-      }
-    }
-  },
-  "minecraft:blue_wool_double_slab": {
-    "block": {
-      "minecraft:blue_wool_double_slab[minecraft:vertical_half=bottom]": {
-        "java_id": "minecraft:blue_wool"
-      }
-    }
-  },
-  "minecraft:blue_wool_slab": {
-    "block": {
-      "minecraft:blue_wool_slab[minecraft:vertical_half=bottom]": {
-        "java_id": "minecraft:blue_wool_slab"
-      }
-    }
-  },
-  "minecraft:blue_wool_stairs": {
-    "block": {
-      "minecraft:blue_wool_stairs": {
-        "java_id": "minecraft:blue_wool_stairs"
-      }
-    }
-  },
-  "minecraft:brown_concrete_double_slab": {
-    "block": {
-      "minecraft:brown_concrete_double_slab[minecraft:vertical_half=bottom]": {
-        "java_id": "minecraft:brown_concrete"
-      }
-    }
-  },
-  "minecraft:brown_concrete_slab": {
-    "block": {
-      "minecraft:brown_concrete_slab[minecraft:vertical_half=bottom]": {
-        "java_id": "minecraft:brown_concrete_slab"
-      }
-    }
-  },
-  "minecraft:brown_concrete_stairs": {
-    "block": {
-      "minecraft:brown_concrete_stairs": {
-        "java_id": "minecraft:brown_concrete_stairs"
-      }
-    }
-  },
-  "minecraft:brown_wool_double_slab": {
-    "block": {
-      "minecraft:brown_wool_double_slab[minecraft:vertical_half=bottom]": {
-        "java_id": "minecraft:brown_wool"
-      }
-    }
-  },
-  "minecraft:brown_wool_slab": {
-    "block": {
-      "minecraft:brown_wool_slab[minecraft:vertical_half=bottom]": {
-        "java_id": "minecraft:brown_wool_slab"
-      }
-    }
-  },
-  "minecraft:brown_wool_stairs": {
-    "block": {
-      "minecraft:brown_wool_stairs": {
-        "java_id": "minecraft:brown_wool_stairs"
-      }
-    }
-  },
-  "minecraft:cyan_concrete_double_slab": {
-    "block": {
-      "minecraft:cyan_concrete_double_slab[minecraft:vertical_half=bottom]": {
-        "java_id": "minecraft:cyan_concrete"
-      }
-    }
-  },
-  "minecraft:cyan_concrete_slab": {
-    "block": {
-      "minecraft:cyan_concrete_slab[minecraft:vertical_half=bottom]": {
-        "java_id": "minecraft:cyan_concrete_slab"
-      }
-    }
-  },
-  "minecraft:cyan_concrete_stairs": {
-    "block": {
-      "minecraft:cyan_concrete_stairs": {
-        "java_id": "minecraft:cyan_concrete_stairs"
-      }
-    }
-  },
-  "minecraft:cyan_wool_double_slab": {
-    "block": {
-      "minecraft:cyan_wool_double_slab[minecraft:vertical_half=bottom]": {
-        "java_id": "minecraft:cyan_wool"
-      }
-    }
-  },
-  "minecraft:cyan_wool_slab": {
-    "block": {
-      "minecraft:cyan_wool_slab[minecraft:vertical_half=bottom]": {
-        "java_id": "minecraft:cyan_wool_slab"
-      }
-    }
-  },
-  "minecraft:cyan_wool_stairs": {
-    "block": {
-      "minecraft:cyan_wool_stairs": {
-        "java_id": "minecraft:cyan_wool_stairs"
-      }
-    }
-  },
-  "minecraft:gray_concrete_double_slab": {
-    "block": {
-      "minecraft:gray_concrete_double_slab[minecraft:vertical_half=bottom]": {
-        "java_id": "minecraft:gray_concrete"
-      }
-    }
-  },
-  "minecraft:gray_concrete_slab": {
-    "block": {
-      "minecraft:gray_concrete_slab[minecraft:vertical_half=bottom]": {
-        "java_id": "minecraft:gray_concrete_slab"
-      }
-    }
-  },
-  "minecraft:gray_concrete_stairs": {
-    "block": {
-      "minecraft:gray_concrete_stairs": {
-        "java_id": "minecraft:gray_concrete_stairs"
-      }
-    }
-  },
-  "minecraft:gray_wool_double_slab": {
-    "block": {
-      "minecraft:gray_wool_double_slab[minecraft:vertical_half=bottom]": {
-        "java_id": "minecraft:gray_wool"
-      }
-    }
-  },
-  "minecraft:gray_wool_slab": {
-    "block": {
-      "minecraft:gray_wool_slab[minecraft:vertical_half=bottom]": {
-        "java_id": "minecraft:gray_wool_slab"
-      }
-    }
-  },
-  "minecraft:gray_wool_stairs": {
-    "block": {
-      "minecraft:gray_wool_stairs": {
-        "java_id": "minecraft:gray_wool_stairs"
-      }
-    }
-  },
-  "minecraft:green_concrete_double_slab": {
-    "block": {
-      "minecraft:green_concrete_double_slab[minecraft:vertical_half=bottom]": {
-        "java_id": "minecraft:green_concrete"
-      }
-    }
-  },
-  "minecraft:green_concrete_slab": {
-    "block": {
-      "minecraft:green_concrete_slab[minecraft:vertical_half=bottom]": {
-        "java_id": "minecraft:green_concrete_slab"
-      }
-    }
-  },
-  "minecraft:green_concrete_stairs": {
-    "block": {
-      "minecraft:green_concrete_stairs": {
-        "java_id": "minecraft:green_concrete_stairs"
-      }
-    }
-  },
-  "minecraft:green_wool_double_slab": {
-    "block": {
-      "minecraft:green_wool_double_slab[minecraft:vertical_half=bottom]": {
-        "java_id": "minecraft:green_wool"
-      }
-    }
-  },
-  "minecraft:green_wool_slab": {
-    "block": {
-      "minecraft:green_wool_slab[minecraft:vertical_half=bottom]": {
-        "java_id": "minecraft:green_wool_slab"
-      }
-    }
-  },
-  "minecraft:green_wool_stairs": {
-    "block": {
-      "minecraft:green_wool_stairs": {
-        "java_id": "minecraft:green_wool_stairs"
-      }
-    }
-  },
-  "minecraft:light_blue_concrete_double_slab": {
-    "block": {
-      "minecraft:light_blue_concrete_double_slab[minecraft:vertical_half=bottom]": {
-        "java_id": "minecraft:light_blue_concrete"
-      }
-    }
-  },
-  "minecraft:light_blue_concrete_slab": {
-    "block": {
-      "minecraft:light_blue_concrete_slab[minecraft:vertical_half=bottom]": {
-        "java_id": "minecraft:light_blue_concrete_slab"
-      }
-    }
-  },
-  "minecraft:light_blue_concrete_stairs": {
-    "block": {
-      "minecraft:light_blue_concrete_stairs": {
-        "java_id": "minecraft:light_blue_concrete_stairs"
-      }
-    }
-  },
-  "minecraft:light_blue_wool_double_slab": {
-    "block": {
-      "minecraft:light_blue_wool_double_slab[minecraft:vertical_half=bottom]": {
-        "java_id": "minecraft:light_blue_wool"
-      }
-    }
-  },
-  "minecraft:light_blue_wool_stairs": {
-    "block": {
-      "minecraft:light_blue_wool_stairs": {
-        "java_id": "minecraft:light_blue_wool_stairs"
-      }
-    }
-  },
-  "minecraft:light_gray_concrete_slab": {
-    "block": {
-      "minecraft:light_gray_concrete_slab[minecraft:vertical_half=bottom]": {
-        "java_id": "minecraft:light_gray_concrete_slab"
-      }
-    }
-  },
-  "minecraft:light_gray_concrete_stairs": {
-    "block": {
-      "minecraft:light_gray_concrete_stairs": {
-        "java_id": "minecraft:light_gray_concrete_stairs"
-      }
-    }
-  },
-  "minecraft:light_gray_wool_double_slab": {
-    "block": {
-      "minecraft:light_gray_wool_double_slab[minecraft:vertical_half=bottom]": {
-        "java_id": "minecraft:light_gray_wool"
-      }
-    }
-  },
-  "minecraft:light_gray_wool_slab": {
-    "block": {
-      "minecraft:light_gray_wool_slab[minecraft:vertical_half=bottom]": {
-        "java_id": "minecraft:light_gray_wool_slab"
-      }
-    }
-  },
-  "minecraft:light_gray_wool_stairs": {
-    "block": {
-      "minecraft:light_gray_wool_stairs": {
-        "java_id": "minecraft:light_gray_wool_stairs"
-      }
-    }
-  },
-  "minecraft:lime_concrete_double_slab": {
-    "block": {
-      "minecraft:lime_concrete_double_slab[minecraft:vertical_half=bottom]": {
-        "java_id": "minecraft:lime_concrete"
-      }
-    }
-  },
-  "minecraft:lime_concrete_slab": {
-    "block": {
-      "minecraft:lime_concrete_slab[minecraft:vertical_half=bottom]": {
-        "java_id": "minecraft:lime_concrete_slab"
-      }
-    }
-  },
-  "minecraft:lime_concrete_stairs": {
-    "block": {
-      "minecraft:lime_concrete_stairs": {
-        "java_id": "minecraft:lime_concrete_stairs"
-      }
-    }
-  },
-  "minecraft:lime_wool_double_slab": {
-    "block": {
-      "minecraft:lime_wool_double_slab[minecraft:vertical_half=bottom]": {
-        "java_id": "minecraft:lime_wool"
-      }
-    }
-  },
-  "minecraft:lime_wool_slab": {
-    "block": {
-      "minecraft:lime_wool_slab[minecraft:vertical_half=bottom]": {
-        "java_id": "minecraft:lime_wool_slab"
-      }
-    }
-  },
-  "minecraft:magenta_concrete_double_slab": {
-    "block": {
-      "minecraft:magenta_concrete_double_slab[minecraft:vertical_half=bottom]": {
-        "java_id": "minecraft:magenta_concrete"
-      }
-    }
-  },
-  "minecraft:magenta_concrete_slab": {
-    "block": {
-      "minecraft:magenta_concrete_slab[minecraft:vertical_half=bottom]": {
-        "java_id": "minecraft:magenta_concrete_slab"
-      }
-    }
-  },
-  "minecraft:magenta_concrete_stairs": {
-    "block": {
-      "minecraft:magenta_concrete_stairs": {
-        "java_id": "minecraft:magenta_concrete_stairs"
-      }
-    }
-  },
-  "minecraft:magenta_wool_double_slab": {
-    "block": {
-      "minecraft:magenta_wool_double_slab[minecraft:vertical_half=bottom]": {
-        "java_id": "minecraft:magenta_wool"
-      }
-    }
-  },
-  "minecraft:magenta_wool_slab": {
-    "block": {
-      "minecraft:magenta_wool_slab[minecraft:vertical_half=bottom]": {
-        "java_id": "minecraft:magenta_wool_slab"
-      }
-    }
-  },
-  "minecraft:magenta_wool_stairs": {
-    "block": {
-      "minecraft:magenta_wool_stairs": {
-        "java_id": "minecraft:magenta_wool_stairs"
-      }
-    }
-  },
-  "minecraft:orange_concrete_double_slab": {
-    "block": {
-      "minecraft:orange_concrete_double_slab[minecraft:vertical_half=bottom]": {
-        "java_id": "minecraft:orange_concrete"
-      }
-    }
-  },
-  "minecraft:orange_concrete_slab": {
-    "block": {
-      "minecraft:orange_concrete_slab[minecraft:vertical_half=bottom]": {
-        "java_id": "minecraft:orange_concrete_slab"
-      }
-    }
-  },
-  "minecraft:orange_concrete_stairs": {
-    "block": {
-      "minecraft:orange_concrete_stairs": {
-        "java_id": "minecraft:orange_concrete_stairs"
-      }
-    }
-  },
-  "minecraft:orange_wool_double_slab": {
-    "block": {
-      "minecraft:orange_wool_double_slab[minecraft:vertical_half=bottom]": {
-        "java_id": "minecraft:orange_wool"
-      }
-    }
-  },
-  "minecraft:orange_wool_slab": {
-    "block": {
-      "minecraft:orange_wool_slab[minecraft:vertical_half=bottom]": {
-        "java_id": "minecraft:orange_wool_slab"
-      }
-    }
-  },
-  "minecraft:orange_wool_stairs": {
-    "block": {
-      "minecraft:orange_wool_stairs": {
-        "java_id": "minecraft:orange_wool_stairs"
-      }
-    }
-  },
-  "minecraft:pink_concrete_double_slab": {
-    "block": {
-      "minecraft:pink_concrete_double_slab[minecraft:vertical_half=bottom]": {
-        "java_id": "minecraft:pink_concrete"
-      }
-    }
-  },
-  "minecraft:pink_concrete_slab": {
-    "block": {
-      "minecraft:pink_concrete_slab[minecraft:vertical_half=bottom]": {
-        "java_id": "minecraft:pink_concrete_slab"
-      }
-    }
-  },
-  "minecraft:pink_concrete_stairs": {
-    "block": {
-      "minecraft:pink_concrete_stairs": {
-        "java_id": "minecraft:pink_concrete_stairs"
-      }
-    }
-  },
-  "minecraft:pink_wool_double_slab": {
-    "block": {
-      "minecraft:pink_wool_double_slab[minecraft:vertical_half=bottom]": {
-        "java_id": "minecraft:pink_wool"
-      }
-    }
-  },
-  "minecraft:pink_wool_slab": {
-    "block": {
-      "minecraft:pink_wool_slab[minecraft:vertical_half=bottom]": {
-        "java_id": "minecraft:pink_wool_slab"
-      }
-    }
-  },
-  "minecraft:pink_wool_stairs": {
-    "block": {
-      "minecraft:pink_wool_stairs": {
-        "java_id": "minecraft:pink_wool_stairs"
-      }
-    }
-  },
-  "minecraft:purple_concrete_double_slab": {
-    "block": {
-      "minecraft:purple_concrete_double_slab[minecraft:vertical_half=bottom]": {
-        "java_id": "minecraft:purple_concrete"
-      }
-    }
-  },
-  "minecraft:purple_concrete_slab": {
-    "block": {
-      "minecraft:purple_concrete_slab[minecraft:vertical_half=bottom]": {
-        "java_id": "minecraft:purple_concrete_slab"
-      }
-    }
-  },
-  "minecraft:purple_concrete_stairs": {
-    "block": {
-      "minecraft:purple_concrete_stairs": {
-        "java_id": "minecraft:purple_concrete_stairs"
-      }
-    }
-  },
-  "minecraft:purple_wool_double_slab": {
-    "block": {
-      "minecraft:purple_wool_double_slab[minecraft:vertical_half=bottom]": {
-        "java_id": "minecraft:purple_wool"
-      }
-    }
-  },
-  "minecraft:purple_wool_slab": {
-    "block": {
-      "minecraft:purple_wool_slab[minecraft:vertical_half=bottom]": {
-        "java_id": "minecraft:purple_wool_slab"
-      }
-    }
-  },
-  "minecraft:purple_wool_stairs": {
-    "block": {
-      "minecraft:purple_wool_stairs": {
-        "java_id": "minecraft:purple_wool_stairs"
-      }
-    }
-  },
-  "minecraft:red_concrete_double_slab": {
-    "block": {
-      "minecraft:red_concrete_double_slab[minecraft:vertical_half=bottom]": {
-        "java_id": "minecraft:red_concrete"
-      }
-    }
-  },
-  "minecraft:red_concrete_slab": {
-    "block": {
-      "minecraft:red_concrete_slab[minecraft:vertical_half=bottom]": {
-        "java_id": "minecraft:red_concrete_slab"
-      }
-    }
-  },
-  "minecraft:red_concrete_stairs": {
-    "block": {
-      "minecraft:red_concrete_stairs": {
-        "java_id": "minecraft:red_concrete_stairs"
-      }
-    }
-  },
-  "minecraft:red_shrub": {
-    "meta": {
-      "": {
-        "java_id": "minecraft:red_shrub"
-      }
-    }
-  },
-  "minecraft:red_wool_double_slab": {
-    "block": {
-      "minecraft:red_wool_double_slab[minecraft:vertical_half=bottom]": {
-        "java_id": "minecraft:red_wool"
-      }
-    }
-  },
-  "minecraft:red_wool_slab": {
-    "block": {
-      "minecraft:red_wool_slab[minecraft:vertical_half=bottom]": {
-        "java_id": "minecraft:red_wool_slab"
-      }
-    }
-  },
-  "minecraft:red_wool_stairs": {
-    "block": {
-      "minecraft:red_wool_stairs": {
-        "java_id": "minecraft:red_wool_stairs"
-      }
-    }
-  },
-  "minecraft:shelf_mushroom": {
-    "meta": {
-      "": {
-        "java_id": "minecraft:shelf_mushroom"
-      }
-    }
-  },
-  "minecraft:photo_item": {
-    "meta": {
-      "": {
-        "java_id": "minecraft:paper"
-      }
-    }
-  },
-  "minecraft:portfolio": {
-    "meta": {
-      "": {
-        "java_id": "minecraft:book"
-      }
-    }
-  },
-  "minecraft:white_concrete_double_slab": {
-    "block": {
-      "minecraft:white_concrete_double_slab[minecraft:vertical_half=bottom]": {
-        "java_id": "minecraft:white_concrete"
-      }
-    }
-  },
-  "minecraft:white_concrete_slab": {
-    "block": {
-      "minecraft:white_concrete_slab[minecraft:vertical_half=bottom]": {
-        "java_id": "minecraft:white_concrete_slab"
-      }
-    }
-  },
-  "minecraft:white_concrete_stairs": {
-    "block": {
-      "minecraft:white_concrete_stairs": {
-        "java_id": "minecraft:white_concrete_stairs"
-      }
-    }
-  },
-  "minecraft:white_wool_double_slab": {
-    "block": {
-      "minecraft:white_wool_double_slab[minecraft:vertical_half=bottom]": {
-        "java_id": "minecraft:white_wool"
-      }
-    }
-  },
-  "minecraft:white_wool_slab": {
-    "block": {
-      "minecraft:white_wool_slab[minecraft:vertical_half=bottom]": {
-        "java_id": "minecraft:white_wool_slab"
-      }
-    }
-  },
-  "minecraft:white_wool_stairs": {
-    "block": {
-      "minecraft:white_wool_stairs": {
-        "java_id": "minecraft:white_wool_stairs"
-      }
-    }
-  },
-  "minecraft:yellow_concrete_double_slab": {
-    "block": {
-      "minecraft:yellow_concrete_double_slab[minecraft:vertical_half=bottom]": {
-        "java_id": "minecraft:yellow_concrete"
-      }
-    }
-  },
-  "minecraft:yellow_concrete_slab": {
-    "block": {
-      "minecraft:yellow_concrete_slab[minecraft:vertical_half=bottom]": {
-        "java_id": "minecraft:yellow_concrete_slab"
-      }
-    }
-  },
-  "minecraft:yellow_concrete_stairs": {
-    "block": {
-      "minecraft:yellow_concrete_stairs": {
-        "java_id": "minecraft:yellow_concrete_stairs"
-      }
-    }
-  },
-  "minecraft:yellow_wool_double_slab": {
-    "block": {
-      "minecraft:yellow_wool_double_slab[minecraft:vertical_half=bottom]": {
-        "java_id": "minecraft:yellow_wool"
-      }
-    }
-  },
-  "minecraft:yellow_wool_slab": {
-    "block": {
-      "minecraft:yellow_wool_slab[minecraft:vertical_half=bottom]": {
-        "java_id": "minecraft:yellow_wool_slab"
-      }
-    }
-  },
-  "minecraft:yellow_wool_stairs": {
-    "block": {
-      "minecraft:yellow_wool_stairs": {
-        "java_id": "minecraft:yellow_wool_stairs"
-      }
-    }
-  },
-  "minecraft:disc_press": {
-    "block": {
-      "minecraft:disc_press": {
-        "java_id": "minecraft:stonecutter"
-      }
-    }
-  },
-  "minecraft:frostbite_spawn_egg": {
-    "meta": {
-      "": {
-        "java_id": "minecraft:stray_spawn_egg"
-      }
-    }
-  },
-  "minecraft:ice_crystal": {
-    "block": {
-      "minecraft:ice_crystal": {
-        "java_id": "minecraft:amethyst_cluster"
-      }
-    }
-  },
-  "minecraft:icicle": {
-    "block": {
-      "minecraft:icicle": {
-        "java_id": "minecraft:pointed_dripstone"
       }
     }
   }

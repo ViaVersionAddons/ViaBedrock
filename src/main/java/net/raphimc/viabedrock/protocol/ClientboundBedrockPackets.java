@@ -142,8 +142,6 @@ public enum ClientboundBedrockPackets implements ClientboundPacketType {
     ITEM_REGISTRY(MinecraftPacketIds.ItemRegistryPacket.getValue()),
     DEBUG_RENDERER(MinecraftPacketIds.ClientBoundDebugRendererPacket.getValue()),
     SYNC_ENTITY_PROPERTY(MinecraftPacketIds.SyncActorProperty.getValue()),
-    ADD_VOLUME_ENTITY(MinecraftPacketIds.AddVolumeEntityPacket.getValue()),
-    REMOVE_VOLUME_ENTITY(MinecraftPacketIds.RemoveVolumeEntityPacket.getValue()),
     SIMULATION_TYPE(MinecraftPacketIds.SimulationTypePacket.getValue()),
     NPC_DIALOGUE(MinecraftPacketIds.NpcDialoguePacket.getValue()),
     EDU_URI_RESOURCE(MinecraftPacketIds.EduUriResourcePacket.getValue()),

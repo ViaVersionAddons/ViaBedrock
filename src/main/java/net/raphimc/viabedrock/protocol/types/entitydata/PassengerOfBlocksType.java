@@ -25,6 +25,8 @@ import net.raphimc.viabedrock.protocol.model.PassengerOfBlocks;
 import net.raphimc.viabedrock.protocol.model.Position3f;
 import net.raphimc.viabedrock.protocol.types.BedrockTypes;
 
+import java.util.UUID;
+
 public class PassengerOfBlocksType extends Type<PassengerOfBlocks> {
 
     public PassengerOfBlocksType() {
@@ -39,8 +41,10 @@ public class PassengerOfBlocksType extends Type<PassengerOfBlocks> {
         final float rotation = BedrockTypes.FLOAT_LE.read(buffer);
         final float rotationLimit = BedrockTypes.FLOAT_LE.read(buffer);
         final PassengerOfBlockArguments_EmoteType emote = PassengerOfBlockArguments_EmoteType.getByValue(buffer.readByte());
+        final long blockType = BedrockTypes.LONG_LE.read(buffer);
+        final UUID packId = BedrockTypes.UUID.read(buffer);
 
-        return new PassengerOfBlocks(position, offset, rotation, rotationLimit, emote);
+        return new PassengerOfBlocks(position, offset, rotation, rotationLimit, emote, blockType, packId);
     }
 
     @Override
@@ -50,6 +54,8 @@ public class PassengerOfBlocksType extends Type<PassengerOfBlocks> {
         BedrockTypes.FLOAT_LE.write(buffer, value.rotation());
         BedrockTypes.FLOAT_LE.write(buffer, value.rotationLimit());
         buffer.writeByte(value.emote().getValue());
+        BedrockTypes.LONG_LE.write(buffer, value.blockType());
+        BedrockTypes.UUID.write(buffer, value.packId());
     }
 
 }

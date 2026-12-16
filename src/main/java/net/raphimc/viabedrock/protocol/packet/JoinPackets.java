@@ -322,6 +322,9 @@ public final class JoinPackets {
                         wrapper.read(BedrockTypes.STRING); // experience name
                         wrapper.read(BedrockTypes.STRING); // world name
                     }
+                    if (wrapper.read(Types.BOOLEAN)) { // has managed chat join info
+                        wrapper.read(Types.BOOLEAN); // is managed chat
+                    }
                 }
                 wrapper.read(BedrockTypes.STRING); // server id
                 wrapper.read(BedrockTypes.STRING); // scenario id
