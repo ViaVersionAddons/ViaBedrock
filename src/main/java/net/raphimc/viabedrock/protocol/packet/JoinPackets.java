@@ -36,6 +36,8 @@ import com.viaversion.viaversion.protocols.base.ClientboundLoginPackets;
 import com.viaversion.viaversion.protocols.base.v1_7.ClientboundBaseProtocol1_7;
 import com.viaversion.viaversion.protocols.v26_3to26_4.packet.ClientboundConfigurationPackets26_4;
 import com.viaversion.viaversion.protocols.v26_3to26_4.packet.ClientboundPackets26_4;
+import io.netty.buffer.ByteBuf;
+import io.netty.buffer.Unpooled;
 import net.raphimc.viabedrock.ViaBedrock;
 import net.raphimc.viabedrock.api.model.entity.ClientPlayerEntity;
 import net.raphimc.viabedrock.api.resourcepack.definition.ItemDefinitions;
@@ -118,6 +120,22 @@ public final class JoinPackets {
     };
 
     public static void register(final BedrockProtocol protocol) {
+        final PacketHandler voxelShapes = wrapper -> {
+            wrapper.cancel();
+            final ByteBuf data = Unpooled.wrappedBuffer(wrapper.read(Types.REMAINING_BYTES));
+            try {
+                wrapper.user().put(VoxelShapeRegistry.read(data));
+            } finally {
+                data.release();
+            }
+        };
+        protocol.registerClientboundTransition(ClientboundBedrockPackets.VOXEL_SHAPES,
+                State.CONFIGURATION, voxelShapes, State.PLAY, voxelShapes);
+        protocol.registerClientbound(ClientboundBedrockPackets.CAMERA_SPLINE, null, wrapper -> {
+            wrapper.cancel();
+            wrapper.user().put(CameraSplineRegistry.read(wrapper));
+        });
+
         protocol.registerClientboundTransition(ClientboundBedrockPackets.PLAY_STATUS,
             State.LOGIN, (PacketHandler) wrapper -> {
                 final int rawStatus = wrapper.read(Types.INT); // status

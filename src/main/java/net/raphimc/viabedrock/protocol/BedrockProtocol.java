@@ -73,6 +73,7 @@ public class BedrockProtocol extends StatelessTransitionProtocol<ClientboundBedr
         ClientboundBedrockPackets.BIOME_DEFINITION_LIST,
         ClientboundBedrockPackets.DIMENSION_DATA,
         ClientboundBedrockPackets.AVAILABLE_COMMANDS,
+        ClientboundBedrockPackets.VOXEL_SHAPES,
         ClientboundBedrockPackets.START_GAME
     );
 

@@ -184,9 +184,9 @@ public enum ClientboundBedrockPackets implements ClientboundPacketType {
     PLAYER_VIDEO_CAPTURE(MinecraftPacketIds.PlayerVideoCapturePacket.getValue()),
     PLAYER_UPDATE_ENTITY_OVERRIDES(MinecraftPacketIds.PlayerUpdateEntityOverridesPacket.getValue()),
     PLAYER_LOCATION(MinecraftPacketIds.PlayerLocation.getValue()),
-    //CAMERA_SPLINE(MinecraftPacketIds.CameraSplinePacket.getValue()),
+    VOXEL_SHAPES(MinecraftPacketIds.VoxelShapesPacket.getValue()),
+    CAMERA_SPLINE(MinecraftPacketIds.CameraSplinePacket.getValue()),
     SYNC_WORLD_CLOCKS(MinecraftPacketIds.SyncWorldClocks.getValue()),
-    //VOXEL_SHAPES(MinecraftPacketIds.VoxelShapesPacket.getValue()),
     SET_PLAYER_FURNACE_OPTIONS(MinecraftPacketIds.SetPlayerFurnaceOptions.getValue()),
     RECORD_STARTED(MinecraftPacketIds.RecordStarted.getValue());
     //STONECUTTER_SET_RECIPE(MinecraftPacketIds.ClientboundStonecutterSetRecipePacket.getValue());
@@ -199,9 +199,7 @@ public enum ClientboundBedrockPackets implements ClientboundPacketType {
     // DATA_DRIVEN_UI_CLOSE_SCREEN(MinecraftPacketIds.ClientboundDataDrivenUICloseScreen.getValue()),
     // DATA_DRIVEN_UI_RELOAD(MinecraftPacketIds.ClientboundDataDrivenUIReload.getValue()),
     // TEXTURE_SHIFT(MinecraftPacketIds.ClientboundTextureShiftPacket.getValue()),
-    // CAMERA_SPLINE(MinecraftPacketIds.CameraSpline.getValue()),
     // CAMERA_AIM_ASSIST_ACTOR_PRIORITY(MinecraftPacketIds.CameraAimAssistActorPriority.getValue()),
-    // LOCATOR_BAR(MinecraftPacketIds.LocatorBarPacket.getValue()),
     // ATTRIBUTE_LAYER_SYNC(MinecraftPacketIds.ClientboundAttributeLayerSyncPacket.getValue()),
     // SERVER_STORE_INFO(MinecraftPacketIds.ServerStoreInfo.getValue()),
     // SERVER_PRESENCE_INFO(MinecraftPacketIds.ServerPresenceInfo.getValue());
