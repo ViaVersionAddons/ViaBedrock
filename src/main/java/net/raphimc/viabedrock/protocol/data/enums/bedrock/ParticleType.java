@@ -123,7 +123,8 @@ public enum ParticleType {
     GreenFlame(98),
     PauseMobGrowth(99),
     ResetMobGrowth(100),
-    SulfurCube(101);
+    SulfurCube(101),
+    IceBallBreak(105);
 
     private static final Int2ObjectMap<ParticleType> BY_VALUE = new Int2ObjectOpenHashMap<>();
 
