@@ -731,7 +731,9 @@ public final class EntityMetadataRewriter {
             case BLOCK_TARGET -> {
                 if (entity.javaType().is(EntityTypes26_4.END_CRYSTAL)) {
                     // Bedrock uses the zero position to clear the beam. Java expects an absent target.
-                    final BlockPosition target = (BlockPosition) entityData.getValue();
+                    if (!(entityData.getValue() instanceof BlockPosition target)) {
+                        return false;
+                    }
                     final boolean idle = target.x() == 0 && target.y() == 0 && target.z() == 0;
                     javaEntityData.add(new EntityData(entity.getJavaEntityDataIndex(EntityDataFields.BEAM_TARGET), VersionedTypes.V26_4.entityDataTypes().optionalBlockPositionType, idle ? null : target));
                 } else {
