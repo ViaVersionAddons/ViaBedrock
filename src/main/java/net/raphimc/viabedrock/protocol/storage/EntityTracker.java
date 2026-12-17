@@ -45,6 +45,9 @@ import java.util.logging.Level;
 
 public class EntityTracker extends StoredObject {
 
+    // EnderDragon.recreateFromPacket assigns the eight IDs following the dragon to its parts.
+    private static final int DRAGON_PART_COUNT = 8;
+
     private final AtomicInteger idCounter = new AtomicInteger(2);
 
     private ClientPlayerEntity clientPlayerEntity = null;
@@ -59,14 +62,15 @@ public class EntityTracker extends StoredObject {
 
     public Entity addEntity(final long uniqueId, final long runtimeId, final String type, final EntityTypes26_4 javaType) {
         final UUID javaUuid = UUID.randomUUID();
+        final int javaId = javaType == EntityTypes26_4.ENDER_DRAGON ? this.idCounter.getAndAdd(1 + DRAGON_PART_COUNT) : this.getNextJavaEntityId();
         if (javaType.isOrHasParent(EntityTypes26_4.ABSTRACT_HORSE)) {
-            return this.addEntity(new AbstractHorseEntity(this.user(), uniqueId, runtimeId, type, this.getNextJavaEntityId(), javaUuid, javaType));
+            return this.addEntity(new AbstractHorseEntity(this.user(), uniqueId, runtimeId, type, javaId, javaUuid, javaType));
         } else if (javaType.isOrHasParent(EntityTypes26_4.MOB)) {
-            return this.addEntity(new MobEntity(this.user(), uniqueId, runtimeId, type, this.getNextJavaEntityId(), javaUuid, javaType));
+            return this.addEntity(new MobEntity(this.user(), uniqueId, runtimeId, type, javaId, javaUuid, javaType));
         } else if (javaType.isOrHasParent(EntityTypes26_4.LIVING_ENTITY)) {
-            return this.addEntity(new LivingEntity(this.user(), uniqueId, runtimeId, type, this.getNextJavaEntityId(), javaUuid, javaType));
+            return this.addEntity(new LivingEntity(this.user(), uniqueId, runtimeId, type, javaId, javaUuid, javaType));
         } else {
-            return this.addEntity(new Entity(this.user(), uniqueId, runtimeId, type, this.getNextJavaEntityId(), javaUuid, javaType));
+            return this.addEntity(new Entity(this.user(), uniqueId, runtimeId, type, javaId, javaUuid, javaType));
         }
     }
 
@@ -189,6 +193,22 @@ public class EntityTracker extends StoredObject {
             return null;
         }
         return this.entities.get((long) this.javaIdToUniqueId.get(javaId));
+    }
+
+    public Entity getAttackTarget(final int javaId) {
+        final Entity entity = this.getEntityByJid(javaId);
+        if (entity != null) {
+            return entity;
+        }
+
+        // Only Java has separate part IDs. Resolve them against live dragons for attacks only.
+        for (int offset = 1; offset <= DRAGON_PART_COUNT; offset++) {
+            final Entity parent = this.getEntityByJid(javaId - offset);
+            if (parent != null && parent.javaType() == EntityTypes26_4.ENDER_DRAGON) {
+                return parent;
+            }
+        }
+        return null;
     }
 
     public ClientPlayerEntity getClientPlayer() {
