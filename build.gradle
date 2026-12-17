@@ -20,7 +20,7 @@ sourceSets {
 }
 
 repositories {
-    mavenLocal() // Uncomment when updating
+    //mavenLocal() // Uncomment when updating
     maven {
         name = "ViaVersion"
         url = "https://repo.viaversion.com"
