@@ -323,7 +323,7 @@ public class CustomEntity extends Entity {
             entityPositionSync.write(Types.DOUBLE, (double) CustomEntity.this.position.y()); // y
             entityPositionSync.write(Types.DOUBLE, (double) CustomEntity.this.position.z()); // z
             entityPositionSync.write(Types.VAR_INT, 3); // INTERPOLATION_STEP_TICKS
-            entityPositionSync.write(Types.BOOLEAN, false); // Start immediately
+            entityPositionSync.write(Types.BOOLEAN, true); // Start immediately
             entityPositionSync.write(Types.FLOAT, CustomEntity.this.rotation.y()); // yaw
             entityPositionSync.write(Types.FLOAT, CustomEntity.this.rotation.x()); // pitch
             entityPositionSync.write(Types.FLOAT, CustomEntity.this.rotation.z()); // head yaw

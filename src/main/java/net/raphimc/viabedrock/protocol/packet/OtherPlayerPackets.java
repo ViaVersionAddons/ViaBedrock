@@ -173,7 +173,7 @@ public final class OtherPlayerPackets {
             wrapper.write(Types.DOUBLE, (double) position.y() - entity.eyeOffset()); // y
             wrapper.write(Types.DOUBLE, (double) position.z()); // z
             wrapper.write(Types.VAR_INT, 3); // INTERPOLATION_STEP_TICKS
-            wrapper.write(Types.BOOLEAN, false); // Start immediately
+            wrapper.write(Types.BOOLEAN, true); // Start immediately
             wrapper.write(Types.FLOAT, rotation.y()); // yaw
             wrapper.write(Types.FLOAT, rotation.x()); // pitch
             wrapper.write(Types.FLOAT, entity.rotation().z()); // head yaw

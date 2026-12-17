@@ -243,7 +243,7 @@ public class PrimitiveShapeTracker extends StoredObject {
             positionSync.write(Types.DOUBLE, (double) position.y()); // y
             positionSync.write(Types.DOUBLE, (double) position.z()); // z
             positionSync.write(Types.VAR_INT, 1); // interpolation step ticks
-            positionSync.write(Types.BOOLEAN, false); // start immediately
+            positionSync.write(Types.BOOLEAN, true); // start immediately
             positionSync.write(Types.FLOAT, 0F); // yaw
             positionSync.write(Types.FLOAT, 0F); // pitch
             positionSync.write(Types.FLOAT, 0F); // head yaw
