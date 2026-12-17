@@ -73,10 +73,11 @@ public enum ContainerEnumName {
     SmithingTableTemplateContainer(61),
     CrafterLevelEntityContainer(62),
     DynamicContainer(63),
-    ReservedContainerA(67),
-    ReservedContainerB(68),
-    ReservedContainerC(69),
-    ReservedContainerD(70),
+    DiscPressBlockContainer(67),
+    DiscPressDyeContainer(68),
+    DiscPressDiscContainer(69),
+    DiscPressResultPreviewContainer(70),
+    VirtualContainer(71),
     ;
 
     private static final Int2ObjectMap<ContainerEnumName> BY_VALUE = new Int2ObjectOpenHashMap<>();

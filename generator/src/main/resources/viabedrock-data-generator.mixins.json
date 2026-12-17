@@ -3,6 +3,7 @@
   "package": "net.raphimc.viabedrock.generator.mixin",
   "compatibilityLevel": "JAVA_25",
   "mixins": [
+    "DeclineKnownPacks",
     "DumpRegistries",
     "DumpTags",
     "NetworkPayloadAccessor"

@@ -33,7 +33,7 @@ java block state list before it is written, so a proposal is either something ja
 ./gradlew reportMappingGaps      # what is missing, stale or pointing at something java dropped
 ./gradlew reportMappingMistakes  # what loads fine but disagrees with the rest of the data
 ./gradlew syncDerivedMappings    # adds predictable block tags and potted states
-./gradlew proposeMappings        # writes block and identity proposals to run/mapping-proposals
+./gradlew proposeMappings        # writes block, item and identity proposals to run/mapping-proposals
 ./gradlew selfTestMappings       # hides each mapped block and checks the proposer reproduces it by hand
 ./gradlew applyMappingProposals  # merges the reviewed proposals into the data assets
 ./gradlew validateMappings       # checks derived data and loads the mapping data
@@ -44,9 +44,9 @@ After updating the Bedrock palette and Java registry, run `syncDerivedMappings`.
 
 Run the report and proposer. Read `run/mapping-proposals/block_states.txt`. Remove or edit incorrect entries in `run/mapping-proposals/block_states.json`. Then apply the proposals, validate the
 mappings, and review the git diff. The apply task checks proposals against the current Bedrock and Java data. Pass `--replace` only when you intend to change an existing block state mapping. For
-missing entities, effects, particles, and sounds, review `run/mapping-proposals/identifiers.json`. The proposer adds an entry only when both editions use the same identifier. Apply a reviewed category
+missing entities, effects, particles, and sounds, review `run/mapping-proposals/identifiers.json`; sound suggestions and unresolved sounds are also listed in `run/mapping-proposals/sounds.txt`. Sound proposals include exact identifier matches and common jump/land and mob/entity name conventions, so review them before applying. Apply a reviewed category
 with
-`./gradlew applyMappingProposals --args="--category=entities"`. Run `reportMappingMistakes` before applying item fixes; it records the current item IDs so the apply task can reject old proposals.
+`./gradlew applyMappingProposals --args="--category=entities"`. Run `proposeMappings` before applying item fixes; it records the current item IDs so the apply task can reject stale proposals.
 
 `reportMappingMistakes` is the other half. Everything it lists already loads, so nothing here is proof of a bug, but each finding is a mapping that disagrees with the rest of the data:
 
@@ -56,9 +56,11 @@ with
   changing.
 - `ignored-property` is a bedrock property which never changes the java state although java has a property of that name.
 
-Item suggestions land in `run/mapping-proposals/item_fixes.json` and go in with
-`./gradlew applyMappingProposals --args="--category=items"`, which only ever rewrites `java_id` and leaves
-`java_tag` and `java_name` alone.
+New Bedrock items missing from `item_mappings.json` are proposed in `run/mapping-proposals/items.json`; review
+`items.txt` and edit or remove incorrect proposals before applying them. `item_fixes.json` contains suggested
+`java_id` corrections for existing items. Apply reviewed additions and fixes with
+`./gradlew applyMappingProposals --args="--category=items"`. New item proposals are checked against the current
+Bedrock and Java item data; item fixes only rewrite `java_id`, leaving `java_tag` and `java_name` alone.
 
 Proposals come from three strategies, and the report says which one produced each block:
 
@@ -71,27 +73,28 @@ Proposals come from three strategies, and the report says which one produced eac
 
 ## Java Edition Update
 
-1. Add missing enums to `JavaDataEnumGenerator` and run `./gradlew generateJavaDataEnums`
-2. Update `assets/viabedrock/data` (See `Data Asset Sources.md`) and `BedrockMappingData`
-3. Update data in the `protocol/data` package, including the version constants in `ProtocolConstants`
+1. Update data in the `protocol/data` package, including the version constants in `ProtocolConstants`
+2. Add missing enums to `JavaDataEnumGenerator` and run `./gradlew generateJavaDataEnums`
+3. Update `assets/viabedrock/data` (See `Data Asset Sources.md`) and `BedrockMappingData`
 4. Run `./gradlew generateMappingData` to generate the mapping classes
 5. Update hardcoded blockstates: Search all files for `new BlockState("`
-6. Replace `VersionedTypes.V26_3` and `EntityTypes26_3` with the new type
-7. Replace `ClientboundPackets26_3` and `ServerboundPackets26_3` with the new packet enum
-8. Replace `ClientboundConfigurationPackets26_3` and `ServerboundConfigurationPackets1_21_9` with the new packet enum
+6. Replace `VersionedTypes.V26_4` and `EntityTypes26_4` with the new type
+7. Replace `ClientboundPackets26_4` and `ServerboundPackets26_3` with the new packet enum
+8. Replace `ClientboundConfigurationPackets26_4` and `ServerboundConfigurationPackets1_21_9` with the new packet enum
 9. Check `StructuredDataKey` usages and update them to new Minecraft version if needed
 10. Update changed packet contents
 11. Update rewriters
 
 ## Bedrock Edition Update
 
-1. Add new vanilla resource packs to `assets/viabedrock/data/custom/vanilla_resource_packs.json`.
-   `./gradlew generateBedrockPacks` prints the packs which are missing from that file.
-2. Download the enum metadata from a [Mojang/bedrock-protocol-docs release](https://github.com/Mojang/bedrock-protocol-docs/releases). Extract it to `run/protocol-docs` and run
+
+1. Download the enum metadata from a [Mojang/bedrock-protocol-docs release](https://github.com/Mojang/bedrock-protocol-docs/releases). Extract it to `run/protocol-docs` and run
    `./gradlew generateBedrockDataEnums`.
-3. Update manual enums.
-4. Extract the client resource packs with [brarchive-extractor](https://github.com/LPaicen/brarchive-extractor). The tools read the extracted packs from `run/client-data/resource_packs_unpacked` by
+2. Update manual enums.
+3. Extract the client resource packs with [brarchive-extractor](https://github.com/LPaicen/brarchive-extractor). The tools read the extracted packs from `run/client-data/resource_packs_unpacked` by
    default.
+4. Add new vanilla resource packs to `assets/viabedrock/data/custom/vanilla_resource_packs.json`.
+      `./gradlew generateBedrockPacks` prints the packs which are missing from that file.
 5. Update `assets/viabedrock/data` (see `Data Asset Sources.md`) and `BedrockMappingData`.
    `./gradlew generateBedrockSoundLists` and `./gradlew generateBedrockParticleList` generate the sound and particle files from the client. New block state upgrade schemas are applied to the mappings
    with

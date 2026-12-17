@@ -39,7 +39,7 @@ public enum PlayerActionType {
     StartFlying(34),
     StopFlying(35),
     StartUsingItem(37),
-    InternalUpdate(38),
+    SwapOffhand(38),
     Count(39),
     ;
 

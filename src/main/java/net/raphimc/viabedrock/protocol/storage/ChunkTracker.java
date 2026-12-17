@@ -28,7 +28,7 @@ import com.viaversion.viaversion.api.minecraft.chunks.*;
 import com.viaversion.viaversion.api.protocol.packet.PacketWrapper;
 import com.viaversion.viaversion.api.type.Type;
 import com.viaversion.viaversion.api.type.Types;
-import com.viaversion.viaversion.api.type.types.chunk.ChunkType26_1;
+import com.viaversion.viaversion.api.type.types.chunk.ChunkType26_4;
 import com.viaversion.viaversion.libs.fastutil.ints.IntObjectImmutablePair;
 import com.viaversion.viaversion.libs.fastutil.ints.IntObjectPair;
 import com.viaversion.viaversion.libs.fastutil.ints.IntSet;
@@ -36,7 +36,7 @@ import com.viaversion.viaversion.libs.fastutil.longs.Long2ObjectMap;
 import com.viaversion.viaversion.libs.fastutil.longs.Long2ObjectOpenHashMap;
 import com.viaversion.viaversion.libs.fastutil.longs.LongOpenHashSet;
 import com.viaversion.viaversion.libs.fastutil.longs.LongSet;
-import com.viaversion.viaversion.protocols.v26_2to26_3.packet.ClientboundPackets26_3;
+import com.viaversion.viaversion.protocols.v26_3to26_4.packet.ClientboundPackets26_4;
 import com.viaversion.viaversion.util.CompactArrayUtil;
 import com.viaversion.viaversion.util.MathUtil;
 import net.raphimc.viabedrock.ViaBedrock;
@@ -102,7 +102,7 @@ public class ChunkTracker extends StoredObject {
         final CompoundTag dimensionTag = dimensionRegistry.getCompoundTag(dimensionKey);
         this.minY = dimensionTag.getNumberTag("min_y").asInt();
         this.worldHeight = dimensionTag.getNumberTag("height").asInt();
-        this.chunkType = new ChunkType26_1(this.worldHeight >> 4, MathUtil.ceilLog2(BedrockProtocol.MAPPINGS.getJavaBlockStates().size()), MathUtil.ceilLog2(biomeRegistry.size()));
+        this.chunkType = new ChunkType26_4(this.worldHeight >> 4, MathUtil.ceilLog2(BedrockProtocol.MAPPINGS.getJavaBlockStates().size()), MathUtil.ceilLog2(biomeRegistry.size()));
 
         final ChunkTracker oldChunkTracker = user.get(ChunkTracker.class);
         this.radius = oldChunkTracker != null ? oldChunkTracker.radius : user.get(ClientSettingsStorage.class).viewDistance();
@@ -126,7 +126,7 @@ public class ChunkTracker extends StoredObject {
         if (!this.isInRenderDistance(chunkX, chunkZ)) {
             ViaBedrock.getPlatform().getLogger().log(Level.WARNING, "Received chunk outside of render distance, but within load distance: " + chunkX + ", " + chunkZ);
             final EntityTracker entityTracker = this.user().get(EntityTracker.class);
-            final PacketWrapper setChunkCacheCenter = PacketWrapper.create(ClientboundPackets26_3.SET_CHUNK_CACHE_CENTER, this.user());
+            final PacketWrapper setChunkCacheCenter = PacketWrapper.create(ClientboundPackets26_4.SET_CHUNK_CACHE_CENTER, this.user());
             setChunkCacheCenter.write(Types.VAR_INT, (int) Math.floor(entityTracker.getClientPlayer().position().x()) >> 4); // chunk x
             setChunkCacheCenter.write(Types.VAR_INT, (int) Math.floor(entityTracker.getClientPlayer().position().z()) >> 4); // chunk z
             setChunkCacheCenter.send(BedrockProtocol.class);
@@ -149,7 +149,7 @@ public class ChunkTracker extends StoredObject {
         this.chunks.remove(chunkPos.chunkKey());
         this.user().get(EntityTracker.class).removeItemFrame(chunkPos);
 
-        final PacketWrapper unloadChunk = PacketWrapper.create(ClientboundPackets26_3.FORGET_LEVEL_CHUNK, this.user());
+        final PacketWrapper unloadChunk = PacketWrapper.create(ClientboundPackets26_4.FORGET_LEVEL_CHUNK, this.user());
         unloadChunk.write(Types.CHUNK_POSITION, chunkPos); // chunk position
         unloadChunk.send(BedrockProtocol.class);
     }
@@ -436,7 +436,7 @@ public class ChunkTracker extends StoredObject {
 
         final Chunk remappedChunk = this.remapChunk(chunk);
 
-        final PacketWrapper levelChunkWithLight = PacketWrapper.create(ClientboundPackets26_3.LEVEL_CHUNK_WITH_LIGHT, this.user());
+        final PacketWrapper levelChunkWithLight = PacketWrapper.create(ClientboundPackets26_4.LEVEL_CHUNK_WITH_LIGHT, this.user());
         final BitSet lightMask = new BitSet();
         lightMask.set(0, remappedChunk.getSections().length + 2);
         levelChunkWithLight.write(this.chunkType, remappedChunk); // chunk
@@ -513,6 +513,18 @@ public class ChunkTracker extends StoredObject {
         }
     }
 
+    static DataPalette copyBiomes(final DataPalette source) {
+        final DataPalette biomes = new DataPaletteImpl(ChunkSection.SIZE);
+        if (source != null) {
+            if (source.size() == 1) {
+                biomes.addId(source.idByIndex(0));
+            } else {
+                transferPaletteData(source, biomes);
+            }
+        }
+        return biomes;
+    }
+
     private Chunk remapChunk(final BedrockChunk chunk) {
         final BlockStateRewriter blockStateRewriter = this.user().get(BlockStateRewriter.class);
         final int airId = this.bedrockAirId();
@@ -532,7 +544,7 @@ public class ChunkTracker extends StoredObject {
                 if (layer0.size() == 1) {
                     remappedBlockPalette.addId(layer0.idByIndex(0));
                 } else {
-                    this.transferPaletteData(layer0, remappedBlockPalette);
+                    transferPaletteData(layer0, remappedBlockPalette);
                 }
 
                 final String[] paletteIndexBlockStateTags = new String[remappedBlockPalette.size()];
@@ -624,30 +636,10 @@ public class ChunkTracker extends StoredObject {
             }
 
             final DataPalette biomePalette = bedrockSection.palette(PaletteType.BIOMES);
-            final DataPalette remappedBiomePalette = new DataPaletteImpl(ChunkSection.BIOME_SIZE);
+            final DataPalette remappedBiomePalette = copyBiomes(biomePalette);
             remappedSection.addPalette(PaletteType.BIOMES, remappedBiomePalette);
 
             if (biomePalette != null) {
-                if (biomePalette.size() == 1) {
-                    remappedBiomePalette.addId(biomePalette.idByIndex(0));
-                } else {
-                    for (int x = 0; x < 4; x++) {
-                        for (int z = 0; z < 4; z++) {
-                            for (int y = 0; y < 4; y++) {
-                                final BiomeAggregator subBiomes = new BiomeAggregator(4);
-                                for (int subX = 0; subX < 4; subX++) {
-                                    for (int subZ = 0; subZ < 4; subZ++) {
-                                        for (int subY = 0; subY < 4; subY++) {
-                                            subBiomes.record(biomePalette.idAt((x << 2) + subX, (y << 2) + subY, (z << 2) + subZ));
-                                        }
-                                    }
-                                }
-                                remappedBiomePalette.setIdAt(x, y, z, subBiomes.getMaxBiome());
-                            }
-                        }
-                    }
-                }
-
                 remappedBiomePalette.replaceIds(bedrockBiome -> {
                     final String bedrockBiomeName = BedrockProtocol.MAPPINGS.getBedrockBiomes().inverse().get(bedrockBiome);
                     if (bedrockBiomeName != null) {
@@ -741,7 +733,7 @@ public class ChunkTracker extends StoredObject {
         for (DataPalette palette : palettes) {
             if (palette instanceof BedrockBlockArray) {
                 final BedrockDataPalette newPalette = new BedrockDataPalette();
-                this.transferPaletteData(palette, newPalette);
+                transferPaletteData(palette, newPalette);
                 newPalette.replaceIds(legacyBlockState -> {
                     final int bedrockBlockState = blockStateRewriter.bedrockId(legacyBlockState);
                     if (bedrockBlockState != -1) {
@@ -762,7 +754,7 @@ public class ChunkTracker extends StoredObject {
      * @param source The source palette
      * @param target The target palette
      */
-    private void transferPaletteData(final DataPalette source, final DataPalette target) {
+    private static void transferPaletteData(final DataPalette source, final DataPalette target) {
         for (int x = 0; x < 16; x++) {
             for (int y = 0; y < 16; y++) {
                 for (int z = 0; z < 16; z++) {
@@ -773,55 +765,6 @@ public class ChunkTracker extends StoredObject {
     }
 
     private record SubChunkPosition(int chunkX, int subChunkY, int chunkZ) {
-    }
-
-    private static final class BiomeAggregator {
-
-        private int[] biome;
-        private int[] count;
-        private int size;
-
-        private BiomeAggregator(final int capacity) {
-            this.biome = new int[capacity];
-            this.count = new int[capacity];
-        }
-
-        private void record(final int biome) {
-            for (int i = 0; i < this.size; i++) {
-                if (this.biome[i] == biome) {
-                    this.count[i]++;
-                    return;
-                }
-            }
-            this.init(biome);
-        }
-
-        private int getMaxBiome() {
-            int maxBiome = Integer.MIN_VALUE;
-            int maxCount = Integer.MIN_VALUE;
-            for (int i = 0; i < this.size; i++) {
-                if (this.count[i] > maxCount) {
-                    maxCount = this.count[i];
-                    maxBiome = this.biome[i];
-                }
-            }
-            return maxBiome;
-        }
-
-        private void init(final int biome) {
-            if (this.size == this.biome.length) {
-                final int[] newBiome = new int[this.size == 0 ? 2 : this.size * 2];
-                final int[] newCount = new int[this.size == 0 ? 2 : this.size * 2];
-                System.arraycopy(this.biome, 0, newBiome, 0, this.size);
-                System.arraycopy(this.count, 0, newCount, 0, this.size);
-                this.biome = newBiome;
-                this.count = newCount;
-            }
-            this.biome[this.size] = biome;
-            this.count[this.size] = 1;
-            this.size++;
-        }
-
     }
 
 }

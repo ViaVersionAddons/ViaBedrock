@@ -17,7 +17,6 @@
  */
 package net.raphimc.viabedrock.tool.mapping;
 
-import com.viaversion.viaversion.libs.gson.JsonObject;
 import net.raphimc.viabedrock.tool.ToolArgs;
 import net.raphimc.viabedrock.tool.ToolPaths;
 
@@ -47,15 +46,6 @@ public final class MappingMistakeReporter {
                 "maps to " + fix.currentJavaId() + ", suggest " + fix.suggestedJavaId() + " (" + fix.reason() + ")"));
         }
         mistakes.sort(java.util.Comparator.comparing(MappingMistake::category).thenComparing(MappingMistake::check).thenComparing(MappingMistake::key));
-
-        final JsonObject itemFixJson = new JsonObject();
-        final JsonObject expectedItemIds = new JsonObject();
-        for (ItemMappingFix fix : itemFixes) {
-            itemFixJson.addProperty(fix.key(), fix.suggestedJavaId());
-            expectedItemIds.addProperty(fix.key(), fix.currentJavaId());
-        }
-        ToolPaths.writeJson(MappingProposer.OUTPUT_DIR.resolve("item_fixes.json"), itemFixJson);
-        ToolPaths.writeJson(MappingProposer.OUTPUT_DIR.resolve("item_fixes_expected.json"), expectedItemIds);
 
         final StringBuilder report = new StringBuilder();
         report.append("Mappings which load fine but disagree with the rest of the data.\n");
