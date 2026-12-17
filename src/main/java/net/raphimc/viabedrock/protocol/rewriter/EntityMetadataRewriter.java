@@ -357,7 +357,7 @@ public final class EntityMetadataRewriter {
                     }
                     case CAT -> { // TODO: Test when I can
                         final int javaVariant = variant;
-                        javaEntityData.add(new EntityData(entity.getJavaEntityDataIndex(EntityDataFields.VARIANT), VersionedTypes.V26_4.entityDataTypes().varIntType, javaVariant));
+                        javaEntityData.add(new EntityData(entity.getJavaEntityDataIndex(EntityDataFields.VARIANT), VersionedTypes.V26_4.entityDataTypes().catVariantType, javaVariant));
                     }
                     default -> {
                         if (variant != 0) { // For some reason bedrock seems to send variant 0 for many entities that don't have variants
