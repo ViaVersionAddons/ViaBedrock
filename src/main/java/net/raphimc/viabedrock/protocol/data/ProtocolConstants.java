@@ -26,7 +26,7 @@ import com.viaversion.viaversion.protocols.v26_3to26_4.Protocol26_3To26_4;
 
 public final class ProtocolConstants {
 
-    public static final ProtocolVersion JAVA_VERSION = ProtocolVersion.v26_4;
+    public static final ProtocolVersion JAVA_VERSION = ProtocolVersion.v26_4_1;
     public static final Class<? extends Protocol<?, ?, ?, ?>> JAVA_PROTOCOL_CLASS = Protocol26_3To26_4.class;
     public static final int JAVA_PACK_VERSION = 104;
     public static final TextComponentCodec JAVA_TEXT_COMPONENT_SERIALIZER = TextComponentCodec.V26_1;
