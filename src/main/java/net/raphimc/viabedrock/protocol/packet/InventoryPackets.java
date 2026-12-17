@@ -109,13 +109,6 @@ public final class InventoryPackets {
                 wrapper.cancel();
                 return;
             }
-            final BedrockBlockEntity blockEntity = chunkTracker.getBlockEntity(position);
-            final String blockTag = blockStateRewriter.tag(chunkTracker.getBlockState(position));
-            TextComponent title = new TranslationComponent("container." + blockTag);
-            if (blockEntity != null && blockEntity.tag().get("CustomName") instanceof StringTag customNameTag) {
-                title = TextUtil.stringToTextComponent(wrapper.user().get(ResourcePackStorage.class).getTexts().translate(customNameTag.getValue()));
-            }
-
             final Container container;
             final int javaMenu;
             switch (type) {
@@ -125,8 +118,16 @@ public final class InventoryPackets {
                     return;
                 }
                 case CONTAINER -> {
+                    final BedrockBlockEntity blockEntity = chunkTracker.getBlockEntity(position);
+                    final String blockTag = blockStateRewriter.tag(chunkTracker.getBlockState(position));
                     final boolean doubleChest = blockEntity != null && (CustomBlockTags.CHEST.equals(blockTag) || CustomBlockTags.TRAPPED_CHEST.equals(blockTag))
                         && ChestBlockEntityRewriter.isPaired(chunkTracker, blockEntity);
+                    final TextComponent title;
+                    if (blockEntity != null && blockEntity.tag().get("CustomName") instanceof StringTag customNameTag) {
+                        title = TextUtil.stringToTextComponent(wrapper.user().get(ResourcePackStorage.class).getTexts().translate(customNameTag.getValue()));
+                    } else {
+                        title = new TranslationComponent(doubleChest ? "container.chestDouble" : "container." + blockTag);
+                    }
                     container = new ChestContainer(wrapper.user(), containerId, title, position, doubleChest ? 54 : 27);
                     javaMenu = doubleChest ? BedrockProtocol.MAPPINGS.getJavaDoubleChestMenu() : BedrockProtocol.MAPPINGS.getBedrockToJavaContainers().get(type);
                 }
@@ -146,7 +147,7 @@ public final class InventoryPackets {
 
             wrapper.write(Types.VAR_INT, (int) containerId); // container id
             wrapper.write(Types.VAR_INT, javaMenu); // type
-            wrapper.write(Types.TAG, TextUtil.textComponentToNbt(title)); // title
+            wrapper.write(Types.TAG, TextUtil.textComponentToNbt(container.title())); // title
         });
         protocol.registerClientbound(ClientboundBedrockPackets.CONTAINER_CLOSE, ClientboundPackets26_4.CONTAINER_CLOSE, new PacketHandlers() {
             @Override
