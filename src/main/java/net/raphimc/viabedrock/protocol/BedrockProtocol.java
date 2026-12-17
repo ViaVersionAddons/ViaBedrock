@@ -91,7 +91,6 @@ public class BedrockProtocol extends StatelessTransitionProtocol<ClientboundBedr
         PlayPackets.register(this);
         MultiStatePackets.register(this);
         ResourcePackPackets.register(this);
-        PrimitiveShapePackets.register(this);
         JoinPackets.register(this);
         ChatPackets.register(this);
         ClientPlayerPackets.register(this);
@@ -153,7 +152,6 @@ public class BedrockProtocol extends StatelessTransitionProtocol<ClientboundBedr
 
         user.put(new InventoryTransactionRewriter(user));
         user.put(new MapTracker(user));
-        user.put(new PrimitiveShapeTracker(user));
         user.put(new EntityPropertyTracker(user));
     }
 
