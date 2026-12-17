@@ -23,6 +23,7 @@ import com.viaversion.viaversion.api.minecraft.data.StructuredData;
 import com.viaversion.viaversion.api.minecraft.data.StructuredDataKey;
 import com.viaversion.viaversion.api.minecraft.item.Item;
 import com.viaversion.viaversion.api.minecraft.item.data.Enchantments;
+import com.viaversion.viaversion.protocols.v26_3to26_4.data.MaxDamage26_4;
 import net.raphimc.viabedrock.ViaBedrock;
 import net.raphimc.viabedrock.api.util.RegistryUtil;
 import net.raphimc.viabedrock.protocol.BedrockProtocol;
@@ -34,13 +35,25 @@ import java.util.logging.Level;
 
 public final class ItemDataRewriter {
 
+    static int javaDamage(final Item javaItem, final int bedrockDamage) {
+        final var components = javaItem.dataContainer();
+        final Integer customMax = components.get(StructuredDataKey.MAX_DAMAGE);
+        final int maxDamage = customMax != null ? customMax : MaxDamage26_4.maxDamage(javaItem.identifier());
+        int damage = Math.max(0, bedrockDamage);
+        // Java 26.4 rejects breakable item templates with no durability left.
+        if (maxDamage > 0 && !components.hasValue(StructuredDataKey.UNBREAKABLE1_21_5)) {
+            damage = Math.min(damage, maxDamage - 1);
+        }
+        return damage;
+    }
+
     // BedrockTag can be null
     public static void handleItem(final UserConnection user, final BedrockItem bedrockItem, final CompoundTag bedrockTag, final Item javaItem) {
 
         if (bedrockTag != null) {
 
             if (bedrockTag.get("Damage") instanceof NumberTag durability) {
-                javaItem.dataContainer().set(StructuredDataKey.DAMAGE, durability.asInt());
+                javaItem.dataContainer().set(StructuredDataKey.DAMAGE, javaDamage(javaItem, durability.asInt()));
             }
 
             if (bedrockTag.get("map_uuid") instanceof NumberTag uuidTag) {

@@ -320,6 +320,9 @@
         1.2
       ]
     },
+    "block:ice_crystal": {
+      "sound": "block.ice_crystal.ambient"
+    },
     "entity:minecraft:nautilus": {
       "sound": "mob.nautilus.ambient",
       "volume": 3.0
@@ -417,12 +420,7 @@
       ]
     },
     "entity:minecraft:mule": {
-      "sound": "mob.horse.donkey.idle",
-      "volume": 0.8,
-      "pitch": [
-        0.8,
-        1.2
-      ]
+      "sound": "mob.horse.mule.idle"
     },
     "block:creaking_heart": {
       "sound": "block.creaking_heart.ambient"
@@ -579,6 +577,9 @@
     },
     "block:eyeblossom": {
       "sound": "block.eyeblossom.ambient"
+    },
+    "block:ice": {
+      "sound": "block.ice.ambient"
     },
     "entity:minecraft:panda": {
       "sound": "mob.panda.idle",
@@ -1426,11 +1427,18 @@
   "block.click": {
     "": {
       "sound": "block.click"
+    },
+    "block:dispenser": {
+      "sound": "block.dispenser.click"
     }
   },
   "block.click.fail": {
     "": {
       "sound": "block.click",
+      "pitch": 1.2
+    },
+    "block:dispenser": {
+      "sound": "block.dispenser.fail",
       "pitch": 1.2
     }
   },
@@ -1629,6 +1637,44 @@
         0.9,
         1.0
       ]
+    },
+    "entity:minecraft:husk": {
+      "sound": "mob.zombie.destroy_egg",
+      "pitch": [
+        0.8,
+        1.2
+      ]
+    },
+    "entity:minecraft:drowned": {
+      "sound": "mob.zombie.destroy_egg"
+    },
+    "entity:minecraft:zombie_pigman": {
+      "sound": "mob.zombie.destroy_egg",
+      "pitch": [
+        0.8,
+        1.2
+      ]
+    },
+    "entity:minecraft:frostbite": {
+      "sound": "mob.zombie.destroy_egg",
+      "pitch": [
+        0.8,
+        1.2
+      ]
+    },
+    "entity:minecraft:zombie_villager_v2": {
+      "sound": "mob.zombie.destroy_egg",
+      "pitch": [
+        0.8,
+        1.2
+      ]
+    },
+    "entity:minecraft:zombie": {
+      "sound": "mob.zombie.destroy_egg",
+      "pitch": [
+        0.8,
+        1.2
+      ]
     }
   },
   "block.turtle_egg.break": {
@@ -1799,6 +1845,10 @@
         1.0
       ]
     },
+    "block:chiseled_soulshale": {
+      "sound": "block.chiseled_soulshale.break",
+      "volume": 0.8
+    },
     "block:bamboo_wood_hanging_sign": {
       "sound": "break.bamboo_wood_hanging_sign",
       "pitch": [
@@ -1846,7 +1896,7 @@
       ]
     },
     "block:tuff_bricks": {
-      "sound": "place.tuff_bricks",
+      "sound": "block.tuff_bricks.break",
       "pitch": 0.8
     },
     "block:azalea": {
@@ -1910,6 +1960,10 @@
       "sound": "dig.moss",
       "volume": 0.93,
       "pitch": 1.1
+    },
+    "block:frosted_ice": {
+      "sound": "block.frosted_ice.break",
+      "volume": 0.8
     },
     "block:stone": {
       "sound": "dig.stone",
@@ -2022,7 +2076,7 @@
       "pitch": 0.8
     },
     "block:tuff": {
-      "sound": "place.tuff",
+      "sound": "block.tuff.break",
       "pitch": 0.8
     },
     "block:sweet_berry_bush": {
@@ -2133,7 +2187,7 @@
       ]
     },
     "block:slime": {
-      "sound": "mob.slime.big",
+      "sound": "break.slime",
       "pitch": [
         0.8,
         1.0
@@ -2150,8 +2204,8 @@
       ]
     },
     "block:polished_tuff": {
-      "sound": "break.tuff",
-      "pitch": 0.96
+      "sound": "block.polished_tuff.break",
+      "pitch": 0.8
     },
     "block:copper_grate": {
       "sound": "break.copper_grate",
@@ -2223,6 +2277,10 @@
         0.8,
         1.0
       ]
+    },
+    "block:brittle_ice": {
+      "sound": "block.brittle_ice.break",
+      "volume": 0.8
     },
     "block:lever": {
       "sound": "dig.wood",
@@ -2340,6 +2398,10 @@
         1.0
       ]
     },
+    "block:blue_ice": {
+      "sound": "block.blue_ice.break",
+      "volume": 0.8
+    },
     "block:dripstone_block": {
       "sound": "break.dripstone_block"
     },
@@ -2350,12 +2412,20 @@
         1.0
       ]
     },
+    "block:packed_ice": {
+      "sound": "block.packed_ice.break",
+      "volume": 0.8
+    },
     "block:ancient_debris": {
       "sound": "dig.ancient_debris",
       "pitch": [
         0.8,
         1.0
       ]
+    },
+    "block:ice": {
+      "sound": "block.ice.break",
+      "volume": 0.8
     },
     "block:cave_vines": {
       "sound": "dig.cave_vines",
@@ -2655,11 +2725,11 @@
       "pitch": 0.5
     },
     "block:iron": {
-      "sound": "random.click",
+      "sound": "random.stone_click",
       "pitch": 0.5
     },
     "block:metal": {
-      "sound": "random.click",
+      "sound": "random.stone_click",
       "pitch": 0.5
     },
     "block:bamboo_wood": {
@@ -2689,11 +2759,11 @@
       "pitch": 0.6
     },
     "block:iron": {
-      "sound": "random.click",
+      "sound": "random.stone_click",
       "pitch": 0.6
     },
     "block:metal": {
-      "sound": "random.click",
+      "sound": "random.stone_click",
       "pitch": 0.6
     },
     "block:bamboo_wood": {
@@ -2943,15 +3013,36 @@
       "sound": "mob.mooshroom.convert"
     }
   },
-  "convert_to_drowned": {},
+  "convert_to_drowned": {
+    "": {
+      "sound": "entity.zombie.converted_to_drowned"
+    }
+  },
   "convert_to_frog": {
     "": {
       "sound": "mob.tadpole.convert_to_frog"
     }
   },
+  "convert_to_frostbite": {
+    "": {
+      "sound": "mob.zombie.converted_to_frostbite"
+    }
+  },
   "convert_to_stray": {
     "": {
       "sound": "mob.skeleton.convert_to_stray"
+    }
+  },
+  "convert_to_zombie": {
+    "entity:minecraft:drowned": {
+      "sound": "mob.drowned.converted_to_zombie",
+      "pitch": [
+        0.8,
+        1.2
+      ]
+    },
+    "entity:minecraft:frostbite": {
+      "sound": "mob.frostbite.converted_to_zombie"
     }
   },
   "converted_to_zombified": {
@@ -2979,6 +3070,12 @@
         0.8,
         1.2
       ]
+    }
+  },
+  "crack": {
+    "block:brittle_ice": {
+      "sound": "block.brittle_ice.crack",
+      "volume": 0.3
     }
   },
   "crafter.craft": {
@@ -3150,7 +3247,7 @@
       ]
     },
     "entity:minecraft:sheep": {
-      "sound": "mob.sheep.say",
+      "sound": "mob.sheep.death",
       "pitch": [
         0.8,
         1.2
@@ -3191,11 +3288,7 @@
       ]
     },
     "entity:minecraft:tropicalfish": {
-      "sound": "game.player.die",
-      "pitch": [
-        0.8,
-        1.2
-      ]
+      "sound": "mob.tropical_fish.death"
     },
     "entity:minecraft:bat": {
       "sound": "mob.bat.death",
@@ -3227,11 +3320,7 @@
       ]
     },
     "entity:minecraft:tadpole": {
-      "sound": "mob.tadpole.death",
-      "pitch": [
-        0.8,
-        1.2
-      ]
+      "sound": "mob.tadpole.death"
     },
     "entity:minecraft:enderman": {
       "sound": "mob.endermen.death",
@@ -3313,11 +3402,7 @@
       ]
     },
     "entity:minecraft:pufferfish": {
-      "sound": "game.player.die",
-      "pitch": [
-        0.8,
-        1.2
-      ]
+      "sound": "mob.puffer_fish.death"
     },
     "entity:minecraft:fox": {
       "sound": "mob.fox.death",
@@ -3506,6 +3591,9 @@
         1.2
       ]
     },
+    "entity:minecraft:eye_of_ender_signal": {
+      "sound": "entity.ender_eye.death"
+    },
     "entity:minecraft:frostbite": {
       "sound": "mob.frostbite.death",
       "pitch": [
@@ -3514,11 +3602,7 @@
       ]
     },
     "entity:minecraft:cod": {
-      "sound": "game.player.die",
-      "pitch": [
-        0.8,
-        1.2
-      ]
+      "sound": "mob.cod.death"
     },
     "entity:minecraft:trader_llama": {
       "sound": "mob.llama.death",
@@ -3529,11 +3613,7 @@
       ]
     },
     "entity:minecraft:salmon": {
-      "sound": "game.player.die",
-      "pitch": [
-        0.8,
-        1.2
-      ]
+      "sound": "mob.salmon.death"
     },
     "entity:minecraft:zombie_nautilus": {
       "sound": "mob.zombie_nautilus.death",
@@ -3665,12 +3745,7 @@
       ]
     },
     "entity:minecraft:mule": {
-      "sound": "mob.horse.donkey.death",
-      "volume": 0.8,
-      "pitch": [
-        0.8,
-        1.2
-      ]
+      "sound": "mob.horse.mule.death"
     },
     "entity:minecraft:shulker": {
       "sound": "mob.shulker.death",
@@ -3758,11 +3833,7 @@
       ]
     },
     "entity:minecraft:elder_guardian": {
-      "sound": "mob.elderguardian.death",
-      "pitch": [
-        0.8,
-        1.2
-      ]
+      "sound": "mob.elderguardian.death"
     }
   },
   "death.baby": {
@@ -5553,6 +5624,11 @@
       "sound": "fall.honey_block",
       "volume": 0.4
     },
+    "block:chiseled_soulshale": {
+      "sound": "block.chiseled_soulshale.fall",
+      "volume": 0.5,
+      "pitch": 0.75
+    },
     "block:bamboo_wood_hanging_sign": {
       "sound": "step.bamboo_wood_hanging_sign",
       "volume": 0.4
@@ -5624,6 +5700,11 @@
     },
     "block:moss_carpet": {
       "sound": "fall.moss"
+    },
+    "block:frosted_ice": {
+      "sound": "block.frosted_ice.fall",
+      "volume": 0.5,
+      "pitch": 0.75
     },
     "block:stone": {
       "sound": "fall.stone",
@@ -5827,6 +5908,11 @@
       "sound": "fall.nether_wood",
       "volume": 0.4
     },
+    "block:brittle_ice": {
+      "sound": "block.brittle_ice.fall",
+      "volume": 0.5,
+      "pitch": 0.75
+    },
     "block:sculk": {
       "sound": "step.sculk",
       "volume": 0.4
@@ -5898,6 +5984,11 @@
       "sound": "fall.gravel",
       "volume": 0.4
     },
+    "block:blue_ice": {
+      "sound": "block.blue_ice.fall",
+      "volume": 0.5,
+      "pitch": 0.75
+    },
     "block:dripstone_block": {
       "sound": "fall.dripstone_block",
       "volume": 0.4
@@ -5906,9 +5997,19 @@
       "sound": "fall.hanging_roots",
       "volume": 0.4
     },
+    "block:packed_ice": {
+      "sound": "block.packed_ice.fall",
+      "volume": 0.5,
+      "pitch": 0.75
+    },
     "block:ancient_debris": {
       "sound": "fall.ancient_debris",
       "volume": 0.4
+    },
+    "block:ice": {
+      "sound": "block.ice.fall",
+      "volume": 0.5,
+      "pitch": 0.75
     },
     "block:cave_vines": {
       "sound": "fall.cave_vines",
@@ -7196,13 +7297,13 @@
   },
   "flop": {
     "entity:minecraft:pufferfish": {
-      "sound": "mob.fish.flop"
+      "sound": "mob.puffer_fish.flop"
     },
     "entity:minecraft:tadpole": {
-      "sound": "mob.fish.flop"
+      "sound": "mob.tadpole.flop"
     },
     "entity:minecraft:cod": {
-      "sound": "mob.fish.flop"
+      "sound": "mob.cod.flop"
     },
     "entity:minecraft:guardian": {
       "sound": "mob.guardian.flop",
@@ -7212,17 +7313,13 @@
       ]
     },
     "entity:minecraft:tropicalfish": {
-      "sound": "mob.fish.flop"
+      "sound": "mob.tropical_fish.flop"
     },
     "entity:minecraft:salmon": {
-      "sound": "mob.fish.flop"
+      "sound": "mob.salmon.flop"
     },
     "entity:minecraft:elder_guardian": {
-      "sound": "mob.guardian.flop",
-      "pitch": [
-        0.8,
-        1.2
-      ]
+      "sound": "mob.elderguardian.flop"
     }
   },
   "fly": {
@@ -7245,7 +7342,7 @@
       "pitch": 0.5
     },
     "entity:minecraft:creeper": {
-      "sound": "random.fuse",
+      "sound": "mob.creeper.fuse",
       "pitch": 0.5
     }
   },
@@ -7490,7 +7587,7 @@
       "pitch": 0.5
     },
     "block:cherry_wood_hanging_sign": {
-      "sound": "step.cherry_wood_hanging_sign",
+      "sound": "block.cherry_wood_hanging_sign.hit",
       "volume": 0.7,
       "pitch": 0.5
     },
@@ -7525,8 +7622,13 @@
       "volume": 0.23,
       "pitch": 0.5
     },
+    "block:chiseled_soulshale": {
+      "sound": "block.chiseled_soulshale.hit",
+      "volume": 0.25,
+      "pitch": 0.5
+    },
     "block:bamboo_wood_hanging_sign": {
-      "sound": "step.bamboo_wood_hanging_sign",
+      "sound": "block.bamboo_wood_hanging_sign.hit",
       "volume": 0.7,
       "pitch": 0.5
     },
@@ -7564,7 +7666,7 @@
       "pitch": 0.5
     },
     "block:tuff_bricks": {
-      "sound": "step.tuff_bricks",
+      "sound": "block.tuff_bricks.hit",
       "volume": 0.3,
       "pitch": 0.5
     },
@@ -7617,6 +7719,11 @@
       "volume": 0.9,
       "pitch": 1.1
     },
+    "block:frosted_ice": {
+      "sound": "block.frosted_ice.hit",
+      "volume": 0.25,
+      "pitch": 0.5
+    },
     "block:stone": {
       "sound": "hit.stone",
       "volume": 0.37,
@@ -7668,7 +7775,7 @@
       "pitch": 0.5
     },
     "block:hanging_sign": {
-      "sound": "step.hanging_sign",
+      "sound": "block.hanging_sign.hit",
       "volume": 0.7,
       "pitch": 0.5
     },
@@ -7707,7 +7814,7 @@
       "pitch": 0.5
     },
     "block:tuff": {
-      "sound": "step.tuff",
+      "sound": "block.tuff.hit",
       "volume": 0.3,
       "pitch": 0.5
     },
@@ -7750,7 +7857,7 @@
       "pitch": 0.5
     },
     "block:nether_wood_hanging_sign": {
-      "sound": "step.nether_wood_hanging_sign",
+      "sound": "block.nether_wood_hanging_sign.hit",
       "volume": 0.7,
       "pitch": 0.5
     },
@@ -7814,9 +7921,9 @@
       "pitch": 0.5
     },
     "block:polished_tuff": {
-      "sound": "hit.tuff",
-      "volume": 0.5,
-      "pitch": 0.6
+      "sound": "block.polished_tuff.hit",
+      "volume": 0.3,
+      "pitch": 0.5
     },
     "block:copper_grate": {
       "sound": "step.copper_grate",
@@ -7875,6 +7982,11 @@
     "block:nether_wood": {
       "sound": "hit.nether_wood",
       "volume": 0.23,
+      "pitch": 0.5
+    },
+    "block:brittle_ice": {
+      "sound": "block.brittle_ice.hit",
+      "volume": 0.25,
       "pitch": 0.5
     },
     "block:lever": {
@@ -7967,6 +8079,11 @@
       "volume": 0.17,
       "pitch": 0.5
     },
+    "block:blue_ice": {
+      "sound": "block.blue_ice.hit",
+      "volume": 0.25,
+      "pitch": 0.5
+    },
     "block:dripstone_block": {
       "sound": "hit.dripstone_block"
     },
@@ -7975,9 +8092,19 @@
       "volume": 0.35,
       "pitch": 0.5
     },
+    "block:packed_ice": {
+      "sound": "block.packed_ice.hit",
+      "volume": 0.25,
+      "pitch": 0.5
+    },
     "block:ancient_debris": {
       "sound": "hit.ancient_debris",
       "volume": 0.23,
+      "pitch": 0.5
+    },
+    "block:ice": {
+      "sound": "block.ice.hit",
+      "volume": 0.25,
       "pitch": 0.5
     },
     "block:cave_vines": {
@@ -8149,7 +8276,7 @@
       ]
     },
     "entity:minecraft:sheep": {
-      "sound": "mob.sheep.say",
+      "sound": "mob.sheep.hurt",
       "pitch": [
         0.8,
         1.2
@@ -8190,11 +8317,7 @@
       ]
     },
     "entity:minecraft:tropicalfish": {
-      "sound": "mob.fish.hurt",
-      "pitch": [
-        0.8,
-        1.2
-      ]
+      "sound": "mob.tropical_fish.hurt"
     },
     "entity:minecraft:bat": {
       "sound": "mob.bat.hurt",
@@ -8226,11 +8349,7 @@
       ]
     },
     "entity:minecraft:tadpole": {
-      "sound": "mob.tadpole.hurt",
-      "pitch": [
-        0.8,
-        1.2
-      ]
+      "sound": "mob.tadpole.hurt"
     },
     "entity:minecraft:enderman": {
       "sound": "mob.endermen.hit",
@@ -8312,11 +8431,7 @@
       ]
     },
     "entity:minecraft:pufferfish": {
-      "sound": "mob.fish.hurt",
-      "pitch": [
-        0.8,
-        1.2
-      ]
+      "sound": "mob.puffer_fish.hurt"
     },
     "entity:minecraft:fox": {
       "sound": "mob.fox.hurt",
@@ -8515,11 +8630,7 @@
       ]
     },
     "entity:minecraft:cod": {
-      "sound": "mob.fish.hurt",
-      "pitch": [
-        0.8,
-        1.2
-      ]
+      "sound": "mob.cod.hurt"
     },
     "entity:minecraft:trader_llama": {
       "sound": "mob.llama.hurt",
@@ -8530,11 +8641,7 @@
       ]
     },
     "entity:minecraft:salmon": {
-      "sound": "mob.fish.hurt",
-      "pitch": [
-        0.8,
-        1.2
-      ]
+      "sound": "mob.salmon.hurt"
     },
     "entity:minecraft:zombie_nautilus": {
       "sound": "mob.zombie_nautilus.hurt",
@@ -8663,12 +8770,7 @@
       ]
     },
     "entity:minecraft:mule": {
-      "sound": "mob.horse.donkey.hit",
-      "volume": 0.8,
-      "pitch": [
-        0.8,
-        1.2
-      ]
+      "sound": "mob.horse.mule.hurt"
     },
     "entity:minecraft:shulker": {
       "sound": "mob.shulker.hurt",
@@ -8757,11 +8859,7 @@
       ]
     },
     "entity:minecraft:elder_guardian": {
-      "sound": "mob.guardian.land_hit",
-      "pitch": [
-        0.8,
-        1.2
-      ]
+      "sound": "mob.elderguardian.hit"
     }
   },
   "hurt.baby": {
@@ -8775,11 +8873,7 @@
   },
   "hurt.in.water": {
     "entity:minecraft:pufferfish": {
-      "sound": "mob.fish.hurt",
-      "pitch": [
-        0.8,
-        1.2
-      ]
+      "sound": "mob.puffer_fish.hurt"
     },
     "entity:minecraft:player": {
       "sound": "game.player.hurt",
@@ -8795,12 +8889,11 @@
         1.2
       ]
     },
+    "entity:minecraft:tadpole": {
+      "sound": "mob.tadpole.hurt"
+    },
     "entity:minecraft:cod": {
-      "sound": "mob.fish.hurt",
-      "pitch": [
-        0.8,
-        1.2
-      ]
+      "sound": "mob.cod.hurt"
     },
     "entity:minecraft:guardian": {
       "sound": "mob.guardian.hit",
@@ -8810,18 +8903,10 @@
       ]
     },
     "entity:minecraft:tropicalfish": {
-      "sound": "mob.fish.hurt",
-      "pitch": [
-        0.8,
-        1.2
-      ]
+      "sound": "mob.tropical_fish.hurt"
     },
     "entity:minecraft:salmon": {
-      "sound": "mob.fish.hurt",
-      "pitch": [
-        0.8,
-        1.2
-      ]
+      "sound": "mob.salmon.hurt"
     },
     "entity:minecraft:zombie_nautilus": {
       "sound": "mob.zombie_nautilus.hurt.in.water",
@@ -8869,11 +8954,6 @@
         0.8,
         1.2
       ]
-    }
-  },
-  "ice_ball.break": {
-    "": {
-      "sound": "entity.ice_ball.break"
     }
   },
   "icebomb.hit": {
@@ -8980,6 +9060,13 @@
     "entity:minecraft:parrot": {
       "sound": "mob.imitate.evocation_illager",
       "volume": 0.6,
+      "pitch": 1.8
+    }
+  },
+  "imitate.frostbite": {
+    "entity:minecraft:parrot": {
+      "sound": "mob.imitate.frostbite",
+      "volume": 0.4,
       "pitch": 1.8
     }
   },
@@ -9814,7 +9901,7 @@
       "volume": 0.12
     },
     "block:copper_bulb": {
-      "sound": "step.copper_bulb",
+      "sound": "jump.copper_bulb",
       "volume": 0.12,
       "pitch": 1.1
     },
@@ -9827,7 +9914,7 @@
       "volume": 0.12
     },
     "block:amethyst_cluster": {
-      "sound": "step.amethyst_cluster"
+      "sound": "jump.amethyst_cluster"
     },
     "block:dirt_with_roots": {
       "sound": "jump.hanging_roots",
@@ -9842,7 +9929,7 @@
       "volume": 0.12
     },
     "block:web": {
-      "sound": "step.web",
+      "sound": "jump.web",
       "volume": 0.12,
       "pitch": 1.1
     },
@@ -9851,7 +9938,7 @@
       "volume": 0.12
     },
     "block:candle": {
-      "sound": "step.candle"
+      "sound": "jump.candle"
     },
     "block:moss_block": {
       "sound": "jump.moss"
@@ -9859,6 +9946,10 @@
     "block:honey_block": {
       "sound": "jump.honey_block",
       "volume": 0.12
+    },
+    "block:chiseled_soulshale": {
+      "sound": "block.chiseled_soulshale.jump",
+      "volume": 0.15
     },
     "block:bamboo_wood_hanging_sign": {
       "sound": "step.bamboo_wood_hanging_sign",
@@ -9869,7 +9960,7 @@
       "volume": 0.12
     },
     "block:pink_petals": {
-      "sound": "step.pink_petals",
+      "sound": "jump.pink_petals",
       "volume": 0.12
     },
     "block:coral": {
@@ -9877,20 +9968,20 @@
       "volume": 0.12
     },
     "block:powder_snow": {
-      "sound": "step.powder_snow",
+      "sound": "jump.powder_snow",
       "volume": 0.12
     },
     "block:mob_spawner": {
-      "sound": "block.mob_spawner.step",
+      "sound": "block.mob_spawner.jump",
       "volume": 0.12,
       "pitch": 1.1
     },
     "block:vault": {
-      "sound": "vault.step",
+      "sound": "vault.jump",
       "volume": 0.12
     },
     "block:suspicious_gravel": {
-      "sound": "step.suspicious_gravel",
+      "sound": "jump.suspicious_gravel",
       "volume": 0.12
     },
     "block:tuff_bricks": {
@@ -9911,12 +10002,12 @@
       "volume": 0.15
     },
     "block:iron": {
-      "sound": "step.iron",
+      "sound": "jump.iron",
       "volume": 0.12,
       "pitch": 1.1
     },
     "block:packed_mud": {
-      "sound": "block.packed_mud.step",
+      "sound": "block.packed_mud.jump",
       "volume": 0.05
     },
     "block:fungus": {
@@ -9924,7 +10015,7 @@
       "volume": 0.12
     },
     "block:cherry_leaves": {
-      "sound": "step.cherry_leaves",
+      "sound": "jump.cherry_leaves",
       "volume": 0.12
     },
     "block:soul_soil": {
@@ -9936,9 +10027,11 @@
       "volume": 0.15
     },
     "block:moss_carpet": {
-      "sound": "jump.moss",
-      "volume": 0.9,
-      "pitch": 1.1
+      "sound": "jump.moss"
+    },
+    "block:frosted_ice": {
+      "sound": "block.frosted_ice.jump",
+      "volume": 0.15
     },
     "block:stone": {
       "sound": "jump.stone",
@@ -9949,19 +10042,19 @@
       "volume": 0.12
     },
     "block:suspicious_sand": {
-      "sound": "step.suspicious_sand",
+      "sound": "jump.suspicious_sand",
       "volume": 0.12
     },
     "block:azalea_leaves": {
-      "sound": "step.azalea_leaves",
+      "sound": "jump.azalea_leaves",
       "volume": 0.12
     },
     "block:bamboo_wood": {
-      "sound": "step.bamboo_wood",
+      "sound": "jump.bamboo_wood",
       "volume": 0.12
     },
     "block:cinnabar": {
-      "sound": "block.cinnabar.step",
+      "sound": "block.cinnabar.jump",
       "volume": 0.4
     },
     "block:roots": {
@@ -9981,32 +10074,31 @@
       "volume": 0.12
     },
     "entity:minecraft:donkey": {
-      "sound": "mob.horse.jump",
-      "volume": 0.4
+      "sound": "mob.horse.donkey.jump"
     },
     "entity:minecraft:zombie_horse": {
       "sound": "mob.horse.jump",
       "volume": 0.4
     },
     "block:heavy_core": {
-      "sound": "step.heavy_core",
+      "sound": "jump.heavy_core",
       "volume": 0.12,
       "pitch": 1.1
     },
     "block:cherry_wood": {
-      "sound": "step.cherry_wood",
+      "sound": "jump.cherry_wood",
       "volume": 0.12
     },
     "block:icicle": {
-      "sound": "block.icicle.land",
+      "sound": "block.icicle.jump",
       "volume": 0.15
     },
     "block:mangrove_roots": {
-      "sound": "block.mangrove_roots.step",
+      "sound": "block.mangrove_roots.jump",
       "volume": 0.1
     },
     "block:wet_sponge": {
-      "sound": "step.wet_sponge",
+      "sound": "jump.wet_sponge",
       "volume": 0.12,
       "pitch": 1.1
     },
@@ -10015,7 +10107,7 @@
       "volume": 0.4
     },
     "block:resin": {
-      "sound": "block.resin.step",
+      "sound": "block.resin.jump",
       "volume": 0.12,
       "pitch": 1.1
     },
@@ -10029,17 +10121,16 @@
       "volume": 0.7
     },
     "block:sulfur": {
-      "sound": "block.sulfur.step",
+      "sound": "block.sulfur.jump",
       "volume": 0.4
     },
     "block:chiseled_bookshelf": {
-      "sound": "step.chiseled_bookshelf",
+      "sound": "jump.chiseled_bookshelf",
       "volume": 0.12
     },
     "block:metal": {
       "sound": "jump.stone",
-      "volume": 0.12,
-      "pitch": 1.5
+      "volume": 0.12
     },
     "block:basalt": {
       "sound": "jump.basalt",
@@ -10050,11 +10141,11 @@
       "volume": 0.4
     },
     "block:trial_spawner": {
-      "sound": "trial_spawner.step",
+      "sound": "trial_spawner.jump",
       "volume": 0.12
     },
     "block:muddy_mangrove_roots": {
-      "sound": "block.muddy_mangrove_roots.step",
+      "sound": "block.muddy_mangrove_roots.jump",
       "volume": 0.05
     },
     "block:netherrack": {
@@ -10066,13 +10157,13 @@
       "volume": 0.12
     },
     "block:medium_amethyst_bud": {
-      "sound": "step.amethyst_cluster"
+      "sound": "jump.medium_amethyst_bud"
     },
     "block:small_amethyst_bud": {
-      "sound": "step.amethyst_cluster"
+      "sound": "jump.small_amethyst_bud"
     },
     "block:shelf_mushroom": {
-      "sound": "block.shelf_mushroom.land",
+      "sound": "block.shelf_mushroom.jump",
       "volume": 0.4
     },
     "block:netherite": {
@@ -10080,7 +10171,7 @@
       "volume": 0.14
     },
     "block:sculk_shrieker": {
-      "sound": "step.sculk_shrieker",
+      "sound": "jump.sculk_shrieker",
       "volume": 0.12
     },
     "block:spore_blossom": {
@@ -10088,7 +10179,7 @@
       "volume": 0.12
     },
     "block:anvil": {
-      "sound": "step.stone",
+      "sound": "jump.anvil",
       "volume": 0.12
     },
     "block:slime": {
@@ -10096,22 +10187,22 @@
       "volume": 0.12
     },
     "block:decorated_pot": {
-      "sound": "step.decorated_pot"
+      "sound": "jump.decorated_pot"
     },
     "block:large_amethyst_bud": {
-      "sound": "step.amethyst_cluster"
+      "sound": "jump.large_amethyst_bud"
     },
     "block:nether_wart": {
       "sound": "jump.nether_wart",
       "volume": 0.12
     },
     "block:polished_tuff": {
-      "sound": "step.tuff",
+      "sound": "block.polished_tuff.jump",
       "volume": 0.12,
       "pitch": 1.2
     },
     "block:copper_grate": {
-      "sound": "step.copper_grate",
+      "sound": "jump.copper_grate",
       "volume": 0.12,
       "pitch": 1.1
     },
@@ -10120,15 +10211,15 @@
       "volume": 0.12
     },
     "block:sulfur_spike": {
-      "sound": "block.sulfur_spike.step",
+      "sound": "block.sulfur_spike.jump",
       "volume": 0.4
     },
     "block:mud_bricks": {
-      "sound": "block.mud_bricks.step",
+      "sound": "block.mud_bricks.jump",
       "volume": 0.05
     },
     "block:amethyst_block": {
-      "sound": "step.amethyst_block"
+      "sound": "jump.amethyst_block"
     },
     "block:chain": {
       "sound": "jump.chain",
@@ -10139,25 +10230,29 @@
       "volume": 0.4
     },
     "block:ice_crystal": {
-      "sound": "block.ice_crystal.land",
+      "sound": "block.ice_crystal.jump",
       "volume": 0.15
     },
     "block:mud": {
-      "sound": "block.mud.step",
+      "sound": "block.mud.jump",
       "volume": 0.1
     },
     "block:calcite": {
-      "sound": "step.calcite"
+      "sound": "jump.calcite"
     },
     "block:nether_wood": {
-      "sound": "step.nether_wood",
+      "sound": "jump.nether_wood",
       "volume": 0.12
+    },
+    "block:brittle_ice": {
+      "sound": "block.brittle_ice.jump",
+      "volume": 0.15
     },
     "entity:minecraft:breeze": {
       "sound": "mob.breeze.jump"
     },
     "block:sculk": {
-      "sound": "step.sculk",
+      "sound": "jump.sculk",
       "volume": 0.12
     },
     "entity:minecraft:horse": {
@@ -10169,25 +10264,24 @@
       ]
     },
     "block:sponge": {
-      "sound": "step.sponge",
+      "sound": "jump.sponge",
       "volume": 0.12,
       "pitch": 1.1
     },
     "block:sculk_vein": {
-      "sound": "step.sculk_vein",
+      "sound": "jump.sculk_vein",
       "volume": 0.12
     },
     "entity:minecraft:mule": {
-      "sound": "mob.horse.jump",
-      "volume": 0.4
+      "sound": "mob.horse.mule.jump"
     },
     "block:creaking_heart": {
-      "sound": "block.creaking_heart.step",
+      "sound": "block.creaking_heart.jump",
       "volume": 0.12,
       "pitch": 1.1
     },
     "block:potent_sulfur": {
-      "sound": "block.potent_sulfur.step",
+      "sound": "block.potent_sulfur.jump",
       "volume": 0.4
     },
     "block:cloth": {
@@ -10195,7 +10289,7 @@
       "volume": 0.12
     },
     "block:resin_brick": {
-      "sound": "block.resin_brick.step",
+      "sound": "block.resin_brick.jump",
       "volume": 0.12,
       "pitch": 1.1
     },
@@ -10204,7 +10298,7 @@
       "volume": 0.12
     },
     "block:sculk_catalyst": {
-      "sound": "step.sculk_catalyst",
+      "sound": "jump.sculk_catalyst",
       "volume": 0.12
     },
     "block:grass": {
@@ -10212,7 +10306,7 @@
       "volume": 0.11
     },
     "block:froglight": {
-      "sound": "step.froglight",
+      "sound": "jump.froglight",
       "volume": 0.12
     },
     "block:glow_lichen": {
@@ -10224,7 +10318,7 @@
       "volume": 0.12
     },
     "block:frog_spawn": {
-      "sound": "step.frog_spawn",
+      "sound": "jump.frog_spawn",
       "volume": 0.12
     },
     "block:deepslate": {
@@ -10232,7 +10326,7 @@
       "volume": 0.12
     },
     "block:dried_ghast": {
-      "sound": "block.dried_ghast.step",
+      "sound": "block.dried_ghast.jump",
       "volume": 0.12,
       "pitch": 1.2
     },
@@ -10244,6 +10338,10 @@
       "sound": "jump.gravel",
       "volume": 0.1
     },
+    "block:blue_ice": {
+      "sound": "block.blue_ice.jump",
+      "volume": 0.15
+    },
     "block:dripstone_block": {
       "sound": "jump.dripstone_block",
       "volume": 0.12
@@ -10252,16 +10350,24 @@
       "sound": "jump.hanging_roots",
       "volume": 0.12
     },
+    "block:packed_ice": {
+      "sound": "block.packed_ice.jump",
+      "volume": 0.15
+    },
     "block:ancient_debris": {
       "sound": "jump.ancient_debris",
       "volume": 0.12
+    },
+    "block:ice": {
+      "sound": "block.ice.jump",
+      "volume": 0.15
     },
     "block:cave_vines": {
       "sound": "jump.cave_vines",
       "volume": 0.12
     },
     "block:leaf_litter": {
-      "sound": "block.leaf_litter.step",
+      "sound": "block.leaf_litter.jump",
       "volume": 0.12
     },
     "block:vines": {
@@ -10270,15 +10376,14 @@
     },
     "block:turtle_egg": {
       "sound": "jump.stone",
-      "volume": 0.15,
-      "pitch": 0.9
+      "volume": 0.15
     },
     "block:sand": {
       "sound": "jump.sand",
       "volume": 0.05
     },
     "block:copper": {
-      "sound": "step.copper",
+      "sound": "jump.copper",
       "volume": 0.12
     },
     "block:snow": {
@@ -10313,7 +10418,7 @@
       "volume": 0.14
     },
     "block:copper_bulb": {
-      "sound": "step.copper_bulb"
+      "sound": "land.copper_bulb"
     },
     "block:weeping_vines": {
       "sound": "block.weeping_vines.land",
@@ -10324,7 +10429,7 @@
       "volume": 0.14
     },
     "block:amethyst_cluster": {
-      "sound": "step.amethyst_cluster"
+      "sound": "land.amethyst_cluster"
     },
     "block:dirt_with_roots": {
       "sound": "land.hanging_roots",
@@ -10339,14 +10444,14 @@
       "volume": 0.14
     },
     "block:web": {
-      "sound": "step.web"
+      "sound": "land.web"
     },
     "block:glass": {
       "sound": "land.stone",
       "volume": 0.22
     },
     "block:candle": {
-      "sound": "step.candle"
+      "sound": "land.candle"
     },
     "block:moss_block": {
       "sound": "land.moss",
@@ -10355,6 +10460,13 @@
     "block:honey_block": {
       "sound": "land.honey_block",
       "volume": 0.14
+    },
+    "entity:minecraft:lingering_potion": {
+      "sound": "entity.splash_potion.break"
+    },
+    "block:chiseled_soulshale": {
+      "sound": "block.chiseled_soulshale.land",
+      "volume": 0.15
     },
     "block:bamboo_wood_hanging_sign": {
       "sound": "step.bamboo_wood_hanging_sign",
@@ -10365,7 +10477,7 @@
       "volume": 0.14
     },
     "block:pink_petals": {
-      "sound": "step.pink_petals",
+      "sound": "land.pink_petals",
       "volume": 0.18
     },
     "block:coral": {
@@ -10373,18 +10485,18 @@
       "volume": 0.14
     },
     "block:powder_snow": {
-      "sound": "step.powder_snow",
+      "sound": "land.powder_snow",
       "volume": 0.22
     },
     "block:mob_spawner": {
-      "sound": "block.mob_spawner.step"
+      "sound": "block.mob_spawner.land"
     },
     "block:vault": {
-      "sound": "vault.step",
+      "sound": "vault.land",
       "volume": 0.2
     },
     "block:suspicious_gravel": {
-      "sound": "step.suspicious_gravel",
+      "sound": "land.suspicious_gravel",
       "volume": 0.18
     },
     "block:tuff_bricks": {
@@ -10400,15 +10512,15 @@
       "volume": 0.14
     },
     "block:scaffolding": {
-      "sound": "block.scaffolding.fall",
+      "sound": "block.scaffolding.land",
       "volume": 0.2
     },
     "block:iron": {
-      "sound": "step.iron",
+      "sound": "land.iron",
       "volume": 0.4
     },
     "block:packed_mud": {
-      "sound": "block.packed_mud.fall",
+      "sound": "block.packed_mud.land",
       "volume": 0.05
     },
     "block:fungus": {
@@ -10416,7 +10528,7 @@
       "volume": 0.14
     },
     "block:cherry_leaves": {
-      "sound": "step.cherry_leaves",
+      "sound": "land.cherry_leaves",
       "volume": 0.18
     },
     "block:soul_soil": {
@@ -10429,8 +10541,11 @@
     },
     "block:moss_carpet": {
       "sound": "land.moss",
-      "volume": 0.5,
-      "pitch": 1.1
+      "volume": 0.5
+    },
+    "block:frosted_ice": {
+      "sound": "block.frosted_ice.land",
+      "volume": 0.15
     },
     "block:stone": {
       "sound": "land.stone",
@@ -10441,19 +10556,19 @@
       "volume": 0.22
     },
     "block:suspicious_sand": {
-      "sound": "step.suspicious_sand",
+      "sound": "land.suspicious_sand",
       "volume": 0.18
     },
     "block:azalea_leaves": {
-      "sound": "step.azalea_leaves",
+      "sound": "land.azalea_leaves",
       "volume": 0.22
     },
     "block:bamboo_wood": {
-      "sound": "step.bamboo_wood",
+      "sound": "land.bamboo_wood",
       "volume": 0.18
     },
     "block:cinnabar": {
-      "sound": "block.cinnabar.step",
+      "sound": "block.cinnabar.land",
       "volume": 0.4
     },
     "block:roots": {
@@ -10465,8 +10580,11 @@
       "volume": 0.22
     },
     "block:bamboo": {
-      "sound": "block.bamboo.fall",
+      "sound": "block.bamboo.land",
       "volume": 0.2
+    },
+    "entity:minecraft:splash_potion": {
+      "sound": "entity.splash_potion.break"
     },
     "block:hanging_sign": {
       "sound": "step.hanging_sign",
@@ -10481,10 +10599,10 @@
       "volume": 0.4
     },
     "block:heavy_core": {
-      "sound": "step.heavy_core"
+      "sound": "land.heavy_core"
     },
     "block:cherry_wood": {
-      "sound": "step.cherry_wood",
+      "sound": "land.cherry_wood",
       "volume": 0.18
     },
     "block:icicle": {
@@ -10492,11 +10610,11 @@
       "volume": 0.15
     },
     "block:mangrove_roots": {
-      "sound": "block.mangrove_roots.fall",
+      "sound": "block.mangrove_roots.land",
       "volume": 0.1
     },
     "block:wet_sponge": {
-      "sound": "step.wet_sponge",
+      "sound": "land.wet_sponge",
       "volume": 0.4
     },
     "block:straw_bed": {
@@ -10504,7 +10622,7 @@
       "volume": 0.4
     },
     "block:resin": {
-      "sound": "block.resin.step",
+      "sound": "block.resin.land",
       "volume": 0.4
     },
     "block:tuff": {
@@ -10512,17 +10630,16 @@
       "volume": 0.4
     },
     "block:sulfur": {
-      "sound": "block.sulfur.step",
+      "sound": "block.sulfur.land",
       "volume": 0.4
     },
     "block:chiseled_bookshelf": {
-      "sound": "step.chiseled_bookshelf",
+      "sound": "land.chiseled_bookshelf",
       "volume": 0.18
     },
     "block:metal": {
       "sound": "land.stone",
-      "volume": 0.22,
-      "pitch": 1.5
+      "volume": 0.22
     },
     "block:basalt": {
       "sound": "land.basalt",
@@ -10533,11 +10650,11 @@
       "volume": 0.4
     },
     "block:trial_spawner": {
-      "sound": "trial_spawner.step",
+      "sound": "trial_spawner.land",
       "volume": 0.2
     },
     "block:muddy_mangrove_roots": {
-      "sound": "block.muddy_mangrove_roots.fall",
+      "sound": "block.muddy_mangrove_roots.land",
       "volume": 0.05
     },
     "block:netherrack": {
@@ -10549,10 +10666,10 @@
       "volume": 0.18
     },
     "block:medium_amethyst_bud": {
-      "sound": "step.amethyst_cluster"
+      "sound": "land.medium_amethyst_bud"
     },
     "block:small_amethyst_bud": {
-      "sound": "step.amethyst_cluster"
+      "sound": "land.small_amethyst_bud"
     },
     "block:shelf_mushroom": {
       "sound": "block.shelf_mushroom.land",
@@ -10563,7 +10680,7 @@
       "volume": 0.16
     },
     "block:sculk_shrieker": {
-      "sound": "step.sculk_shrieker",
+      "sound": "land.sculk_shrieker",
       "volume": 0.14
     },
     "block:spore_blossom": {
@@ -10579,22 +10696,28 @@
       "volume": 0.22
     },
     "block:decorated_pot": {
-      "sound": "step.decorated_pot"
+      "sound": "land.decorated_pot"
+    },
+    "entity:minecraft:ice_ball": {
+      "sound": "entity.ice_ball.break"
     },
     "block:large_amethyst_bud": {
-      "sound": "step.amethyst_cluster"
+      "sound": "land.large_amethyst_bud"
     },
     "block:nether_wart": {
       "sound": "land.nether_wart",
       "volume": 0.14
     },
+    "entity:minecraft:xp_bottle": {
+      "sound": "entity.splash_potion.break"
+    },
     "block:polished_tuff": {
-      "sound": "step.tuff",
+      "sound": "block.polished_tuff.land",
       "volume": 0.4,
       "pitch": 1.2
     },
     "block:copper_grate": {
-      "sound": "step.copper_grate"
+      "sound": "land.copper_grate"
     },
     "block:nether_gold_ore": {
       "sound": "land.nether_gold_ore",
@@ -10604,15 +10727,15 @@
       "sound": "block.sulfur_spike.land"
     },
     "block:lantern": {
-      "sound": "block.lantern.fall",
+      "sound": "block.lantern.land",
       "volume": 0.2
     },
     "block:mud_bricks": {
-      "sound": "block.mud_bricks.fall",
+      "sound": "block.mud_bricks.land",
       "volume": 0.05
     },
     "block:amethyst_block": {
-      "sound": "step.amethyst_block",
+      "sound": "land.amethyst_block",
       "volume": 0.26
     },
     "block:chain": {
@@ -10628,21 +10751,25 @@
       "volume": 0.15
     },
     "block:mud": {
-      "sound": "block.mud.fall",
+      "sound": "block.mud.land",
       "volume": 0.1
     },
     "block:calcite": {
-      "sound": "step.calcite"
+      "sound": "land.calcite"
     },
     "block:nether_wood": {
-      "sound": "step.nether_wood",
+      "sound": "land.nether_wood",
       "volume": 0.18
+    },
+    "block:brittle_ice": {
+      "sound": "block.brittle_ice.land",
+      "volume": 0.15
     },
     "entity:minecraft:breeze": {
       "sound": "mob.breeze.land"
     },
     "block:sculk": {
-      "sound": "step.sculk",
+      "sound": "land.sculk",
       "volume": 0.14
     },
     "entity:minecraft:horse": {
@@ -10654,11 +10781,11 @@
       ]
     },
     "block:sponge": {
-      "sound": "step.sponge",
+      "sound": "land.sponge",
       "volume": 0.4
     },
     "block:sculk_vein": {
-      "sound": "step.sculk_vein",
+      "sound": "land.sculk_vein",
       "volume": 0.14
     },
     "entity:minecraft:mule": {
@@ -10666,11 +10793,11 @@
       "volume": 0.4
     },
     "block:creaking_heart": {
-      "sound": "block.creaking_heart.step",
+      "sound": "block.creaking_heart.land",
       "volume": 0.4
     },
     "block:potent_sulfur": {
-      "sound": "block.potent_sulfur.step",
+      "sound": "block.potent_sulfur.land",
       "volume": 0.4
     },
     "block:cloth": {
@@ -10678,7 +10805,7 @@
       "volume": 0.18
     },
     "block:resin_brick": {
-      "sound": "block.resin_brick.step",
+      "sound": "block.resin_brick.land",
       "volume": 0.4
     },
     "block:nether_brick": {
@@ -10686,7 +10813,7 @@
       "volume": 0.14
     },
     "block:sculk_catalyst": {
-      "sound": "step.sculk_catalyst",
+      "sound": "land.sculk_catalyst",
       "volume": 0.14
     },
     "block:grass": {
@@ -10694,7 +10821,7 @@
       "volume": 0.21
     },
     "block:froglight": {
-      "sound": "step.froglight",
+      "sound": "land.froglight",
       "volume": 0.14
     },
     "block:glow_lichen": {
@@ -10706,7 +10833,7 @@
       "volume": 0.14
     },
     "block:frog_spawn": {
-      "sound": "step.frog_spawn",
+      "sound": "land.frog_spawn",
       "volume": 0.14
     },
     "block:deepslate": {
@@ -10714,7 +10841,7 @@
       "volume": 0.22
     },
     "block:dried_ghast": {
-      "sound": "block.dried_ghast.step"
+      "sound": "block.dried_ghast.land"
     },
     "block:wood": {
       "sound": "land.wood",
@@ -10724,6 +10851,10 @@
       "sound": "land.gravel",
       "volume": 0.17
     },
+    "block:blue_ice": {
+      "sound": "block.blue_ice.land",
+      "volume": 0.15
+    },
     "block:dripstone_block": {
       "sound": "land.dripstone_block",
       "volume": 0.14
@@ -10732,16 +10863,24 @@
       "sound": "land.hanging_roots",
       "volume": 0.14
     },
+    "block:packed_ice": {
+      "sound": "block.packed_ice.land",
+      "volume": 0.15
+    },
     "block:ancient_debris": {
       "sound": "land.ancient_debris",
       "volume": 0.14
+    },
+    "block:ice": {
+      "sound": "block.ice.land",
+      "volume": 0.15
     },
     "block:cave_vines": {
       "sound": "land.cave_vines",
       "volume": 0.22
     },
     "block:leaf_litter": {
-      "sound": "block.leaf_litter.step",
+      "sound": "block.leaf_litter.land",
       "volume": 0.22
     },
     "block:vines": {
@@ -10758,7 +10897,7 @@
       "volume": 0.14
     },
     "block:copper": {
-      "sound": "step.copper",
+      "sound": "land.copper",
       "volume": 0.22
     },
     "block:snow": {
@@ -10826,27 +10965,27 @@
   },
   "lead.break": {
     "": {
-      "sound": "lead.break"
+      "sound": "leashknot.break"
     }
   },
   "lead.leash": {
     "": {
-      "sound": "leashknot.place"
+      "sound": "leashknot.tied"
     }
   },
   "lead.unleash": {
     "": {
-      "sound": "leashknot.break"
+      "sound": "leashknot.untied"
     }
   },
   "leashknot.break": {
     "": {
-      "sound": "leashknot.break"
+      "sound": "leashknot.untied"
     }
   },
   "leashknot.place": {
     "": {
-      "sound": "leashknot.place"
+      "sound": "leashknot.tied"
     }
   },
   "levelup": {
@@ -11066,12 +11205,7 @@
       ]
     },
     "entity:minecraft:mule": {
-      "sound": "mob.horse.donkey.angry",
-      "volume": 0.8,
-      "pitch": [
-        0.8,
-        1.2
-      ]
+      "sound": "mob.horse.mule.angry"
     },
     "entity:minecraft:trader_llama": {
       "sound": "mob.llama.angry",
@@ -11435,6 +11569,10 @@
         1.0
       ]
     },
+    "block:chiseled_soulshale": {
+      "sound": "block.chiseled_soulshale.place",
+      "pitch": 0.8
+    },
     "block:bamboo_wood_hanging_sign": {
       "sound": "place.bamboo_wood_hanging_sign",
       "pitch": [
@@ -11546,6 +11684,10 @@
       "sound": "place.moss",
       "volume": 0.93,
       "pitch": 1.1
+    },
+    "block:frosted_ice": {
+      "sound": "block.frosted_ice.place",
+      "pitch": 0.8
     },
     "block:stone": {
       "sound": "place.stone",
@@ -11762,7 +11904,7 @@
       ]
     },
     "block:slime": {
-      "sound": "place.slime.big",
+      "sound": "place.slime",
       "pitch": [
         0.8,
         1.0
@@ -11851,6 +11993,10 @@
     },
     "block:nether_wood": {
       "sound": "place.nether_wood",
+      "pitch": 0.8
+    },
+    "block:brittle_ice": {
+      "sound": "block.brittle_ice.place",
       "pitch": 0.8
     },
     "block:lever": {
@@ -11963,6 +12109,10 @@
         1.0
       ]
     },
+    "block:blue_ice": {
+      "sound": "block.blue_ice.place",
+      "pitch": 0.8
+    },
     "block:dripstone_block": {
       "sound": "place.dripstone_block"
     },
@@ -11973,12 +12123,20 @@
         1.0
       ]
     },
+    "block:packed_ice": {
+      "sound": "block.packed_ice.place",
+      "pitch": 0.8
+    },
     "block:ancient_debris": {
       "sound": "place.ancient_debris",
       "pitch": [
         0.8,
         1.0
       ]
+    },
+    "block:ice": {
+      "sound": "block.ice.place",
+      "pitch": 0.8
     },
     "block:cave_vines": {
       "sound": "place.cave_vines",
@@ -12150,7 +12308,7 @@
       "pitch": 0.5
     },
     "block:comparator": {
-      "sound": "block.click",
+      "sound": "block.comparator.click",
       "pitch": 0.55
     },
     "block:candle": {
@@ -12248,6 +12406,11 @@
     },
     "block:nether_wood": {
       "sound": "random.click",
+      "pitch": 0.5
+    },
+    "block:tripwire_hook": {
+      "sound": "block.tripwire.click",
+      "volume": 0.4,
       "pitch": 0.5
     },
     "block:lever": {
@@ -12436,7 +12599,7 @@
       "pitch": 0.6
     },
     "block:comparator": {
-      "sound": "block.click",
+      "sound": "block.comparator.click",
       "pitch": 0.5
     },
     "block:candle": {
@@ -12534,6 +12697,11 @@
     },
     "block:nether_wood": {
       "sound": "random.click",
+      "pitch": 0.6
+    },
+    "block:tripwire_hook": {
+      "sound": "block.tripwire.click",
+      "volume": 0.4,
       "pitch": 0.6
     },
     "block:lever": {
@@ -12862,6 +13030,11 @@
       "sound": "record.far"
     }
   },
+  "record.flurry": {
+    "": {
+      "sound": "record.flurry"
+    }
+  },
   "record.lava_chicken": {
     "": {
       "sound": "record.lava_chicken"
@@ -13156,6 +13329,13 @@
         1.2
       ]
     },
+    "entity:minecraft:frostbite": {
+      "sound": "mob.frostbite.shoot",
+      "pitch": [
+        0.8,
+        1.2
+      ]
+    },
     "entity:minecraft:snow_golem": {
       "sound": "mob.snowgolem.shoot",
       "pitch": [
@@ -13427,7 +13607,7 @@
       ]
     },
     "entity:minecraft:fishing_hook": {
-      "sound": "random.splash",
+      "sound": "mob.fishing_bobber.splash",
       "volume": 0.25,
       "pitch": [
         0.6,
@@ -13990,6 +14170,10 @@
         1.2
       ]
     },
+    "block:chiseled_soulshale": {
+      "sound": "block.chiseled_soulshale.step",
+      "volume": 0.15
+    },
     "block:bamboo_wood_hanging_sign": {
       "sound": "step.bamboo_wood_hanging_sign",
       "volume": 0.2
@@ -14082,6 +14266,10 @@
       "sound": "step.moss",
       "volume": 0.2,
       "pitch": 1.1
+    },
+    "block:frosted_ice": {
+      "sound": "block.frosted_ice.step",
+      "volume": 0.15
     },
     "block:stone": {
       "sound": "step.stone",
@@ -14461,6 +14649,10 @@
       "sound": "step.nether_wood",
       "volume": 0.3
     },
+    "block:brittle_ice": {
+      "sound": "block.brittle_ice.step",
+      "volume": 0.15
+    },
     "entity:minecraft:husk": {
       "sound": "mob.husk.step",
       "volume": 0.35
@@ -14578,6 +14770,10 @@
     "entity:minecraft:skeleton": {
       "sound": "mob.skeleton.step"
     },
+    "block:blue_ice": {
+      "sound": "block.blue_ice.step",
+      "volume": 0.15
+    },
     "entity:minecraft:wolf": {
       "sound": "mob.wolf.step",
       "pitch": [
@@ -14592,6 +14788,10 @@
     "block:hanging_roots": {
       "sound": "step.hanging_roots",
       "volume": 0.17
+    },
+    "block:packed_ice": {
+      "sound": "block.packed_ice.step",
+      "volume": 0.15
     },
     "entity:minecraft:spider": {
       "sound": "mob.spider.step",
@@ -14608,6 +14808,10 @@
     "block:ancient_debris": {
       "sound": "step.ancient_debris",
       "volume": 0.17
+    },
+    "block:ice": {
+      "sound": "block.ice.step",
+      "volume": 0.15
     },
     "block:cave_vines": {
       "sound": "step.cave_vines",
@@ -14697,6 +14901,13 @@
     }
   },
   "swim": {
+    "entity:minecraft:ender_pearl": {
+      "sound": "entity.generic.splash",
+      "pitch": [
+        0.6,
+        1.4
+      ]
+    },
     "entity:minecraft:turtle": {
       "sound": "mob.turtle.swim",
       "pitch": [
@@ -14713,7 +14924,7 @@
       ]
     },
     "entity:minecraft:player": {
-      "sound": "random.swim",
+      "sound": "entity.generic.splash",
       "pitch": [
         0.6,
         1.4
@@ -14799,6 +15010,13 @@
         1.4
       ]
     },
+    "entity:minecraft:eye_of_ender_signal": {
+      "sound": "entity.generic.splash",
+      "pitch": [
+        0.6,
+        1.4
+      ]
+    },
     "entity:minecraft:wandering_trader": {
       "sound": "random.swim",
       "pitch": [
@@ -14838,6 +15056,20 @@
         1.4
       ]
     },
+    "entity:minecraft:xp_bottle": {
+      "sound": "entity.generic.splash",
+      "pitch": [
+        0.6,
+        1.4
+      ]
+    },
+    "entity:minecraft:lingering_potion": {
+      "sound": "entity.generic.splash",
+      "pitch": [
+        0.6,
+        1.4
+      ]
+    },
     "entity:minecraft:pig": {
       "sound": "random.swim",
       "pitch": [
@@ -14866,8 +15098,22 @@
         1.4
       ]
     },
+    "entity:minecraft:snowball": {
+      "sound": "entity.generic.splash",
+      "pitch": [
+        0.6,
+        1.4
+      ]
+    },
     "entity:minecraft:slime": {
       "sound": "random.swim",
+      "pitch": [
+        0.6,
+        1.4
+      ]
+    },
+    "entity:minecraft:egg": {
+      "sound": "entity.generic.splash",
       "pitch": [
         0.6,
         1.4
@@ -15039,6 +15285,13 @@
     },
     "entity:minecraft:xp_orb": {
       "sound": "random.swim",
+      "pitch": [
+        0.6,
+        1.4
+      ]
+    },
+    "entity:minecraft:splash_potion": {
+      "sound": "entity.generic.splash",
       "pitch": [
         0.6,
         1.4
@@ -15247,7 +15500,7 @@
   },
   "teleport": {
     "": {
-      "sound": "mob.shulker.teleport"
+      "sound": "entity.generic.teleport"
     },
     "entity:minecraft:player": {
       "sound": "entity.player.teleport",
@@ -15269,6 +15522,9 @@
         0.8,
         1.2
       ]
+    },
+    "entity:minecraft:enderman": {
+      "sound": "mob.enderman.portal"
     }
   },
   "tempt": {
@@ -15291,11 +15547,27 @@
     }
   },
   "throw": {
-    "entity:minecraft:iron_golem": {
-      "sound": "mob.irongolem.throw"
+    "entity:minecraft:ender_pearl": {
+      "sound": "entity.ender_pearl.throw",
+      "volume": 0.5,
+      "pitch": [
+        0.33,
+        0.5
+      ]
+    },
+    "entity:minecraft:ice_ball": {
+      "sound": "entity.ice_ball.throw"
     },
     "entity:minecraft:player": {
-      "sound": "random.bow",
+      "sound": "entity.ender_eye.launch",
+      "volume": 0.5,
+      "pitch": [
+        0.33,
+        0.5
+      ]
+    },
+    "entity:minecraft:xp_bottle": {
+      "sound": "entity.potion.throw",
       "volume": 0.5,
       "pitch": [
         0.33,
@@ -15304,6 +15576,68 @@
     },
     "entity:minecraft:witch": {
       "sound": "mob.witch.throw"
+    },
+    "entity:minecraft:lingering_potion": {
+      "sound": "entity.potion.throw",
+      "volume": 0.5,
+      "pitch": [
+        0.33,
+        0.5
+      ]
+    },
+    "entity:minecraft:wind_charge_projectile": {
+      "sound": "entity.wind_charge.throw",
+      "volume": 0.5,
+      "pitch": [
+        0.333,
+        0.5
+      ]
+    },
+    "entity:minecraft:snowball": {
+      "sound": "entity.snowball.throw",
+      "volume": 0.5,
+      "pitch": [
+        0.33,
+        0.5
+      ]
+    },
+    "entity:minecraft:ice_bomb": {
+      "sound": "entity.snowball.throw"
+    },
+    "entity:minecraft:egg": {
+      "sound": "entity.egg.throw",
+      "volume": 0.5,
+      "pitch": [
+        0.33,
+        0.5
+      ]
+    },
+    "entity:minecraft:iron_golem": {
+      "sound": "mob.irongolem.throw"
+    },
+    "entity:minecraft:fishing_hook": {
+      "sound": "entity.fishing_bobber.throw",
+      "volume": 0.5,
+      "pitch": [
+        0.33,
+        0.5
+      ]
+    },
+    "entity:minecraft:eye_of_ender_signal": {
+      "sound": "entity.ender_eye.launch",
+      "volume": 0.5,
+      "pitch": [
+        0.33,
+        0.5
+      ]
+    },
+    "entity:minecraft:splash_potion": {
+      "sound": "entity.splash_potion.throw",
+      "volume": 0.5,
+      "pitch": [
+        0.33,
+        0.5
+      ]
     }
   },
   "thunder": {

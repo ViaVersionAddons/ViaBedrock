@@ -54,6 +54,7 @@ public class EntityDataFields {
     public static final String FLAGS = "FLAGS";
     public static final String FOIL = "FOIL";
     public static final String FROM_BUCKET = "FROM_BUCKET";
+    public static final String FROSTBITE_CONVERSION = "FROSTBITE_CONVERSION";
     public static final String FUEL = "FUEL";
     public static final String FUSE = "FUSE";
     public static final String GLOW_COLOR_OVERRIDE = "GLOW_COLOR_OVERRIDE";

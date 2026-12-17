@@ -11,10 +11,10 @@
     "depth": -1.8,
     "scale": 0.1,
     "mapWaterColor": {
-      "a": 165,
-      "r": 23,
-      "g": 135,
-      "b": 212
+      "alpha": 165,
+      "red": 23,
+      "green": 135,
+      "blue": 212
     },
     "rain": true,
     "tags": [
@@ -40,10 +40,10 @@
     "depth": -1.0,
     "scale": 0.1,
     "mapWaterColor": {
-      "a": 165,
-      "r": 23,
-      "g": 135,
-      "b": 212
+      "alpha": 165,
+      "red": 23,
+      "green": 135,
+      "blue": 212
     },
     "rain": true,
     "tags": [
@@ -67,10 +67,10 @@
     "depth": 0.45,
     "scale": 0.3,
     "mapWaterColor": {
-      "a": 165,
-      "r": 5,
-      "g": 107,
-      "b": 209
+      "alpha": 165,
+      "red": 5,
+      "green": 107,
+      "blue": 209
     },
     "rain": true,
     "tags": [
@@ -95,10 +95,10 @@
     "depth": 0.1,
     "scale": 0.2,
     "mapWaterColor": {
-      "a": 165,
-      "r": 30,
-      "g": 151,
-      "b": 242
+      "alpha": 165,
+      "red": 30,
+      "green": 151,
+      "blue": 242
     },
     "rain": true,
     "tags": [
@@ -124,10 +124,10 @@
     "depth": 0.125,
     "scale": 0.05,
     "mapWaterColor": {
-      "a": 166,
-      "r": 96,
-      "g": 183,
-      "b": 255
+      "alpha": 166,
+      "red": 96,
+      "green": 183,
+      "blue": 255
     },
     "rain": true,
     "tags": [
@@ -152,10 +152,10 @@
     "depth": 0.125,
     "scale": 0.05,
     "mapWaterColor": {
-      "a": 165,
-      "r": 68,
-      "g": 175,
-      "b": 245
+      "alpha": 165,
+      "red": 68,
+      "green": 175,
+      "blue": 245
     },
     "rain": true,
     "tags": [
@@ -179,10 +179,10 @@
     "depth": 0.45,
     "scale": 0.3,
     "mapWaterColor": {
-      "a": 165,
-      "r": 26,
-      "g": 122,
-      "b": 161
+      "alpha": 165,
+      "red": 26,
+      "green": 122,
+      "blue": 161
     },
     "rain": false,
     "tags": [
@@ -207,10 +207,10 @@
     "depth": 0.225,
     "scale": 0.25,
     "mapWaterColor": {
-      "a": 165,
-      "r": 50,
-      "g": 165,
-      "b": 152
+      "alpha": 165,
+      "red": 50,
+      "green": 165,
+      "blue": 152
     },
     "rain": false,
     "tags": [
@@ -235,10 +235,10 @@
     "depth": 1.0,
     "scale": 0.5,
     "mapWaterColor": {
-      "a": 165,
-      "r": 14,
-      "g": 99,
-      "b": 171
+      "alpha": 165,
+      "red": 14,
+      "green": 99,
+      "blue": 171
     },
     "rain": true,
     "tags": [
@@ -249,6 +249,7 @@
       "mountain",
       "overworld",
       "spawns_cold_variant_farm_animals",
+      "spawns_cold_variant_frogs",
       "has_structure_abandoned_camp"
     ],
     "chunkGenData": null
@@ -265,10 +266,10 @@
     "depth": 0.125,
     "scale": 0.05,
     "mapWaterColor": {
-      "a": 165,
-      "r": 50,
-      "g": 165,
-      "b": 152
+      "alpha": 165,
+      "red": 50,
+      "green": 165,
+      "blue": 152
     },
     "rain": false,
     "tags": [
@@ -293,10 +294,10 @@
     "depth": 1.0,
     "scale": 0.5,
     "mapWaterColor": {
-      "a": 165,
-      "r": 14,
-      "g": 99,
-      "b": 171
+      "alpha": 165,
+      "red": 14,
+      "green": 99,
+      "blue": 171
     },
     "rain": true,
     "tags": [
@@ -321,10 +322,10 @@
     "depth": 0.1,
     "scale": 0.8,
     "mapWaterColor": {
-      "a": 165,
-      "r": 13,
-      "g": 103,
-      "b": 187
+      "alpha": 165,
+      "red": 13,
+      "green": 103,
+      "blue": 187
     },
     "rain": true,
     "tags": [
@@ -347,10 +348,10 @@
     "depth": 0.8,
     "scale": 0.4,
     "mapWaterColor": {
-      "a": 165,
-      "r": 4,
-      "g": 92,
-      "b": 213
+      "alpha": 165,
+      "red": 4,
+      "green": 92,
+      "blue": 213
     },
     "rain": true,
     "tags": [
@@ -360,7 +361,8 @@
       "monster",
       "mountain",
       "overworld",
-      "spawns_cold_variant_farm_animals"
+      "spawns_cold_variant_farm_animals",
+      "spawns_cold_variant_frogs"
     ],
     "chunkGenData": null
   },
@@ -376,10 +378,10 @@
     "depth": 1.0,
     "scale": 0.5,
     "mapWaterColor": {
-      "a": 165,
-      "r": 0,
-      "g": 123,
-      "b": 247
+      "alpha": 165,
+      "red": 0,
+      "green": 123,
+      "blue": 247
     },
     "rain": true,
     "tags": [
@@ -403,10 +405,10 @@
     "depth": 0.1,
     "scale": 0.4,
     "mapWaterColor": {
-      "a": 165,
-      "r": 32,
-      "g": 163,
-      "b": 204
+      "alpha": 165,
+      "red": 32,
+      "green": 163,
+      "blue": 204
     },
     "rain": true,
     "tags": [
@@ -432,10 +434,10 @@
     "depth": 0.45,
     "scale": 0.3,
     "mapWaterColor": {
-      "a": 165,
-      "r": 35,
-      "g": 101,
-      "b": 131
+      "alpha": 165,
+      "red": 35,
+      "green": 101,
+      "blue": 131
     },
     "rain": true,
     "tags": [
@@ -461,10 +463,10 @@
     "depth": 0.2,
     "scale": 0.4,
     "mapWaterColor": {
-      "a": 165,
-      "r": 30,
-      "g": 107,
-      "b": 130
+      "alpha": 165,
+      "red": 30,
+      "green": 107,
+      "blue": 130
     },
     "rain": true,
     "tags": [
@@ -490,10 +492,10 @@
     "depth": 0.1,
     "scale": 0.2,
     "mapWaterColor": {
-      "a": 165,
-      "r": 40,
-      "g": 112,
-      "b": 130
+      "alpha": 165,
+      "red": 40,
+      "green": 112,
+      "blue": 130
     },
     "rain": true,
     "tags": [
@@ -520,10 +522,10 @@
     "depth": -0.1,
     "scale": 0.3,
     "mapWaterColor": {
-      "a": 165,
-      "r": 97,
-      "g": 123,
-      "b": 100
+      "alpha": 165,
+      "red": 97,
+      "green": 123,
+      "blue": 100
     },
     "rain": true,
     "tags": [
@@ -550,10 +552,10 @@
     "depth": -0.2,
     "scale": 0.1,
     "mapWaterColor": {
-      "a": 165,
-      "r": 97,
-      "g": 123,
-      "b": 100
+      "alpha": 165,
+      "red": 97,
+      "green": 123,
+      "blue": 100
     },
     "rain": true,
     "tags": [
@@ -580,10 +582,10 @@
     "depth": 0.1,
     "scale": 0.2,
     "mapWaterColor": {
-      "a": 165,
-      "r": 13,
-      "g": 138,
-      "b": 227
+      "alpha": 165,
+      "red": 13,
+      "green": 138,
+      "blue": 227
     },
     "rain": true,
     "tags": [
@@ -610,10 +612,10 @@
     "depth": -0.5,
     "scale": 0.0,
     "mapWaterColor": {
-      "a": 165,
-      "r": 0,
-      "g": 132,
-      "b": 255
+      "alpha": 165,
+      "red": 0,
+      "green": 132,
+      "blue": 255
     },
     "rain": true,
     "tags": [
@@ -637,10 +639,10 @@
     "depth": 0.1,
     "scale": 0.2,
     "mapWaterColor": {
-      "a": 165,
-      "r": 144,
-      "g": 89,
-      "b": 87
+      "alpha": 165,
+      "red": 144,
+      "green": 89,
+      "blue": 87
     },
     "rain": false,
     "tags": [
@@ -668,10 +670,10 @@
     "depth": 0.1,
     "scale": 0.2,
     "mapWaterColor": {
-      "a": 165,
-      "r": 98,
-      "g": 82,
-      "b": 158
+      "alpha": 165,
+      "red": 98,
+      "green": 82,
+      "blue": 158
     },
     "rain": false,
     "tags": [
@@ -693,10 +695,10 @@
     "depth": -1.0,
     "scale": 0.1,
     "mapWaterColor": {
-      "a": 166,
-      "r": 96,
-      "g": 183,
-      "b": 255
+      "alpha": 166,
+      "red": 96,
+      "green": 183,
+      "blue": 255
     },
     "rain": true,
     "tags": [
@@ -705,6 +707,7 @@
       "ocean",
       "overworld",
       "spawns_cold_variant_farm_animals",
+      "spawns_cold_variant_frogs",
       "spawns_polar_bears_on_alternate_blocks",
       "fast_fishing",
       "high_seas"
@@ -723,10 +726,10 @@
     "depth": 0.0,
     "scale": 0.025,
     "mapWaterColor": {
-      "a": 165,
-      "r": 20,
-      "g": 99,
-      "b": 165
+      "alpha": 165,
+      "red": 20,
+      "green": 99,
+      "blue": 165
     },
     "rain": true,
     "tags": [
@@ -753,10 +756,10 @@
     "depth": -0.5,
     "scale": 0.0,
     "mapWaterColor": {
-      "a": 165,
-      "r": 24,
-      "g": 83,
-      "b": 144
+      "alpha": 165,
+      "red": 24,
+      "green": 83,
+      "blue": 144
     },
     "rain": true,
     "tags": [
@@ -783,10 +786,10 @@
     "depth": 0.45,
     "scale": 0.3,
     "mapWaterColor": {
-      "a": 165,
-      "r": 17,
-      "g": 86,
-      "b": 167
+      "alpha": 165,
+      "red": 17,
+      "green": 86,
+      "blue": 167
     },
     "rain": true,
     "tags": [
@@ -813,10 +816,10 @@
     "depth": 0.425,
     "scale": 0.45,
     "mapWaterColor": {
-      "a": 166,
-      "r": 96,
-      "g": 183,
-      "b": 255
+      "alpha": 166,
+      "red": 96,
+      "green": 183,
+      "blue": 255
     },
     "rain": true,
     "tags": [
@@ -843,10 +846,10 @@
     "depth": 0.125,
     "scale": 0.05,
     "mapWaterColor": {
-      "a": 165,
-      "r": 20,
-      "g": 85,
-      "b": 155
+      "alpha": 165,
+      "red": 20,
+      "green": 85,
+      "blue": 155
     },
     "rain": true,
     "tags": [
@@ -873,10 +876,10 @@
     "depth": 0.0,
     "scale": 0.025,
     "mapWaterColor": {
-      "a": 165,
-      "r": 129,
-      "g": 129,
-      "b": 147
+      "alpha": 165,
+      "red": 129,
+      "green": 129,
+      "blue": 147
     },
     "rain": true,
     "tags": [
@@ -899,10 +902,10 @@
     "depth": 0.2,
     "scale": 0.3,
     "mapWaterColor": {
-      "a": 165,
-      "r": 138,
-      "g": 137,
-      "b": 151
+      "alpha": 165,
+      "red": 138,
+      "green": 137,
+      "blue": 151
     },
     "rain": true,
     "tags": [
@@ -924,10 +927,10 @@
     "depth": 0.0,
     "scale": 0.025,
     "mapWaterColor": {
-      "a": 165,
-      "r": 21,
-      "g": 124,
-      "b": 171
+      "alpha": 165,
+      "red": 21,
+      "green": 124,
+      "blue": 171
     },
     "rain": true,
     "tags": [
@@ -950,10 +953,10 @@
     "depth": 0.45,
     "scale": 0.3,
     "mapWaterColor": {
-      "a": 165,
-      "r": 27,
-      "g": 158,
-      "b": 216
+      "alpha": 165,
+      "red": 27,
+      "green": 158,
+      "blue": 216
     },
     "rain": true,
     "tags": [
@@ -979,10 +982,10 @@
     "depth": 0.2,
     "scale": 0.4,
     "mapWaterColor": {
-      "a": 165,
-      "r": 27,
-      "g": 158,
-      "b": 216
+      "alpha": 165,
+      "red": 27,
+      "green": 158,
+      "blue": 216
     },
     "rain": true,
     "tags": [
@@ -1007,10 +1010,10 @@
     "depth": 0.1,
     "scale": 0.2,
     "mapWaterColor": {
-      "a": 165,
-      "r": 20,
-      "g": 162,
-      "b": 197
+      "alpha": 165,
+      "red": 20,
+      "green": 162,
+      "blue": 197
     },
     "rain": true,
     "tags": [
@@ -1037,10 +1040,10 @@
     "depth": 0.2,
     "scale": 0.4,
     "mapWaterColor": {
-      "a": 165,
-      "r": 13,
-      "g": 138,
-      "b": 227
+      "alpha": 165,
+      "red": 13,
+      "green": 138,
+      "blue": 227
     },
     "rain": true,
     "tags": [
@@ -1067,10 +1070,10 @@
     "depth": 0.45,
     "scale": 0.3,
     "mapWaterColor": {
-      "a": 165,
-      "r": 10,
-      "g": 116,
-      "b": 196
+      "alpha": 165,
+      "red": 10,
+      "green": 116,
+      "blue": 196
     },
     "rain": true,
     "tags": [
@@ -1096,10 +1099,10 @@
     "depth": 0.2,
     "scale": 0.4,
     "mapWaterColor": {
-      "a": 165,
-      "r": 6,
-      "g": 119,
-      "b": 206
+      "alpha": 165,
+      "red": 6,
+      "green": 119,
+      "blue": 206
     },
     "rain": true,
     "tags": [
@@ -1127,10 +1130,10 @@
     "depth": 0.1,
     "scale": 0.2,
     "mapWaterColor": {
-      "a": 165,
-      "r": 6,
-      "g": 119,
-      "b": 206
+      "alpha": 165,
+      "red": 6,
+      "green": 119,
+      "blue": 206
     },
     "rain": true,
     "tags": [
@@ -1156,10 +1159,10 @@
     "depth": 0.55,
     "scale": 0.5,
     "mapWaterColor": {
-      "a": 165,
-      "r": 10,
-      "g": 116,
-      "b": 196
+      "alpha": 165,
+      "red": 10,
+      "green": 116,
+      "blue": 196
     },
     "rain": true,
     "tags": [
@@ -1185,10 +1188,10 @@
     "depth": 0.2,
     "scale": 0.4,
     "mapWaterColor": {
-      "a": 165,
-      "r": 59,
-      "g": 108,
-      "b": 209
+      "alpha": 165,
+      "red": 59,
+      "green": 108,
+      "blue": 209
     },
     "rain": true,
     "tags": [
@@ -1213,10 +1216,10 @@
     "depth": 0.1,
     "scale": 0.2,
     "mapWaterColor": {
-      "a": 165,
-      "r": 59,
-      "g": 108,
-      "b": 209
+      "alpha": 165,
+      "red": 59,
+      "green": 108,
+      "blue": 209
     },
     "rain": true,
     "tags": [
@@ -1241,10 +1244,10 @@
     "depth": 0.45,
     "scale": 0.3,
     "mapWaterColor": {
-      "a": 165,
-      "r": 36,
-      "g": 91,
-      "b": 120
+      "alpha": 165,
+      "red": 36,
+      "green": 91,
+      "blue": 120
     },
     "rain": true,
     "tags": [
@@ -1273,10 +1276,10 @@
     "depth": 0.3,
     "scale": 0.4,
     "mapWaterColor": {
-      "a": 165,
-      "r": 32,
-      "g": 94,
-      "b": 131
+      "alpha": 165,
+      "red": 32,
+      "green": 94,
+      "blue": 131
     },
     "rain": true,
     "tags": [
@@ -1287,7 +1290,8 @@
       "mutated",
       "taiga",
       "overworld_generation",
-      "spawns_cold_variant_farm_animals"
+      "spawns_cold_variant_farm_animals",
+      "spawns_cold_variant_frogs"
     ],
     "chunkGenData": null
   },
@@ -1303,10 +1307,10 @@
     "depth": 0.2,
     "scale": 0.2,
     "mapWaterColor": {
-      "a": 165,
-      "r": 32,
-      "g": 94,
-      "b": 131
+      "alpha": 165,
+      "red": 32,
+      "green": 94,
+      "blue": 131
     },
     "rain": true,
     "tags": [
@@ -1318,6 +1322,7 @@
       "taiga",
       "has_structure_trail_ruins",
       "spawns_cold_variant_farm_animals",
+      "spawns_cold_variant_frogs",
       "has_structure_abandoned_camp"
     ],
     "chunkGenData": null
@@ -1334,10 +1339,10 @@
     "depth": 0.45,
     "scale": 0.3,
     "mapWaterColor": {
-      "a": 165,
-      "r": 40,
-      "g": 99,
-      "b": 120
+      "alpha": 165,
+      "red": 40,
+      "green": 99,
+      "blue": 120
     },
     "rain": true,
     "tags": [
@@ -1364,10 +1369,10 @@
     "depth": 0.2,
     "scale": 0.2,
     "mapWaterColor": {
-      "a": 165,
-      "r": 45,
-      "g": 109,
-      "b": 119
+      "alpha": 165,
+      "red": 45,
+      "green": 109,
+      "blue": 119
     },
     "rain": true,
     "tags": [
@@ -1396,10 +1401,10 @@
     "depth": 0.2,
     "scale": 0.2,
     "mapWaterColor": {
-      "a": 165,
-      "r": 45,
-      "g": 109,
-      "b": 119
+      "alpha": 165,
+      "red": 45,
+      "green": 109,
+      "blue": 119
     },
     "rain": true,
     "tags": [
@@ -1428,10 +1433,10 @@
     "depth": 0.55,
     "scale": 0.5,
     "mapWaterColor": {
-      "a": 165,
-      "r": 40,
-      "g": 99,
-      "b": 120
+      "alpha": 165,
+      "red": 40,
+      "green": 99,
+      "blue": 120
     },
     "rain": true,
     "tags": [
@@ -1459,10 +1464,10 @@
     "depth": 1.0,
     "scale": 0.5,
     "mapWaterColor": {
-      "a": 165,
-      "r": 14,
-      "g": 99,
-      "b": 171
+      "alpha": 165,
+      "red": 14,
+      "green": 99,
+      "blue": 171
     },
     "rain": true,
     "tags": [
@@ -1488,10 +1493,10 @@
     "depth": 1.5,
     "scale": 0.025,
     "mapWaterColor": {
-      "a": 165,
-      "r": 37,
-      "g": 144,
-      "b": 168
+      "alpha": 165,
+      "red": 37,
+      "green": 144,
+      "blue": 168
     },
     "rain": false,
     "tags": [
@@ -1517,10 +1522,10 @@
     "depth": 0.3625,
     "scale": 1.225,
     "mapWaterColor": {
-      "a": 166,
-      "r": 96,
-      "g": 183,
-      "b": 255
+      "alpha": 166,
+      "red": 96,
+      "green": 183,
+      "blue": 255
     },
     "rain": false,
     "tags": [
@@ -1546,10 +1551,10 @@
     "depth": 0.125,
     "scale": 0.05,
     "mapWaterColor": {
-      "a": 165,
-      "r": 44,
-      "g": 139,
-      "b": 156
+      "alpha": 165,
+      "red": 44,
+      "green": 139,
+      "blue": 156
     },
     "rain": false,
     "tags": [
@@ -1575,10 +1580,10 @@
     "depth": 1.05,
     "scale": 1.2125,
     "mapWaterColor": {
-      "a": 166,
-      "r": 96,
-      "g": 183,
-      "b": 255
+      "alpha": 166,
+      "red": 96,
+      "green": 183,
+      "blue": 255
     },
     "rain": true,
     "tags": [
@@ -1605,10 +1610,10 @@
     "depth": 0.1,
     "scale": 0.2,
     "mapWaterColor": {
-      "a": 165,
-      "r": 20,
-      "g": 162,
-      "b": 197
+      "alpha": 165,
+      "red": 20,
+      "green": 162,
+      "blue": 197
     },
     "rain": false,
     "tags": [
@@ -1635,10 +1640,10 @@
     "depth": 0.1,
     "scale": 0.2,
     "mapWaterColor": {
-      "a": 165,
-      "r": 78,
-      "g": 127,
-      "b": 129
+      "alpha": 165,
+      "red": 78,
+      "green": 127,
+      "blue": 129
     },
     "rain": false,
     "tags": [
@@ -1664,10 +1669,10 @@
     "depth": 0.45,
     "scale": 0.3,
     "mapWaterColor": {
-      "a": 165,
-      "r": 85,
-      "g": 128,
-      "b": 158
+      "alpha": 165,
+      "red": 85,
+      "green": 128,
+      "blue": 158
     },
     "rain": false,
     "tags": [
@@ -1695,10 +1700,10 @@
     "depth": 1.5,
     "scale": 0.025,
     "mapWaterColor": {
-      "a": 165,
-      "r": 85,
-      "g": 128,
-      "b": 158
+      "alpha": 165,
+      "red": 85,
+      "green": 128,
+      "blue": 158
     },
     "rain": false,
     "tags": [
@@ -1728,10 +1733,10 @@
     "depth": 0.45,
     "scale": 0.3,
     "mapWaterColor": {
-      "a": 165,
-      "r": 85,
-      "g": 128,
-      "b": 158
+      "alpha": 165,
+      "red": 85,
+      "green": 128,
+      "blue": 158
     },
     "rain": false,
     "tags": [
@@ -1760,10 +1765,10 @@
     "depth": 1.5,
     "scale": 0.025,
     "mapWaterColor": {
-      "a": 165,
-      "r": 85,
-      "g": 128,
-      "b": 158
+      "alpha": 165,
+      "red": 85,
+      "green": 128,
+      "blue": 158
     },
     "rain": false,
     "tags": [
@@ -1791,10 +1796,10 @@
     "depth": -1.0,
     "scale": 0.1,
     "mapWaterColor": {
-      "a": 165,
-      "r": 2,
-      "g": 176,
-      "b": 229
+      "alpha": 165,
+      "red": 2,
+      "green": 176,
+      "blue": 229
     },
     "rain": true,
     "tags": [
@@ -1822,10 +1827,10 @@
     "depth": -1.8,
     "scale": 0.1,
     "mapWaterColor": {
-      "a": 165,
-      "r": 2,
-      "g": 176,
-      "b": 229
+      "alpha": 165,
+      "red": 2,
+      "green": 176,
+      "blue": 229
     },
     "rain": true,
     "tags": [
@@ -1853,10 +1858,10 @@
     "depth": -1.0,
     "scale": 0.1,
     "mapWaterColor": {
-      "a": 165,
-      "r": 13,
-      "g": 150,
-      "b": 219
+      "alpha": 165,
+      "red": 13,
+      "green": 150,
+      "blue": 219
     },
     "rain": true,
     "tags": [
@@ -1883,10 +1888,10 @@
     "depth": -1.8,
     "scale": 0.1,
     "mapWaterColor": {
-      "a": 165,
-      "r": 13,
-      "g": 150,
-      "b": 219
+      "alpha": 165,
+      "red": 13,
+      "green": 150,
+      "blue": 219
     },
     "rain": true,
     "tags": [
@@ -1914,10 +1919,10 @@
     "depth": -1.0,
     "scale": 0.1,
     "mapWaterColor": {
-      "a": 165,
-      "r": 32,
-      "g": 128,
-      "b": 201
+      "alpha": 165,
+      "red": 32,
+      "green": 128,
+      "blue": 201
     },
     "rain": true,
     "tags": [
@@ -1926,6 +1931,7 @@
       "ocean",
       "overworld",
       "spawns_cold_variant_farm_animals",
+      "spawns_cold_variant_frogs",
       "fast_fishing",
       "high_seas"
     ],
@@ -1943,10 +1949,10 @@
     "depth": -1.8,
     "scale": 0.1,
     "mapWaterColor": {
-      "a": 165,
-      "r": 32,
-      "g": 128,
-      "b": 201
+      "alpha": 165,
+      "red": 32,
+      "green": 128,
+      "blue": 201
     },
     "rain": true,
     "tags": [
@@ -1956,6 +1962,7 @@
       "ocean",
       "overworld",
       "spawns_cold_variant_farm_animals",
+      "spawns_cold_variant_frogs",
       "fast_fishing",
       "high_seas"
     ],
@@ -1973,10 +1980,10 @@
     "depth": -1.0,
     "scale": 0.1,
     "mapWaterColor": {
-      "a": 165,
-      "r": 37,
-      "g": 112,
-      "b": 181
+      "alpha": 165,
+      "red": 37,
+      "green": 112,
+      "blue": 181
     },
     "rain": true,
     "tags": [
@@ -2006,10 +2013,10 @@
     "depth": -1.8,
     "scale": 0.1,
     "mapWaterColor": {
-      "a": 165,
-      "r": 37,
-      "g": 112,
-      "b": 181
+      "alpha": 165,
+      "red": 37,
+      "green": 112,
+      "blue": 181
     },
     "rain": true,
     "tags": [
@@ -2038,10 +2045,10 @@
     "depth": 0.45,
     "scale": 0.3,
     "mapWaterColor": {
-      "a": 165,
-      "r": 27,
-      "g": 158,
-      "b": 216
+      "alpha": 165,
+      "red": 27,
+      "green": 158,
+      "blue": 216
     },
     "rain": true,
     "tags": [
@@ -2068,10 +2075,10 @@
     "depth": 0.1,
     "scale": 0.2,
     "mapWaterColor": {
-      "a": 165,
-      "r": 20,
-      "g": 162,
-      "b": 197
+      "alpha": 165,
+      "red": 20,
+      "green": 162,
+      "blue": 197
     },
     "rain": true,
     "tags": [
@@ -2098,10 +2105,10 @@
     "depth": 0.1,
     "scale": 0.2,
     "mapWaterColor": {
-      "a": 165,
-      "r": 144,
-      "g": 89,
-      "b": 87
+      "alpha": 165,
+      "red": 144,
+      "green": 89,
+      "blue": 87
     },
     "rain": false,
     "tags": [
@@ -2125,10 +2132,10 @@
     "depth": 0.1,
     "scale": 0.2,
     "mapWaterColor": {
-      "a": 165,
-      "r": 144,
-      "g": 89,
-      "b": 87
+      "alpha": 165,
+      "red": 144,
+      "green": 89,
+      "blue": 87
     },
     "rain": false,
     "tags": [
@@ -2153,10 +2160,10 @@
     "depth": 0.1,
     "scale": 0.2,
     "mapWaterColor": {
-      "a": 165,
-      "r": 144,
-      "g": 89,
-      "b": 87
+      "alpha": 165,
+      "red": 144,
+      "green": 89,
+      "blue": 87
     },
     "rain": false,
     "tags": [
@@ -2180,10 +2187,10 @@
     "depth": 0.1,
     "scale": 0.2,
     "mapWaterColor": {
-      "a": 165,
-      "r": 63,
-      "g": 118,
-      "b": 228
+      "alpha": 165,
+      "red": 63,
+      "green": 118,
+      "blue": 228
     },
     "rain": false,
     "tags": [
@@ -2207,10 +2214,10 @@
     "depth": 0.1,
     "scale": 0.2,
     "mapWaterColor": {
-      "a": 166,
-      "r": 96,
-      "g": 183,
-      "b": 255
+      "alpha": 166,
+      "red": 96,
+      "green": 183,
+      "blue": 255
     },
     "rain": true,
     "tags": [
@@ -2238,10 +2245,10 @@
     "depth": 0.1,
     "scale": 0.2,
     "mapWaterColor": {
-      "a": 166,
-      "r": 96,
-      "g": 183,
-      "b": 255
+      "alpha": 166,
+      "red": 96,
+      "green": 183,
+      "blue": 255
     },
     "rain": true,
     "tags": [
@@ -2269,10 +2276,10 @@
     "depth": 0.1,
     "scale": 0.2,
     "mapWaterColor": {
-      "a": 166,
-      "r": 96,
-      "g": 183,
-      "b": 255
+      "alpha": 166,
+      "red": 96,
+      "green": 183,
+      "blue": 255
     },
     "rain": true,
     "tags": [
@@ -2300,10 +2307,10 @@
     "depth": 0.1,
     "scale": 0.2,
     "mapWaterColor": {
-      "a": 166,
-      "r": 96,
-      "g": 183,
-      "b": 255
+      "alpha": 166,
+      "red": 96,
+      "green": 183,
+      "blue": 255
     },
     "rain": true,
     "tags": [
@@ -2331,10 +2338,10 @@
     "depth": 0.1,
     "scale": 0.2,
     "mapWaterColor": {
-      "a": 166,
-      "r": 96,
-      "g": 183,
-      "b": 255
+      "alpha": 166,
+      "red": 96,
+      "green": 183,
+      "blue": 255
     },
     "rain": true,
     "tags": [
@@ -2359,10 +2366,10 @@
     "depth": 0.1,
     "scale": 0.2,
     "mapWaterColor": {
-      "a": 166,
-      "r": 96,
-      "g": 183,
-      "b": 255
+      "alpha": 166,
+      "red": 96,
+      "green": 183,
+      "blue": 255
     },
     "rain": false,
     "tags": [
@@ -2386,10 +2393,10 @@
     "depth": 0.1,
     "scale": 0.2,
     "mapWaterColor": {
-      "a": 166,
-      "r": 96,
-      "g": 183,
-      "b": 255
+      "alpha": 166,
+      "red": 96,
+      "green": 183,
+      "blue": 255
     },
     "rain": false,
     "tags": [
@@ -2412,17 +2419,18 @@
     "depth": 0.1,
     "scale": 0.2,
     "mapWaterColor": {
-      "a": 166,
-      "r": 96,
-      "g": 183,
-      "b": 255
+      "alpha": 166,
+      "red": 96,
+      "green": 183,
+      "blue": 255
     },
     "rain": true,
     "tags": [
       "mountains",
       "monster",
       "overworld",
-      "spawns_cold_variant_farm_animals"
+      "spawns_cold_variant_farm_animals",
+      "spawns_cold_variant_frogs"
     ],
     "chunkGenData": null
   },
@@ -2438,10 +2446,10 @@
     "depth": 0.1,
     "scale": 0.2,
     "mapWaterColor": {
-      "a": 166,
-      "r": 96,
-      "g": 183,
-      "b": 255
+      "alpha": 166,
+      "red": 96,
+      "green": 183,
+      "blue": 255
     },
     "rain": true,
     "tags": [
@@ -2465,10 +2473,10 @@
     "depth": -0.2,
     "scale": 0.1,
     "mapWaterColor": {
-      "a": 166,
-      "r": 96,
-      "g": 183,
-      "b": 255
+      "alpha": 166,
+      "red": 96,
+      "green": 183,
+      "blue": 255
     },
     "rain": true,
     "tags": [
@@ -2494,10 +2502,10 @@
     "depth": 0.1,
     "scale": 0.2,
     "mapWaterColor": {
-      "a": 166,
-      "r": 96,
-      "g": 183,
-      "b": 255
+      "alpha": 166,
+      "red": 96,
+      "green": 183,
+      "blue": 255
     },
     "rain": true,
     "tags": [
@@ -2522,10 +2530,10 @@
     "depth": 0.1,
     "scale": 0.2,
     "mapWaterColor": {
-      "a": 166,
-      "r": 96,
-      "g": 183,
-      "b": 255
+      "alpha": 166,
+      "red": 96,
+      "green": 183,
+      "blue": 255
     },
     "rain": true,
     "tags": [
@@ -2548,10 +2556,10 @@
     "depth": 0.1,
     "scale": 0.2,
     "mapWaterColor": {
-      "a": 166,
-      "r": 96,
-      "g": 183,
-      "b": 255
+      "alpha": 166,
+      "red": 96,
+      "green": 183,
+      "blue": 255
     },
     "rain": true,
     "tags": [
@@ -2574,10 +2582,10 @@
     "depth": 0.1,
     "scale": 0.2,
     "mapWaterColor": {
-      "a": 166,
-      "r": 96,
-      "g": 183,
-      "b": 255
+      "alpha": 166,
+      "red": 96,
+      "green": 183,
+      "blue": 255
     },
     "rain": true,
     "tags": [
@@ -2588,6 +2596,40 @@
       "overworld",
       "spawns_cold_variant_farm_animals",
       "has_structure_abandoned_camp"
+    ],
+    "chunkGenData": null
+  },
+  "minecraft:ice_caves": {
+    "id": null,
+    "temperature": 0.0,
+    "downfall": 0.0,
+    "redSporeDensity": 0.0,
+    "blueSporeDensity": 0.0,
+    "ashDensity": 0.0,
+    "whiteAshDensity": 0.0,
+    "foliageSnow": 0.0,
+    "depth": 0.1,
+    "scale": 0.2,
+    "mapWaterColor": {
+      "alpha": 166,
+      "red": 96,
+      "green": 183,
+      "blue": 255
+    },
+    "rain": false,
+    "tags": [
+      "caves",
+      "ice_caves",
+      "frozen",
+      "overworld",
+      "monster",
+      "spawns_cold_variant_farm_animals",
+      "spawns_cold_variant_frogs",
+      "no_dirt",
+      "no_granite",
+      "hosted_ores",
+      "intrusive_deposits",
+      "no_glow_lichen"
     ],
     "chunkGenData": null
   }
