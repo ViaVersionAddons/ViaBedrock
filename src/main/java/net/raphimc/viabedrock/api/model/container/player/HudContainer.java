@@ -25,7 +25,7 @@ import net.raphimc.viabedrock.protocol.model.BedrockItem;
 public class HudContainer extends InventoryRedirectContainer {
 
     public HudContainer(final UserConnection user) {
-        super(user, (byte) ContainerID.CONTAINER_ID_PLAYER_ONLY_UI.getValue(), ContainerType.HUD, 54);
+        super(user, (byte) ContainerID.CONTAINER_ID_PLAYER_ONLY_UI.getValue(), ContainerType.HUD, 57);
     }
 
     @Override

@@ -8,6 +8,7 @@ public enum AudioContentPlaybackType {
 
     Music(0),
     Sound(1),
+    ConcurrentMusic(2),
     ;
 
     private static final Int2ObjectMap<AudioContentPlaybackType> BY_VALUE = new Int2ObjectOpenHashMap<>();

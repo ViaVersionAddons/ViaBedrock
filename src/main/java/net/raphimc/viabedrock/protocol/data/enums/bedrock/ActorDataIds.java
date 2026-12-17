@@ -162,7 +162,9 @@ public enum ActorDataIds {
     AIM_ASSIST_PRIORITY_CATEGORY_ID(137),
     AIM_ASSIST_PRIORITY_ACTOR_ID(138),
     RESERVED_139(139),
-    NAMEPLATE_RENDER_DISTANCE_MAX(140);
+    NAMEPLATE_RENDER_DISTANCE_MAX(140),
+    UNKNOWN_141(141),
+    UNKNOWN_142(142);
 
     private static final Int2ObjectMap<ActorDataIds> BY_VALUE = new Int2ObjectOpenHashMap<>();
 

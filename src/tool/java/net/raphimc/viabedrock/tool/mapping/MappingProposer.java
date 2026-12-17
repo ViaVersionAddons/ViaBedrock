@@ -20,6 +20,7 @@ package net.raphimc.viabedrock.tool.mapping;
 import com.viaversion.viaversion.libs.gson.JsonObject;
 import com.viaversion.viaversion.util.GsonUtil;
 import com.viaversion.viaversion.util.Key;
+import net.raphimc.viabedrock.api.model.BlockState;
 import net.raphimc.viabedrock.tool.ToolArgs;
 import net.raphimc.viabedrock.tool.ToolPaths;
 
@@ -30,8 +31,8 @@ import java.util.*;
  * Writes a mapping proposal for every gap into {@code run/mapping-proposals}, so the proposals can be read before
  * anything touches the data assets.
  * <p>
- * Run it with {@code ./gradlew proposeMappings}, review {@code block_states.txt}, then apply the result with
- * {@code ./gradlew applyMappingProposals}.
+ * Run it with {@code ./gradlew proposeMappings}, review the files in {@code run/mapping-proposals}, then apply the
+ * result with {@code ./gradlew applyMappingProposals}.
  */
 public final class MappingProposer {
 
@@ -45,8 +46,23 @@ public final class MappingProposer {
         final MappingAnalysis analysis = new MappingAnalysis(assets);
         final List<MappingGap> gaps = analysis.run(MappingAnalysis.CATEGORIES);
         final List<BlockStateProposal> proposals = new BlockStateProposer(analysis).proposeAll();
+        final List<ItemMappingFix> itemFixes = new ItemMappingChecker(assets).run();
+        final SoundMappingProposer.Result soundProposals = new SoundMappingProposer(assets).propose(gaps);
+        final Map<BlockState, BlockState> blockStateMappings = new HashMap<>(analysis.blockStateMappings());
+        for (BlockStateProposal proposal : proposals) {
+            if (proposal.resolved()) {
+                blockStateMappings.put(proposal.bedrockBlockState(), proposal.javaBlockState());
+            }
+        }
+        final ItemMappingProposer.Result newItemProposals = new ItemMappingProposer(assets).propose(blockStateMappings);
 
         final JsonObject accepted = new JsonObject();
+        final JsonObject itemFixJson = new JsonObject();
+        final JsonObject expectedItemIds = new JsonObject();
+        for (ItemMappingFix fix : itemFixes) {
+            itemFixJson.addProperty(fix.key(), fix.suggestedJavaId());
+            expectedItemIds.addProperty(fix.key(), fix.currentJavaId());
+        }
         final List<BlockStateProposal> rejected = new ArrayList<>();
         final Map<String, List<BlockStateProposal>> byBlock = new TreeMap<>();
         for (BlockStateProposal proposal : proposals) {
@@ -67,10 +83,22 @@ public final class MappingProposer {
         ToolPaths.writeJson(OUTPUT_DIR.resolve("block_states.json"), GsonUtil.sort(accepted));
         ToolPaths.writeString(OUTPUT_DIR.resolve("block_states_stale.json"), GsonUtil.getGson().toJson(stale));
         ToolPaths.writeString(OUTPUT_DIR.resolve("block_states.txt"), report(byBlock, stale, minScore));
-        ToolPaths.writeJson(OUTPUT_DIR.resolve("identifiers.json"), identifierProposals(assets, gaps));
+        ToolPaths.writeJson(OUTPUT_DIR.resolve("identifiers.json"), identifierProposals(assets, gaps, soundProposals));
+        ToolPaths.writeString(OUTPUT_DIR.resolve("sounds.txt"), soundProposals.report());
+        ToolPaths.writeJson(OUTPUT_DIR.resolve("item_fixes.json"), itemFixJson);
+        ToolPaths.writeJson(OUTPUT_DIR.resolve("item_fixes_expected.json"), expectedItemIds);
+        ToolPaths.writeJson(OUTPUT_DIR.resolve("items.json"), GsonUtil.sort(newItemProposals.proposals()));
+        ToolPaths.writeString(OUTPUT_DIR.resolve("items.txt"), newItemProposals.report());
 
         System.out.println();
         System.out.println("proposed  " + accepted.size() + " of " + proposals.size() + " missing block states");
+        System.out.println("proposed  " + itemFixes.size() + " item fixes");
+        System.out.println("proposed  " + soundProposals.proposals().size() + " of "
+            + (soundProposals.proposals().size() + soundProposals.unresolved().size()) + " missing sounds");
+        System.out.println("unresolved " + soundProposals.unresolved().size() + " missing sounds");
+        System.out.println("proposed  " + newItemProposals.proposals().size() + " of "
+            + (newItemProposals.proposals().size() + newItemProposals.unresolved().size()) + " missing items");
+        System.out.println("unresolved " + newItemProposals.unresolved().size() + " missing items");
         System.out.println("unresolved " + rejected.size());
         System.out.println("stale      " + stale.size() + " mappings bedrock no longer has");
         System.out.println();
@@ -79,7 +107,8 @@ public final class MappingProposer {
         }
     }
 
-    private static JsonObject identifierProposals(final MappingAssets assets, final List<MappingGap> gaps) {
+    private static JsonObject identifierProposals(final MappingAssets assets, final List<MappingGap> gaps,
+                                                  final SoundMappingProposer.Result soundProposals) {
         final Map<String, Set<String>> javaIdentifiers = Map.of(
             MappingAnalysis.ENTITIES, assets.javaNamespaced("entities"),
             MappingAnalysis.EFFECTS, assets.javaEffects(),
@@ -91,6 +120,9 @@ public final class MappingProposer {
             proposals.add(category, new JsonObject());
         }
         for (MappingGap gap : gaps) {
+            if (gap.category().equals(MappingAnalysis.SOUNDS)) {
+                continue;
+            }
             final Set<String> targets = javaIdentifiers.get(gap.category());
             if (gap.kind() == MappingGap.Kind.MISSING && targets != null) {
                 final String identity = Key.namespaced(gap.key());
@@ -99,6 +131,7 @@ public final class MappingProposer {
                 }
             }
         }
+        proposals.add(MappingAnalysis.SOUNDS, soundProposals.proposals());
         return GsonUtil.sort(proposals).getAsJsonObject();
     }
 

@@ -136,6 +136,6 @@
   "minecraft:zombie_pigman": "minecraft:zombified_piglin",
   "minecraft:zombie_villager": "minecraft:zombie_villager",
   "minecraft:zombie_villager_v2": "minecraft:zombie_villager",
-  "minecraft:frostbite": "minecraft:zombie",
-  "minecraft:ice_ball": "minecraft:snowball"
+  "minecraft:frostbite": "minecraft:frostbite",
+  "minecraft:ice_ball": "minecraft:ice_ball"
 }

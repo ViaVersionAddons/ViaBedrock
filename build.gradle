@@ -49,16 +49,16 @@ repositories {
 }
 
 dependencies {
-    compileOnly "com.viaversion:viaversion-common:5.12.0"
+    compileOnly "com.viaversion:viaversion-common:5.13.2"
     compileOnly "org.yaml:snakeyaml:2.7"
     compileOnly "com.google.guava:guava:33.8.0-jre"
-    compileOnly "io.netty:netty-handler:4.2.20.Final"
+    compileOnly "io.netty:netty-handler:4.2.22.Final"
     compileOnly "com.google.code.gson:gson:2.15.0"
 
-    api("io.netty:netty-codec-http:4.2.19.Final") {
+    api("io.netty:netty-codec-http:4.2.22.Final") {
         transitive = false
     }
-    api("io.netty:netty-codec-compression:4.2.19.Final") {
+    api("io.netty:netty-codec-compression:4.2.22.Final") {
         transitive = false
     }
     api "io.jsonwebtoken:jjwt-impl:0.13.0"
@@ -79,8 +79,8 @@ dependencies {
     }
     api "com.vdurmont:semver4j:3.1.0"
     api "com.mojang:brigadier:1.3.10"
-    api "at.yawk.lz4:lz4-java:1.14.0"
-    api("com.github.oryxel1.CubeConverter:vv-json:1.3.1") {
+    api "at.yawk.lz4:lz4-java:1.16.0"
+    api("com.github.oryxel1.CubeConverter:vv-json:1.3.2") {
         transitive = false
     }
     api("team.unnamed:mocha:3.0.1") {

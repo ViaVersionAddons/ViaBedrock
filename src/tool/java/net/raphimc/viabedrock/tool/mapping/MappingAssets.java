@@ -26,7 +26,10 @@ import com.viaversion.viaversion.libs.gson.JsonElement;
 import com.viaversion.viaversion.libs.gson.JsonObject;
 import com.viaversion.viaversion.libs.gson.JsonParser;
 import com.viaversion.viaversion.util.Key;
+import io.netty.buffer.ByteBuf;
+import io.netty.buffer.Unpooled;
 import net.raphimc.viabedrock.api.model.BedrockBlockState;
+import net.raphimc.viabedrock.protocol.types.BedrockTypes;
 import net.raphimc.viabedrock.tool.ToolPaths;
 
 import java.io.DataInputStream;
@@ -69,6 +72,14 @@ public class MappingAssets {
     public CompoundTag nbt(final String file) {
         return this.nbtCache.computeIfAbsent(file, key -> {
             try (InputStream inputStream = Files.newInputStream(this.path(key))) {
+                if (key.endsWith(".dat")) {
+                    final ByteBuf data = Unpooled.wrappedBuffer(inputStream.readAllBytes());
+                    try {
+                        return (CompoundTag) BedrockTypes.NETWORK_TAG.read(data);
+                    } finally {
+                        data.release();
+                    }
+                }
                 return NBTIO.readTag(new DataInputStream(new GZIPInputStream(inputStream)), TagLimiter.noop(), true, CompoundTag.class);
             } catch (final IOException e) {
                 throw new RuntimeException("Failed to read " + key, e);
@@ -123,7 +134,7 @@ public class MappingAssets {
 
     public Set<String> bedrockEntities() {
         final Set<String> entities = new LinkedHashSet<>();
-        for (CompoundTag tag : this.nbt("bedrock/entity_identifiers.nbt").getListTag("idlist", CompoundTag.class)) {
+        for (CompoundTag tag : this.nbt("bedrock/entity_identifiers.dat").getListTag("idlist", CompoundTag.class)) {
             entities.add(tag.getString("id"));
         }
         return entities;

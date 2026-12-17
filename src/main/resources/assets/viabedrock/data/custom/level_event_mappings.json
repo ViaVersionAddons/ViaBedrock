@@ -8,7 +8,7 @@
     "sound": "random.click",
     "event": "SOUND_DISPENSER_FAIL"
   },
-  "SoundLaunch": "SOUND_DISPENSER_PROJECTILE_LAUNCH",
+  "SoundLaunch": null,
   "SoundOpenDoor": {
     "sound": "random.door_open"
   },

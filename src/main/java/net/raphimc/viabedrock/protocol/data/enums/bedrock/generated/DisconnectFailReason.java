@@ -157,6 +157,15 @@ public enum DisconnectFailReason {
     MissingStructureData(148),
     UnsupportedTransport(149),
     SubClientLoginNotBound(150),
+    SessionRuntimeError(151),
+    SessionInvalidResponse(152),
+    SessionNetworkError(153),
+    SessionServiceError(154),
+    SessionServiceUnavailable(155),
+    SessionThrottled(156),
+    SessionRequestRejected(157),
+    SessionUnknownError(158),
+    BrokenData(159),
     ;
 
     private static final Int2ObjectMap<DisconnectFailReason> BY_VALUE = new Int2ObjectOpenHashMap<>();
