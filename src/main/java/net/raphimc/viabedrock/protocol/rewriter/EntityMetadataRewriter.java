@@ -153,12 +153,7 @@ public final class EntityMetadataRewriter {
                 }
 
                 if (entity.javaType().is(EntityTypes26_4.BEE)) {
-                    byte beeBitMask = 0;
-                    if (bedrockFlags.contains(ActorFlags.ANGRY)) {
-                        beeBitMask |= 0x02;
-                    }
-
-                    javaEntityData.add(new EntityData(entity.getJavaEntityDataIndex(EntityDataFields.FLAGS), VersionedTypes.V26_4.entityDataTypes().byteType, beeBitMask));
+                    rewriteBeeFlags(entity, bedrockFlags, javaEntityData);
                 }
 
                 if (entity.javaType().is(EntityTypes26_4.OCELOT)) {
@@ -865,6 +860,19 @@ public final class EntityMetadataRewriter {
         return data != null ? data.<Integer>value() : 0;
     }
 
+    private static void rewriteBeeFlags(final Entity entity, final Set<ActorFlags> flags, final List<EntityData> javaEntityData) {
+        byte mask = 0;
+        if (flags.contains(ActorFlags.ANGRY)) {
+            mask |= 0x02;
+        }
+        if (entity.hasNectar()) {
+            mask |= 0x08;
+        }
+        final int index = entity.getJavaEntityDataIndex(EntityDataFields.FLAGS);
+        javaEntityData.removeIf(data -> data.id() == index);
+        javaEntityData.add(new EntityData(index, VersionedTypes.V26_4.entityDataTypes().byteType, mask));
+    }
+
     public static void rewriteProperties(final UserConnection user, final Entity entity, final EntityProperties properties, final List<EntityData> javaEntityData) {
         final EntityPropertyTracker epTracker = user.get(EntityPropertyTracker.class);
         final CompoundTag registries = BedrockProtocol.MAPPINGS.getJavaRegistries();
@@ -874,8 +882,14 @@ public final class EntityMetadataRewriter {
             return;
         }
 
+        final List<EntityProperty> definitions = epTracker.getDefinitions(entity.type());
+        final List<EntityProperty> integers = definitions != null ? definitions : expectedProperties.intProperties();
         for (final var entry : properties.intProperties().int2IntEntrySet()) {
-            final EntityProperty property = expectedProperties.get(entry.getIntKey());
+            final int index = entry.getIntKey();
+            if (index < 0 || index >= integers.size()) {
+                continue;
+            }
+            final EntityProperty property = integers.get(index);
             final int i = entry.getIntValue();
 
             if (property instanceof EntityProperty.BooleanProperty booleanProperty) {
@@ -891,9 +905,8 @@ public final class EntityMetadataRewriter {
                     }
                     case "minecraft:has_nectar" -> {
                         if (entity.javaType().is(EntityTypes26_4.BEE)) {
-                            final byte bitmask = value ? (byte) 0x08 : 0; // TODO
-
-                            javaEntityData.add(new EntityData(entity.getJavaEntityDataIndex(EntityDataFields.FLAGS), VersionedTypes.V26_4.entityDataTypes().byteType, bitmask));
+                            entity.setHasNectar(value);
+                            rewriteBeeFlags(entity, entity.entityFlags(), javaEntityData);
                         } else {
                             ViaBedrock.getPlatform().getLogger().warning("Received has_nectar property for non-BEE entity " + entity.type());
                         }
@@ -1048,8 +1061,10 @@ public final class EntityMetadataRewriter {
             }
         }
 
+        final List<? extends EntityProperty> floats = definitions != null ? definitions : expectedProperties.floatProperties();
         for (final var entry : properties.floatProperties().int2ObjectEntrySet()) {
-            if (!(expectedProperties.get(entry.getIntKey()) instanceof EntityProperty.FloatProperty property)) {
+            final int index = entry.getIntKey();
+            if (index < 0 || index >= floats.size() || !(floats.get(index) instanceof EntityProperty.FloatProperty property)) {
                 continue;
             }
             final float value = entry.getValue();

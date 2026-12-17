@@ -67,6 +67,7 @@ public class Entity {
     protected String name;
     protected int age;
     protected boolean hasBossBar;
+    private boolean hasNectar;
 
     // Mounting
     protected List<Long> passengers = new ArrayList<>();
@@ -227,6 +228,14 @@ public class Entity {
 
     public int age() {
         return this.age;
+    }
+
+    public boolean hasNectar() {
+        return this.hasNectar;
+    }
+
+    public void setHasNectar(final boolean hasNectar) {
+        this.hasNectar = hasNectar;
     }
 
     public boolean hasBossBar() {

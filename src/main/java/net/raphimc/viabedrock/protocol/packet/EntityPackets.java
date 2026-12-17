@@ -42,7 +42,6 @@ import net.raphimc.viabedrock.api.model.entity.CustomEntity;
 import net.raphimc.viabedrock.api.model.entity.Entity;
 import net.raphimc.viabedrock.api.model.entity.LivingEntity;
 import net.raphimc.viabedrock.api.model.entity.properties.EntityProperty;
-import net.raphimc.viabedrock.api.model.entity.properties.EntityPropertyList;
 import net.raphimc.viabedrock.api.resourcepack.definition.EntityDefinitions;
 import net.raphimc.viabedrock.api.util.MathUtil;
 import net.raphimc.viabedrock.api.util.PacketFactory;
@@ -582,7 +581,7 @@ public final class EntityPackets {
                 definitions.add(newProperty);
             }
 
-            wrapper.user().get(EntityPropertyTracker.class).addEntity(entityType, new EntityPropertyList(definitions));
+            wrapper.user().get(EntityPropertyTracker.class).setDefinitions(entityType, definitions);
         };
         protocol.registerClientboundTransition(ClientboundBedrockPackets.SYNC_ENTITY_PROPERTY,
             State.CONFIGURATION, syncEntityProperty,

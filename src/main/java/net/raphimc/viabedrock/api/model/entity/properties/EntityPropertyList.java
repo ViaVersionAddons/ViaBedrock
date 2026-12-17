@@ -19,10 +19,5 @@ package net.raphimc.viabedrock.api.model.entity.properties;
 
 import java.util.List;
 
-public record EntityPropertyList(List<EntityProperty> properties) {
-
-    public EntityProperty get(final int index) {
-        return index >= 0 && index < this.properties.size() ? this.properties.get(index) : null;
-    }
-
+public record EntityPropertyList(List<EntityProperty> intProperties, List<EntityProperty.FloatProperty> floatProperties) {
 }
