@@ -21,7 +21,7 @@ import com.viaversion.viaversion.api.minecraft.BlockFace;
 import com.viaversion.viaversion.api.minecraft.BlockPosition;
 import com.viaversion.viaversion.api.protocol.packet.PacketWrapper;
 import com.viaversion.viaversion.api.type.Types;
-import com.viaversion.viaversion.protocols.v26_2to26_3.packet.ClientboundPackets26_3;
+import com.viaversion.viaversion.protocols.v26_3to26_4.packet.ClientboundPackets26_4;
 import com.viaversion.viaversion.protocols.v26_2to26_3.packet.ServerboundPackets26_3;
 import net.raphimc.viabedrock.ViaBedrock;
 import net.raphimc.viabedrock.api.model.container.Container;
@@ -78,6 +78,11 @@ public final class InteractionPackets {
             final PacketWrapper transactionPacket = PacketWrapper.create(ServerboundBedrockPackets.INVENTORY_TRANSACTION, wrapper.user());
             transactionPacket.write(transactionRewriter.getInventoryTransactionType(), transaction);
             transactionPacket.sendToServer(BedrockProtocol.class);
+            return true;
+        }
+
+        if (action == PlayerActionAction.CANCEL_USE_ITEM) {
+            // Bedrock has no transaction for this, and a release would fire bows and tridents
             return true;
         }
 
@@ -303,7 +308,7 @@ public final class InteractionPackets {
                 }
             }
         });
-        protocol.registerClientbound(ClientboundBedrockPackets.SET_ENTITY_LINK, ClientboundPackets26_3.SET_PASSENGERS, wrapper -> {
+        protocol.registerClientbound(ClientboundBedrockPackets.SET_ENTITY_LINK, ClientboundPackets26_4.SET_PASSENGERS, wrapper -> {
             final EntityTracker entityTracker = wrapper.user().get(EntityTracker.class);
 
             final EntityLink linkType = wrapper.read(BedrockTypes.ENTITY_LINK);

@@ -49,7 +49,7 @@ repositories {
 }
 
 dependencies {
-    compileOnly "com.viaversion:viaversion-common:5.12.0"
+    compileOnly "com.viaversion:viaversion-common:5.13.2"
     compileOnly "org.yaml:snakeyaml:2.7"
     compileOnly "com.google.guava:guava:33.8.0-jre"
     compileOnly "io.netty:netty-handler:4.2.22.Final"
