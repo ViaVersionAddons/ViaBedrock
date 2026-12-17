@@ -163,11 +163,19 @@ public class EntityTracker extends StoredObject {
                 entity.tick();
             }
         }
+        final PrimitiveShapeTracker shapes = this.user().get(PrimitiveShapeTracker.class);
+        if (shapes != null) {
+            shapes.tick();
+        }
     }
 
     public void prepareForRespawn() {
         for (Entity entity : this.entities.values()) {
             entity.remove();
+        }
+        final PrimitiveShapeTracker shapes = this.user().get(PrimitiveShapeTracker.class);
+        if (shapes != null) {
+            shapes.onRespawn();
         }
     }
 
