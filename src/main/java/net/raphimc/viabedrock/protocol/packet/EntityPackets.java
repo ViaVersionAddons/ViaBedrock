@@ -238,8 +238,10 @@ public final class EntityPackets {
             wrapper.write(Types.DOUBLE, (double) position.y() - entity.eyeOffset()); // y
             wrapper.write(Types.DOUBLE, (double) position.z()); // z
             wrapper.write(Types.VAR_INT, INTERPOLATION_STEP_TICKS);
+            wrapper.write(Types.BOOLEAN, false); // Start immediately
             wrapper.write(Types.FLOAT, yaw); // yaw
             wrapper.write(Types.FLOAT, pitch); // pitch
+            wrapper.write(Types.FLOAT, headYaw); // head yaw
             wrapper.write(Types.BOOLEAN, entity.isOnGround()); // on ground
 
             PacketFactory.sendJavaRotateHead(wrapper.user(), entity);
