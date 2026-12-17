@@ -42,6 +42,12 @@ public final class ChestBlockEntityRewriter extends LootableContainerBlockEntity
         return javaId == null ? javaBlockEntity : new BlockEntityWithBlockState(javaBlockEntity, javaId);
     }
 
+    public static boolean isPaired(final ChunkTracker chunkTracker, final BedrockBlockEntity blockEntity) {
+        final int originalId = chunkTracker.getJavaBlockState(blockEntity.position());
+        final BlockState original = BedrockProtocol.MAPPINGS.getJavaBlockStates().inverse().get(originalId);
+        return withPair(original, blockEntity) != original;
+    }
+
     static BlockState withPair(final BlockState state, final BedrockBlockEntity blockEntity) {
         if (state == null || !state.properties().containsKey("type") || !state.properties().containsKey("facing")) {
             return state;
