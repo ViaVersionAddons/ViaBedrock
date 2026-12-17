@@ -344,6 +344,17 @@ public final class WorldEffectPackets {
                 return;
             }
             switch (levelEvent) {
+                case SoundLaunch -> {
+                    wrapper.setPacketType(ClientboundPackets26_4.SOUND);
+                    wrapper.write(Types.SOUND_EVENT, Holder.of((int) BedrockProtocol.MAPPINGS.getJavaSounds().get("minecraft:block.dispenser.launch")));
+                    wrapper.write(Types.VAR_INT, SoundSource.BLOCKS.ordinal());
+                    wrapper.write(Types.INT, MathUtil.floor(position.x()) * 8 + 4);
+                    wrapper.write(Types.INT, MathUtil.floor(position.y()) * 8 + 4);
+                    wrapper.write(Types.INT, MathUtil.floor(position.z()) * 8 + 4);
+                    wrapper.write(Types.FLOAT, 1F); // volume
+                    wrapper.write(Types.FLOAT, 1.2F); // pitch
+                    wrapper.write(Types.LONG, ThreadLocalRandom.current().nextLong());
+                }
                 case ParticleSoundGuardianGhost -> {
                     PacketFactory.sendJavaGameEvent(wrapper.user(), GameEventType.GUARDIAN_ELDER_EFFECT, 1F);
                     wrapper.cancel();
