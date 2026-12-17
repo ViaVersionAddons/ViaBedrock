@@ -10,7 +10,7 @@ This Fabric mod dumps Java Edition data used by ViaBedrock. It produces these fi
 | `registries.nbt`            | `data/java/registries.nbt`            |
 | `tags.nbt`                  | `data/java/tags.nbt`                  |
 
-The mod targets Java Edition 26.2, which matches this checkout. The project uses the root [GPLv3 license](../LICENSE). The built jar includes a copy.
+See [gradle.properties](gradle.properties) for the target Java Edition version. The project uses the root [GPLv3 license](../LICENSE). The built jar includes a copy.
 
 ## Generate the files
 
