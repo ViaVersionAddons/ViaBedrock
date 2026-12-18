@@ -476,7 +476,8 @@ public class ChunkTracker extends StoredObject {
         }
         this.dirtyChunks.clear();
 
-        if (this.user().get(EntityTracker.class) == null || !this.user().get(EntityTracker.class).getClientPlayer().isInitiallySpawned()) {
+        // Realms can send chunk headers before confirming the initial spawn.
+        if (this.subChunkRequests.isEmpty()) {
             return;
         }
 
