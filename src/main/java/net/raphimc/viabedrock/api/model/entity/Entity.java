@@ -67,6 +67,7 @@ public class Entity {
     protected String name;
     protected int age;
     protected boolean hasBossBar;
+    private boolean hasNectar;
 
     // Mounting
     protected List<Long> passengers = new ArrayList<>();
@@ -99,6 +100,10 @@ public class Entity {
     public final void updateEntityData(final EntityData[] entityData) {
         final List<EntityData> javaEntityData = new ArrayList<>();
         this.updateEntityData(entityData, javaEntityData);
+        this.sendEntityData(javaEntityData);
+    }
+
+    public final void sendEntityData(final List<EntityData> javaEntityData) {
         final PacketWrapper setEntityData = PacketWrapper.create(ClientboundPackets26_4.SET_ENTITY_DATA, this.user);
         setEntityData.write(Types.VAR_INT, this.javaId); // entity id
         setEntityData.write(VersionedTypes.V26_4.entityDataList, javaEntityData); // entity data
@@ -223,6 +228,14 @@ public class Entity {
 
     public int age() {
         return this.age;
+    }
+
+    public boolean hasNectar() {
+        return this.hasNectar;
+    }
+
+    public void setHasNectar(final boolean hasNectar) {
+        this.hasNectar = hasNectar;
     }
 
     public boolean hasBossBar() {
