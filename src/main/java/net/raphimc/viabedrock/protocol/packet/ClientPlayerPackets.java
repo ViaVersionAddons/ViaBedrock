@@ -366,7 +366,7 @@ public final class ClientPlayerPackets {
             final EntityTracker entityTracker = wrapper.user().get(EntityTracker.class);
             final InventoryContainer inventoryContainer = wrapper.user().get(InventoryTracker.class).getInventoryContainer();
             final int entityId = wrapper.read(Types.VAR_INT); // entity id
-            final Entity entity = entityTracker.getEntityByJid(entityId);
+            final Entity entity = entityTracker.getAttackTarget(entityId);
             if (entity == null) {
                 wrapper.cancel();
                 return;
