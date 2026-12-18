@@ -20,9 +20,12 @@ package net.raphimc.viabedrock.protocol.rewriter.blockentity;
 import com.viaversion.nbt.tag.CompoundTag;
 import com.viaversion.nbt.tag.IntTag;
 import com.viaversion.viaversion.api.connection.UserConnection;
+import com.viaversion.viaversion.api.minecraft.BlockPosition;
 import com.viaversion.viaversion.api.minecraft.blockentity.BlockEntity;
+import com.viaversion.viaversion.api.minecraft.chunks.PaletteType;
 import net.raphimc.viabedrock.api.chunk.BedrockBlockEntity;
 import net.raphimc.viabedrock.api.chunk.BlockEntityWithBlockState;
+import net.raphimc.viabedrock.api.chunk.section.BedrockChunkSection;
 import net.raphimc.viabedrock.api.model.BlockState;
 import net.raphimc.viabedrock.protocol.BedrockProtocol;
 import net.raphimc.viabedrock.protocol.storage.ChunkTracker;
@@ -40,6 +43,28 @@ public final class ChestBlockEntityRewriter extends LootableContainerBlockEntity
         }
         final Integer javaId = BedrockProtocol.MAPPINGS.getJavaBlockStates().get(paired);
         return javaId == null ? javaBlockEntity : new BlockEntityWithBlockState(javaBlockEntity, javaId);
+    }
+
+    public static boolean isPaired(final ChunkTracker chunkTracker, final BedrockBlockEntity blockEntity) {
+        final int originalId = chunkTracker.getJavaBlockState(blockEntity.position());
+        final BlockState original = BedrockProtocol.MAPPINGS.getJavaBlockStates().inverse().get(originalId);
+        if (withPair(original, blockEntity) == original) {
+            return false;
+        }
+
+        final BlockPosition partner = new BlockPosition(blockEntity.tag().getInt("pairx"), blockEntity.position().y(), blockEntity.tag().getInt("pairz"));
+        final BedrockChunkSection section = chunkTracker.getChunkSection(partner);
+        if (section == null || section.hasPendingBlockUpdates()) {
+            return true; // The other half can be across an unloaded chunk boundary.
+        }
+        if (section.palettesCount(PaletteType.BLOCKS) == 0) {
+            return false;
+        }
+
+        // The surviving half can retain its pair coordinates after the other chest breaks.
+        final BlockState neighbor = BedrockProtocol.MAPPINGS.getJavaBlockStates().inverse().get(chunkTracker.getJavaBlockState(partner));
+        return neighbor != null && original.namespacedIdentifier().equals(neighbor.namespacedIdentifier())
+            && original.properties().get("facing").equals(neighbor.properties().get("facing"));
     }
 
     static BlockState withPair(final BlockState state, final BedrockBlockEntity blockEntity) {

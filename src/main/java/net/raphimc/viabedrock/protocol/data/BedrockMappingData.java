@@ -120,6 +120,7 @@ public class BedrockMappingData extends MappingDataBase {
     private Map<String, Map<BlockState, JavaItemMapping>> bedrockToJavaBlockItems;
     private Map<String, Map<Integer, JavaItemMapping>> bedrockToJavaMetaItems;
     private Map<ContainerType, Integer> bedrockToJavaContainers;
+    private int javaDoubleChestMenu;
 
     // Entities
     private BiMap<String, Integer> bedrockEntities;
@@ -565,6 +566,11 @@ public class BedrockMappingData extends MappingDataBase {
             final List<String> javaMenus = new ArrayList<>(javaMenusJson.size());
             for (JsonElement menuJson : javaMenusJson) {
                 javaMenus.add(Key.namespaced(menuJson.getAsString()));
+            }
+
+            this.javaDoubleChestMenu = javaMenus.indexOf("minecraft:generic_9x6");
+            if (this.javaDoubleChestMenu == -1) {
+                throw new IllegalStateException("Unknown java menu: minecraft:generic_9x6");
             }
 
             final JsonObject bedrockToJavaContainersJson = this.readJson("custom/container_mappings.json");
@@ -1159,6 +1165,10 @@ public class BedrockMappingData extends MappingDataBase {
 
     public Map<String, Map<Integer, JavaItemMapping>> getBedrockToJavaMetaItems() {
         return this.bedrockToJavaMetaItems;
+    }
+
+    public int getJavaDoubleChestMenu() {
+        return this.javaDoubleChestMenu;
     }
 
     public Map<ContainerType, Integer> getBedrockToJavaContainers() {

@@ -69,10 +69,12 @@ import net.raphimc.viabedrock.protocol.ServerboundBedrockPackets;
 import net.raphimc.viabedrock.protocol.data.enums.bedrock.generated.*;
 import net.raphimc.viabedrock.protocol.data.enums.java.generated.ContainerInput;
 import net.raphimc.viabedrock.protocol.data.enums.java.generated.EquipmentSlot;
+import net.raphimc.viabedrock.protocol.data.generated.bedrock.CustomBlockTags;
 import net.raphimc.viabedrock.protocol.model.BedrockItem;
 import net.raphimc.viabedrock.protocol.model.FullContainerName;
 import net.raphimc.viabedrock.protocol.rewriter.BlockStateRewriter;
 import net.raphimc.viabedrock.protocol.rewriter.ItemRewriter;
+import net.raphimc.viabedrock.protocol.rewriter.blockentity.ChestBlockEntityRewriter;
 import net.raphimc.viabedrock.protocol.storage.*;
 import net.raphimc.viabedrock.protocol.types.BedrockTypes;
 
@@ -107,20 +109,28 @@ public final class InventoryPackets {
                 wrapper.cancel();
                 return;
             }
-            final BedrockBlockEntity blockEntity = chunkTracker.getBlockEntity(position);
-            TextComponent title = new TranslationComponent("container." + blockStateRewriter.tag(chunkTracker.getBlockState(position)));
-            if (blockEntity != null && blockEntity.tag().get("CustomName") instanceof StringTag customNameTag) {
-                title = TextUtil.stringToTextComponent(wrapper.user().get(ResourcePackStorage.class).getTexts().translate(customNameTag.getValue()));
-            }
-
             final Container container;
+            final int javaMenu;
             switch (type) {
                 case INVENTORY -> {
                     inventoryTracker.setCurrentContainer(new InventoryContainer(wrapper.user(), containerId, position, inventoryTracker.getInventoryContainer()));
                     wrapper.cancel();
                     return;
                 }
-                case CONTAINER -> container = new ChestContainer(wrapper.user(), containerId, title, position, 27);
+                case CONTAINER -> {
+                    final BedrockBlockEntity blockEntity = chunkTracker.getBlockEntity(position);
+                    final String blockTag = blockStateRewriter.tag(chunkTracker.getBlockState(position));
+                    final boolean doubleChest = blockEntity != null && (CustomBlockTags.CHEST.equals(blockTag) || CustomBlockTags.TRAPPED_CHEST.equals(blockTag))
+                        && ChestBlockEntityRewriter.isPaired(chunkTracker, blockEntity);
+                    final TextComponent title;
+                    if (blockEntity != null && blockEntity.tag().get("CustomName") instanceof StringTag customNameTag) {
+                        title = TextUtil.stringToTextComponent(wrapper.user().get(ResourcePackStorage.class).getTexts().translate(customNameTag.getValue()));
+                    } else {
+                        title = new TranslationComponent(doubleChest ? "container.chestDouble" : "container." + blockTag);
+                    }
+                    container = new ChestContainer(wrapper.user(), containerId, title, position, doubleChest ? 54 : 27);
+                    javaMenu = doubleChest ? BedrockProtocol.MAPPINGS.getJavaDoubleChestMenu() : BedrockProtocol.MAPPINGS.getBedrockToJavaContainers().get(type);
+                }
                 case NONE, CAULDRON, JUKEBOX, ARMOR, HAND, HUD, DECORATED_POT -> { // Bedrock client can't open these containers
                     wrapper.cancel();
                     return;
@@ -136,8 +146,8 @@ public final class InventoryPackets {
             inventoryTracker.setCurrentContainer(container);
 
             wrapper.write(Types.VAR_INT, (int) containerId); // container id
-            wrapper.write(Types.VAR_INT, BedrockProtocol.MAPPINGS.getBedrockToJavaContainers().get(type)); // type
-            wrapper.write(Types.TAG, TextUtil.textComponentToNbt(title)); // title
+            wrapper.write(Types.VAR_INT, javaMenu); // type
+            wrapper.write(Types.TAG, TextUtil.textComponentToNbt(container.title())); // title
         });
         protocol.registerClientbound(ClientboundBedrockPackets.CONTAINER_CLOSE, ClientboundPackets26_4.CONTAINER_CLOSE, new PacketHandlers() {
             @Override
