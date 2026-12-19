@@ -134,3 +134,6 @@ registerToolTask("sortJson", "net.raphimc.viabedrock.tool.JsonSorter",
     "Sorts data asset json files in place. Options: --file (required), --deep")
 registerToolTask("convertResourcePack", "net.raphimc.viabedrock.test.ResourcePackConverterTest",
     "Converts a bedrock .mcpack to a java resource pack. Options: --input (required), --output")
+
+registerToolTask("testResourcePackManifest", "net.raphimc.viabedrock.test.ResourcePackManifestTest",
+    "Checks trailing manifest comments and rejection of malformed resource pack manifests")
