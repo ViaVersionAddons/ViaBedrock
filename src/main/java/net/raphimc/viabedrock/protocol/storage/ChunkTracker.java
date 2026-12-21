@@ -655,11 +655,15 @@ public class ChunkTracker extends StoredObject {
             }
         }
 
-        final IntSet motionBlockingBlockStates = BedrockProtocol.MAPPINGS.getJavaHeightMapBlockStates().get("motion_blocking");
+        writeHeightmaps(remappedChunk, BedrockProtocol.MAPPINGS.getJavaHeightMapBlockStates().get("motion_blocking"));
+        return remappedChunk;
+    }
+
+    static void writeHeightmaps(final Chunk remappedChunk, final IntSet motionBlockingBlockStates) {
+        // Java stores the first free position relative to the dimension floor. Empty columns stay at zero.
+        final ChunkSection[] remappedSections = remappedChunk.getSections();
         final int[] worldSurface = new int[16 * 16];
         final int[] motionBlocking = new int[16 * 16];
-        Arrays.fill(worldSurface, Integer.MIN_VALUE);
-        Arrays.fill(motionBlocking, Integer.MIN_VALUE);
         for (int x = 0; x < 16; x++) {
             for (int z = 0; z < 16; z++) {
                 final int index = (z << 4) + x;
@@ -675,31 +679,22 @@ public class ChunkTracker extends StoredObject {
                         if (blockState != ProtocolConstants.JAVA_AIR_ID) {
                             final int value = (idx << 4) + y + 1;
 
-                            if (worldSurface[index] == Integer.MIN_VALUE) {
+                            if (worldSurface[index] == 0) {
                                 worldSurface[index] = value;
                             }
-                            if (motionBlocking[index] == Integer.MIN_VALUE && motionBlockingBlockStates.contains(blockState)) {
+                            if (motionBlockingBlockStates.contains(blockState)) {
                                 motionBlocking[index] = value;
                                 break FIND_Y;
                             }
                         }
                     }
                 }
-
-                if (worldSurface[index] == Integer.MIN_VALUE) {
-                    worldSurface[index] = this.minY;
-                }
-                if (motionBlocking[index] == Integer.MIN_VALUE) {
-                    motionBlocking[index] = this.minY;
-                }
             }
         }
 
-        final int bitsPerEntry = MathUtil.ceilLog2(this.worldHeight + 1);
+        final int bitsPerEntry = MathUtil.ceilLog2((remappedSections.length << 4) + 1);
         remappedChunk.heightmaps()[0] = new Heightmap(HeightmapType.WORLD_SURFACE.ordinal(), CompactArrayUtil.createCompactArrayWithPadding(bitsPerEntry, worldSurface.length, i -> worldSurface[i]));
         remappedChunk.heightmaps()[1] = new Heightmap(HeightmapType.MOTION_BLOCKING.ordinal(), CompactArrayUtil.createCompactArrayWithPadding(bitsPerEntry, motionBlocking.length, i -> motionBlocking[i]));
-
-        return remappedChunk;
     }
 
     private void resolvePersistentIds(final BedrockChunkSection bedrockSection) {
