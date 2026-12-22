@@ -17,12 +17,16 @@
  */
 package net.raphimc.viabedrock.api.resourcepack.definition;
 
+import com.viaversion.viaversion.libs.gson.JsonObject;
+import net.pistonmaster.cubeconverter.codec.JsonInput;
+import net.pistonmaster.cubeconverter.model.impl.bedrock.BedrockGeometryModel;
+import net.pistonmaster.cubeconverter.parser.bedrock.geometry.BedrockGeometryParser;
+import net.pistonmaster.cubeconverter.resource.ResourceDocument;
 import net.raphimc.viabedrock.ViaBedrock;
 import net.raphimc.viabedrock.api.resourcepack.ResourcePack;
 import net.raphimc.viabedrock.protocol.storage.ResourcePackStorage;
-import org.cube.converter.model.impl.bedrock.BedrockGeometryModel;
-import org.cube.converter.parser.bedrock.geometry.BedrockGeometryParser;
 
+import java.util.ArrayList;
 import java.util.Collections;
 import java.util.HashMap;
 import java.util.Map;
@@ -33,17 +37,35 @@ public class ModelDefinitions {
     private final Map<String, BedrockGeometryModel> entityModels = new HashMap<>();
 
     public ModelDefinitions(final ResourcePackStorage resourcePackStorage) {
+        record Source(ResourcePack pack, String path, JsonObject document) {
+        }
+
+        // A legacy child can precede its parent or inherit from a file outside models/entity.
+        final Map<String, JsonObject> parents = new HashMap<>();
+        final var sources = new ArrayList<Source>();
         for (ResourcePack pack : resourcePackStorage.getPackStackBottomToTop()) {
             for (String modelPath : pack.content().getFilesDeep("models/", ".json")) {
                 try {
-                    for (BedrockGeometryModel bedrockGeometry : BedrockGeometryParser.parse(pack.content().getString(modelPath))) {
+                    final JsonObject document = BedrockGeometryParser.document(pack.content().getString(modelPath));
+                    ResourceDocument.geometries(JsonInput.root(document), (section, name, model) -> {
+                        parents.put(name, model);
                         if (modelPath.startsWith("models/entity/")) {
-                            this.entityModels.put(bedrockGeometry.getIdentifier(), bedrockGeometry);
+                            sources.add(new Source(pack, modelPath, model));
                         }
-                    }
+                    });
                 } catch (final Throwable e) {
-                    ViaBedrock.getPlatform().getLogger().log(Level.WARNING, "Failed to parse model definition " + modelPath + " in pack " + pack.key(), e);
+                    ViaBedrock.getPlatform().getLogger().log(Level.WARNING, "Failed to index model definition " + modelPath + " in pack " + pack.key(), e);
                 }
+            }
+        }
+
+        for (final Source source : sources) {
+            try {
+                for (BedrockGeometryModel model : BedrockGeometryParser.parse(source.document(), parents::get)) {
+                    this.entityModels.put(model.identifier(), model);
+                }
+            } catch (final Throwable e) {
+                ViaBedrock.getPlatform().getLogger().log(Level.WARNING, "Failed to parse model definition " + source.path() + " in pack " + source.pack().key(), e);
             }
         }
     }
