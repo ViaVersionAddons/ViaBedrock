@@ -30,6 +30,8 @@ import com.viaversion.viaversion.api.minecraft.entitydata.EntityData;
 import com.viaversion.viaversion.api.minecraft.item.data.EnumTypes;
 import com.viaversion.viaversion.api.minecraft.item.data.SwingAnimation;
 import com.viaversion.viaversion.api.protocol.packet.PacketWrapper;
+import com.viaversion.viaversion.api.protocol.packet.State;
+import com.viaversion.viaversion.api.protocol.remapper.PacketHandler;
 import com.viaversion.viaversion.api.type.Types;
 import com.viaversion.viaversion.api.type.types.version.VersionedTypes;
 import com.viaversion.viaversion.protocols.v26_3to26_4.packet.ClientboundPackets26_4;
@@ -40,7 +42,6 @@ import net.raphimc.viabedrock.api.model.entity.CustomEntity;
 import net.raphimc.viabedrock.api.model.entity.Entity;
 import net.raphimc.viabedrock.api.model.entity.LivingEntity;
 import net.raphimc.viabedrock.api.model.entity.properties.EntityProperty;
-import net.raphimc.viabedrock.api.model.entity.properties.EntityPropertyList;
 import net.raphimc.viabedrock.api.resourcepack.definition.EntityDefinitions;
 import net.raphimc.viabedrock.api.util.MathUtil;
 import net.raphimc.viabedrock.api.util.PacketFactory;
@@ -94,7 +95,7 @@ public final class EntityPackets {
                 attributes[i] = new EntityAttribute(name, currentValue, minValue, maxValue);
             }
             final EntityData[] entityData = wrapper.read(BedrockTypes.ENTITY_DATA_ARRAY); // entity data
-            wrapper.read(BedrockTypes.ENTITY_PROPERTIES); // entity properties
+            final EntityProperties entityProperties = wrapper.read(BedrockTypes.ENTITY_PROPERTIES); // entity properties
             wrapper.read(BedrockTypes.ENTITY_LINK_ARRAY); // entity links
             wrapper.read(BedrockTypes.OPTIONAL_PASSENGER_OF_BLOCKS); // passenger of blocks
 
@@ -142,7 +143,10 @@ public final class EntityPackets {
             if (entity instanceof LivingEntity livingEntity) {
                 livingEntity.updateAttributes(attributes);
             }
-            entity.updateEntityData(entityData);
+            final List<EntityData> javaEntityData = new ArrayList<>();
+            entity.updateEntityData(entityData, javaEntityData);
+            entity.translateEntityProperties(entityProperties, javaEntityData);
+            entity.sendEntityData(javaEntityData);
         });
         protocol.registerClientbound(ClientboundBedrockPackets.ADD_ITEM_ENTITY, ClientboundPackets26_4.ADD_ENTITY, wrapper -> {
             final EntityTracker entityTracker = wrapper.user().get(EntityTracker.class);
@@ -531,18 +535,24 @@ public final class EntityPackets {
             wrapper.write(Types.VAR_INT, entity.javaId()); // entity id
             wrapper.write(VersionedTypes.V26_4.entityDataList, javaEntityData); // entity data
         });
-        protocol.registerClientbound(ClientboundBedrockPackets.SYNC_ENTITY_PROPERTY, null, wrapper -> {
+        final PacketHandler syncEntityProperty = wrapper -> {
             wrapper.cancel();
             final Tag tag = wrapper.read(BedrockTypes.NETWORK_TAG);
 
-            final EntityPropertyTracker epTracker = wrapper.user().get(EntityPropertyTracker.class);
+            if (!(tag instanceof CompoundTag definition)) {
+                return;
+            }
+            final String entityType = definition.getString("type");
+            final ListTag<CompoundTag> properties = definition.getListTag("properties", CompoundTag.class);
+            if (entityType == null || properties == null) {
+                return;
+            }
 
-            final String entityType = ((CompoundTag) tag).getString("type");
-            final List<EntityProperty> intEntityProperties = new ArrayList<>();
-            final List<EntityProperty.FloatProperty> floatEntityProperties = new ArrayList<>();
-
-            final ListTag<CompoundTag> properties = ((CompoundTag) tag).getListTag("properties", CompoundTag.class);
+            final List<EntityProperty> definitions = new ArrayList<>(properties.size());
             for (CompoundTag property : properties) {
+                if (property.getString("name") == null || !property.contains("type")) {
+                    return;
+                }
                 final EntityProperty newProperty = switch (property.getInt("type")) {
                     case 0 -> new EntityProperty.IntProperty(
                         property.getString("name"),
@@ -557,27 +567,26 @@ public final class EntityPackets {
                     case 2 -> new EntityProperty.BooleanProperty(
                         property.getString("name")
                     );
-                    case 3 -> new EntityProperty.EnumProperty(
-                        property.getString("name"),
-                        property.getListTag("enum", StringTag.class).stream().map(StringTag::getValue).toArray(String[]::new)
-                    );
+                    case 3 -> {
+                        final ListTag<StringTag> values = property.getListTag("enum", StringTag.class);
+                        yield values == null ? null : new EntityProperty.EnumProperty(property.getString("name"), values.stream().map(StringTag::getValue).toArray(String[]::new));
+                    }
                     default -> {
                         ViaBedrock.getPlatform().getLogger().log(Level.WARNING, "Received entity property with unknown type: " + property.getInt("type"));
                         yield null;
                     }
                 };
 
-                if (newProperty != null) {
-                    if (newProperty instanceof EntityProperty.FloatProperty floatProperty) {
-                        floatEntityProperties.add(floatProperty);
-                    } else {
-                        intEntityProperties.add(newProperty);
-                    }
-                }
+                // Both value maps use indices into the same definition list, including unknown types.
+                definitions.add(newProperty);
             }
 
-            epTracker.addEntity(entityType, new EntityPropertyList(intEntityProperties, floatEntityProperties));
-        });
+            wrapper.user().get(EntityPropertyTracker.class).setDefinitions(entityType, definitions);
+        };
+        protocol.registerClientboundTransition(ClientboundBedrockPackets.SYNC_ENTITY_PROPERTY,
+            State.CONFIGURATION, syncEntityProperty,
+            State.PLAY, syncEntityProperty
+        );
         protocol.registerClientbound(ClientboundBedrockPackets.MOB_EFFECT, ClientboundPackets26_4.UPDATE_MOB_EFFECT, wrapper -> {
             final long entityRuntimeId = wrapper.read(BedrockTypes.UNSIGNED_VAR_LONG); // entity runtime id
             final MobEffectPacketPayload_Event event = MobEffectPacketPayload_Event.getByValue(wrapper.read(Types.BYTE), MobEffectPacketPayload_Event.Invalid); // event id
