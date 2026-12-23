@@ -18,8 +18,12 @@
 package net.raphimc.viabedrock.api.resourcepack.http;
 
 import java.io.IOException;
+import java.io.InputStream;
 import java.net.HttpURLConnection;
 import java.net.URL;
+import java.util.Locale;
+import java.util.zip.GZIPInputStream;
+import java.util.zip.InflaterInputStream;
 
 public class BedrockPackDownloader {
 
@@ -47,7 +51,22 @@ public class BedrockPackDownloader {
         connection.setRequestMethod("GET");
         connection.connect();
         this.checkResponseCode(connection);
-        return connection.getInputStream().readAllBytes();
+        try (InputStream body = connection.getInputStream();
+             InputStream archive = decode(body, connection.getContentEncoding())) {
+            return archive.readAllBytes();
+        }
+    }
+
+    private static InputStream decode(final InputStream body, final String encoding) throws IOException {
+        if (encoding == null) {
+            return body;
+        }
+        return switch (encoding.trim().toLowerCase(Locale.ROOT)) {
+            case "identity" -> body;
+            case "gzip" -> new GZIPInputStream(body);
+            case "deflate" -> new InflaterInputStream(body);
+            default -> throw new IOException("Unsupported resource pack Content-Encoding: " + encoding);
+        };
     }
 
     private HttpURLConnection createConnection() throws IOException {
