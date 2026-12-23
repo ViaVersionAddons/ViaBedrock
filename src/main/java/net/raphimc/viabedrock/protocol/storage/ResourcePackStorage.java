@@ -18,12 +18,18 @@
 package net.raphimc.viabedrock.protocol.storage;
 
 import com.viaversion.viaversion.api.connection.StorableObject;
+import net.pistonmaster.cubeconverter.resource.LanguageTable;
+import net.pistonmaster.cubeconverter.resource.PackManifest;
+import net.pistonmaster.cubeconverter.resource.PackResources;
+import net.raphimc.viabedrock.ViaBedrock;
 import net.raphimc.viabedrock.api.resourcepack.ResourcePack;
-import net.raphimc.viabedrock.api.resourcepack.definition.*;
+import net.raphimc.viabedrock.api.resourcepack.content.Content;
 import net.raphimc.viabedrock.protocol.BedrockProtocol;
+import net.raphimc.viabedrock.protocol.data.ProtocolConstants;
 
 import java.util.*;
 import java.util.concurrent.ConcurrentHashMap;
+import java.util.logging.Level;
 
 public class ResourcePackStorage implements StorableObject {
 
@@ -33,45 +39,25 @@ public class ResourcePackStorage implements StorableObject {
     private boolean loadedOnJavaClient;
     private final Map<String, Object> converterData = new ConcurrentHashMap<>();
 
-    private final TextDefinitions texts;
-    private final BlockDefinitions blocks;
-    private final ItemDefinitions items;
-    private final AttachableDefinitions attachables;
-    private final TextureDefinitions textures;
-    private final SoundDefinitions sounds;
-    private final ParticleDefinitions particles;
-    private final EntityDefinitions entities;
-    private final ModelDefinitions models;
-    private final FogDefinitions fogs;
-    private final BiomeDefinitions biomes;
-    private final RenderControllerDefinitions renderControllers;
+    private final PackResources resources;
 
     public ResourcePackStorage(final List<ResourcePack> resourcePacksTopToBottom) {
-        if (BedrockProtocol.MAPPINGS.getBedrockVanillaResourcePacks() != null) { // null if ran from ResourcePackConverterTest
-            this.packStackBottomToTop.addAll(BedrockProtocol.MAPPINGS.getBedrockVanillaResourcePacks());
+        final List<ResourcePack> vanilla = BedrockProtocol.MAPPINGS.getBedrockVanillaResourcePacks();
+        if (vanilla != null) {
+            this.packStackBottomToTop.addAll(vanilla);
         }
-        for (int i = resourcePacksTopToBottom.size() - 1; i >= 0; i--) {
-            this.packStackBottomToTop.add(resourcePacksTopToBottom.get(i));
+        final List<ResourcePack> ordered = PackManifest.orderTopToBottom(resourcePacksTopToBottom, ResourcePack::manifest);
+        for (int i = ordered.size() - 1; i >= 0; i--) {
+            this.packStackBottomToTop.add(ordered.get(i));
         }
-        this.packStackTopToBottom.addAll(resourcePacksTopToBottom);
-        if (BedrockProtocol.MAPPINGS.getBedrockVanillaResourcePacks() != null) { // null if ran from ResourcePackConverterTest
-            for (int i = BedrockProtocol.MAPPINGS.getBedrockVanillaResourcePacks().size() - 1; i >= 0; i--) {
-                this.packStackTopToBottom.add(BedrockProtocol.MAPPINGS.getBedrockVanillaResourcePacks().get(i));
-            }
-        }
+        final List<ResourcePack> reversed = new ArrayList<>(this.packStackBottomToTop);
+        Collections.reverse(reversed);
+        this.packStackTopToBottom.addAll(reversed);
 
-        this.texts = new TextDefinitions(this);
-        this.blocks = new BlockDefinitions(this);
-        this.items = new ItemDefinitions(this);
-        this.attachables = new AttachableDefinitions(this);
-        this.textures = new TextureDefinitions(this);
-        this.sounds = new SoundDefinitions(this);
-        this.particles = new ParticleDefinitions(this);
-        this.entities = new EntityDefinitions(this);
-        this.models = new ModelDefinitions(this);
-        this.fogs = new FogDefinitions(this);
-        this.biomes = new BiomeDefinitions(this);
-        this.renderControllers = new RenderControllerDefinitions(this);
+        this.resources = new PackResources(this.packStackBottomToTop.stream()
+                .map(pack -> new PackResources.Layer(pack.key().toString(), pack.content())).toList(),
+                ProtocolConstants.BEDROCK_VERSION_NAME, problem -> ViaBedrock.getPlatform().getLogger().log(Level.WARNING,
+                "Failed to read " + problem.path() + " in pack " + problem.pack(), problem.cause()));
     }
 
     public Collection<ResourcePack> getPackStackBottomToTop() {
@@ -94,52 +80,16 @@ public class ResourcePackStorage implements StorableObject {
         return this.converterData;
     }
 
-    public TextDefinitions getTexts() {
-        return this.texts;
+    public Content.LazyImage texture(final String path) {
+        return this.resources.texture(path, (layer, file) -> Content.of(layer.files()).getImage(file));
     }
 
-    public BlockDefinitions getBlocks() {
-        return this.blocks;
+    public PackResources resources() {
+        return this.resources;
     }
 
-    public ItemDefinitions getItems() {
-        return this.items;
-    }
-
-    public AttachableDefinitions getAttachables() {
-        return this.attachables;
-    }
-
-    public TextureDefinitions getTextures() {
-        return this.textures;
-    }
-
-    public SoundDefinitions getSounds() {
-        return this.sounds;
-    }
-
-    public ParticleDefinitions getParticles() {
-        return this.particles;
-    }
-
-    public EntityDefinitions getEntities() {
-        return this.entities;
-    }
-
-    public ModelDefinitions getModels() {
-        return this.models;
-    }
-
-    public FogDefinitions getFogs() {
-        return this.fogs;
-    }
-
-    public BiomeDefinitions getBiomes() {
-        return this.biomes;
-    }
-
-    public RenderControllerDefinitions getRenderControllers() {
-        return this.renderControllers;
+    public LanguageTable getTexts() {
+        return this.resources.language("en_US");
     }
 
 }

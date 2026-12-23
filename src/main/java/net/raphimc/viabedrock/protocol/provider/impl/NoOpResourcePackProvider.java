@@ -17,18 +17,19 @@
  */
 package net.raphimc.viabedrock.protocol.provider.impl;
 
+import net.pistonmaster.cubeconverter.resource.PackManifest;
 import net.raphimc.viabedrock.api.resourcepack.ResourcePack;
 import net.raphimc.viabedrock.protocol.provider.ResourcePackProvider;
 
 public class NoOpResourcePackProvider extends ResourcePackProvider {
 
     @Override
-    public boolean has(final ResourcePack.Key key) {
+    public boolean has(final PackManifest.Id key) {
         return false;
     }
 
     @Override
-    public ResourcePack load(final ResourcePack.Key key) {
+    public ResourcePack load(final PackManifest.Id key) {
         throw new UnsupportedOperationException("NoOpResourcePackProvider cannot load packs");
     }
 

@@ -18,13 +18,14 @@
 package net.raphimc.viabedrock.protocol.provider;
 
 import com.viaversion.viaversion.api.platform.providers.Provider;
+import net.pistonmaster.cubeconverter.resource.PackManifest;
 import net.raphimc.viabedrock.api.resourcepack.ResourcePack;
 
 public abstract class ResourcePackProvider implements Provider {
 
-    public abstract boolean has(final ResourcePack.Key key);
+    public abstract boolean has(final PackManifest.Id key);
 
-    public abstract ResourcePack load(final ResourcePack.Key key) throws Exception;
+    public abstract ResourcePack load(final PackManifest.Id key) throws Exception;
 
     public abstract void save(final ResourcePack resourcePack) throws Exception;
 
