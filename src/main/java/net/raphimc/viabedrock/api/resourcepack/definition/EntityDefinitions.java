@@ -18,11 +18,11 @@
 package net.raphimc.viabedrock.api.resourcepack.definition;
 
 import com.viaversion.viaversion.util.Key;
+import net.pistonmaster.cubeconverter.data.bedrock.BedrockEntityData;
+import net.pistonmaster.cubeconverter.parser.bedrock.data.impl.BedrockEntityParser;
 import net.raphimc.viabedrock.ViaBedrock;
 import net.raphimc.viabedrock.api.resourcepack.ResourcePack;
 import net.raphimc.viabedrock.protocol.storage.ResourcePackStorage;
-import org.cube.converter.data.bedrock.BedrockEntityData;
-import org.cube.converter.parser.bedrock.data.impl.BedrockEntityParser;
 
 import java.util.Collections;
 import java.util.HashMap;
@@ -39,7 +39,7 @@ public class EntityDefinitions {
             for (String entityPath : pack.content().getFilesDeep("entity/", ".json")) {
                 try {
                     final BedrockEntityData entityData = BedrockEntityParser.parse(pack.content().getString(entityPath));
-                    final String identifier = Key.namespaced(entityData.getIdentifier());
+                    final String identifier = Key.namespaced(entityData.identifier());
                     this.entities.put(identifier, new EntityDefinition(identifier, entityData));
                 } catch (final Throwable e) {
                     ViaBedrock.getPlatform().getLogger().log(Level.WARNING, "Failed to parse entity definition " + entityPath + " in pack " + pack.key(), e);
