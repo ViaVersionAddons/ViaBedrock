@@ -78,6 +78,10 @@ public class ResourcePackHttpServer {
                                 }
 
                                 while (!user.has(ResourcePackStorage.class)) {
+                                    if (!user.getChannel().isActive()) {
+                                        ctx.close();
+                                        return;
+                                    }
                                     Thread.sleep(100);
                                 }
                                 final ResourcePackStorage resourcePackStorage = user.get(ResourcePackStorage.class);
