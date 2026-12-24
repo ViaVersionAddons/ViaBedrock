@@ -17,13 +17,16 @@
  */
 package net.raphimc.viabedrock.api.resourcepack;
 
+import net.pistonmaster.cubeconverter.codec.CodecException;
+import net.pistonmaster.cubeconverter.codec.FormatVersion;
 import net.pistonmaster.cubeconverter.io.BedrockPackIO;
 import net.pistonmaster.cubeconverter.resource.BedrockResourcePack;
 import net.pistonmaster.cubeconverter.resource.PackManifest;
+import net.pistonmaster.cubeconverter.resource.PackManifestReader;
 import net.raphimc.viabedrock.ViaBedrock;
 import net.raphimc.viabedrock.api.resourcepack.content.Content;
 import net.raphimc.viabedrock.api.resourcepack.content.ZipContent;
-import net.raphimc.viabedrock.protocol.data.enums.bedrock.MemoryTier;
+import net.raphimc.viabedrock.protocol.data.ProtocolConstants;
 
 import java.io.IOException;
 import java.util.List;
@@ -74,9 +77,18 @@ public class ResourcePack {
         return !this.pack.subpacks().isEmpty();
     }
 
-    /** Use the memory tier advertised at login when the server omits or names an unknown subpack. */
+    public boolean supportsCurrentEngine() {
+        try {
+            return this.pack.manifest().supportsEngine(FormatVersion.parse(ProtocolConstants.BEDROCK_VERSION_NAME));
+        } catch (final CodecException invalidVersion) {
+            // PackResources reports malformed optional metadata during indexing.
+            return true;
+        }
+    }
+
+    /** The login memory tier and the manifest performance tier use different scales. */
     public ResourcePack selectSubpack(final String subpackName) {
-        return new ResourcePack(this, Content.of(this.pack.selectForDevice(subpackName, MemoryTier.SuperHigh.ordinal())));
+        return new ResourcePack(this, Content.of(this.pack.selectForDevice(subpackName, PackManifestReader.MAX_PERFORMANCE_TIER)));
     }
 
     public void decryptContent(final byte[] contentKey, final String expectedContentId) {

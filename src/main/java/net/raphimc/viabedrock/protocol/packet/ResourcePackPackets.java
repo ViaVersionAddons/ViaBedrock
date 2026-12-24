@@ -114,7 +114,7 @@ public final class ResourcePackPackets {
             wrapper.cancel();
             final ResourcePackLoadStateTracker loadStateTracker = wrapper.user().remove(ResourcePackLoadStateTracker.class);
             if (loadStateTracker != null) {
-                wrapper.read(Types.BOOLEAN); // resource pack required
+                final boolean required = wrapper.read(Types.BOOLEAN); // resource pack required
                 final PackManifest.Id[] keys = new PackManifest.Id[wrapper.read(BedrockTypes.UNSIGNED_VAR_INT)]; // resource packs size
                 final String[] subpackNames = new String[keys.length];
                 for (int i = 0; i < keys.length; i++) {
@@ -140,6 +140,15 @@ public final class ResourcePackPackets {
                     final PackManifest.Id key = keys[i];
                     final ResourcePack resourcePack = loadStateTracker.getResourcePack(key);
                     if (resourcePack != null) {
+                        if (!resourcePack.supportsCurrentEngine()) {
+                            final String reason = "Resource pack " + key + " requires a newer Bedrock version than " + ProtocolConstants.BEDROCK_VERSION_NAME;
+                            if (required) {
+                                BedrockProtocol.kickForIllegalState(wrapper.user(), reason);
+                                return;
+                            }
+                            ViaBedrock.getPlatform().getLogger().warning(reason);
+                            continue;
+                        }
                         final ResourcePackLoadStateTracker.Info info = loadStateTracker.getRequest(key);
                         if (info != null && info.contentKey().length > 0 && resourcePack.isContentEncrypted()) {
                             resourcePack.decryptContent(info.contentKey(), info.contentId());
