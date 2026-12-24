@@ -131,23 +131,20 @@ public class Content implements PackFiles<byte[]> {
         if (set == null) {
             return null;
         }
-        if (set.definition().color() instanceof TextureSet.Image image) {
-            final PackResources.Texture texture = set.texture(image);
-            if (texture == null) {
-                return null;
-            }
-            final String file = texture.path();
-            final String name = file.endsWith(image.name()) ? file : file.substring(0, file.lastIndexOf('.'));
-            return Content.of(texture.layer().files()).readableTexture(name, file);
-        }
-
-        final List<Integer> rgba = ((TextureSet.Uniform) set.definition().color()).channels();
-        final BufferedImage pixel = new BufferedImage(1, 1, BufferedImage.TYPE_INT_ARGB);
-        pixel.setRGB(0, 0, rgba.get(3) << 24 | rgba.get(0) << 16 | rgba.get(1) << 8 | rgba.get(2));
         try {
-            return new LazyImage(PackImage.png(pixel), "png");
-        } catch (final IOException e) {
-            throw new UncheckedIOException(e);
+            // A broken auxiliary image invalidates the entire set, including a uniform color.
+            final var images = PackImage.materialImages(set, Runtime.getRuntime().maxMemory() / Integer.BYTES);
+            final BufferedImage color;
+            if (set.definition().color() instanceof TextureSet.Image image) {
+                color = images.get(image);
+            } else {
+                final List<Integer> rgba = ((TextureSet.Uniform) set.definition().color()).channels();
+                color = new BufferedImage(1, 1, BufferedImage.TYPE_INT_ARGB);
+                color.setRGB(0, 0, rgba.get(3) << 24 | rgba.get(0) << 16 | rgba.get(1) << 8 | rgba.get(2));
+            }
+            return new LazyImage(PackImage.png(color), "png");
+        } catch (final IOException | IllegalArgumentException invalidMaterial) {
+            return null;
         }
     }
 
@@ -169,7 +166,7 @@ public class Content implements PackFiles<byte[]> {
         return null;
     }
 
-    private LazyImage readableImage(final String path) {
+    public LazyImage readableImage(final String path) {
         try {
             final LazyImage image = this.getImage(path);
             // PNG export preserves the original bytes, so it cannot validate the image for us.

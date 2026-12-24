@@ -25,6 +25,7 @@ import net.raphimc.viabedrock.api.resourcepack.content.InMemoryContent;
 import net.raphimc.viabedrock.protocol.rewriter.ResourcePackRewriter;
 import net.raphimc.viabedrock.protocol.storage.ResourcePackStorage;
 
+import java.awt.image.BufferedImage;
 import java.util.Locale;
 import java.util.function.Consumer;
 import java.util.function.Supplier;
@@ -47,10 +48,17 @@ public class GlyphSheetResourceRewriter implements ResourcePackRewriter.Rewriter
             if (page == null) {
                 continue;
             }
+            final Content.LazyImage image = Content.of(page.layer().files()).readableImage(page.path());
+            if (image == null) {
+                continue;
+            }
+            final BufferedImage bitmap = image.getImage();
+            if (bitmap.getWidth() % 16 != 0 || bitmap.getHeight() % 16 != 0) {
+                continue;
+            }
             final String javaPath = page.path().toLowerCase(Locale.ROOT);
-            javaContent.put("assets/viabedrock/textures/" + javaPath, page.bytes());
-            final Content.LazyImage image = Content.of(page.layer().files()).getImage(page.path());
-            final int glyphHeight = BitmapFont.glyphHeight(image.getImage().getHeight());
+            javaContent.putPngImage("assets/viabedrock/textures/" + javaPath, image);
+            final int glyphHeight = BitmapFont.glyphHeight(bitmap.getHeight());
 
             final JsonObject glyphPage = new JsonObject();
             providers.add(glyphPage);
