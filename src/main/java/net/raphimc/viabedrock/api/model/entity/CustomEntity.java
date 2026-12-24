@@ -212,17 +212,19 @@ public class CustomEntity extends Entity {
                     (id, error) -> ViaBedrock.getPlatform().getLogger().log(Level.WARNING, "Failed to evaluate " + id, error));
         } catch (final IOException | RuntimeException e) {
             ViaBedrock.getPlatform().getLogger().log(Level.WARNING, "Failed to evaluate render controller", e);
-            this.models.clear();
-            return true;
+            return replaceModels(this.models, List.of());
         }
 
-        if (!newModels.isEmpty() && !this.models.equals(newModels)) {
-            this.models.clear();
-            this.models.addAll(newModels);
-            return true;
-        } else {
+        return replaceModels(this.models, newModels);
+    }
+
+    static boolean replaceModels(final List<ActorRenderContext.Model> current, final List<ActorRenderContext.Model> next) {
+        if (current.equals(next)) {
             return false;
         }
+        current.clear();
+        current.addAll(next);
+        return true;
     }
 
     private class ItemDisplayEntity extends Entity {
