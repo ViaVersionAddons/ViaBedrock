@@ -23,6 +23,7 @@ import net.pistonmaster.cubeconverter.resource.PackManifest;
 import net.raphimc.viabedrock.ViaBedrock;
 import net.raphimc.viabedrock.api.resourcepack.content.Content;
 import net.raphimc.viabedrock.api.resourcepack.content.ZipContent;
+import net.raphimc.viabedrock.protocol.data.enums.bedrock.MemoryTier;
 
 import java.io.IOException;
 import java.util.List;
@@ -64,7 +65,7 @@ public class ResourcePack {
         return content.contains("manifest.json") || content.contains("pack_manifest.json");
     }
 
-    /** The empty name selects the root pack. Other names must match a manifest subpack's folder_name. */
+    /** An empty name requests automatic selection. Other names must match a declared folder. */
     public boolean hasSubpack(final String subpackName) {
         return this.pack.hasSubpack(subpackName);
     }
@@ -73,9 +74,9 @@ public class ResourcePack {
         return !this.pack.subpacks().isEmpty();
     }
 
-    /** A name the manifest does not declare selects the root pack, so a server's stale selection cannot block the join. */
+    /** Use the memory tier advertised at login when the server omits or names an unknown subpack. */
     public ResourcePack selectSubpack(final String subpackName) {
-        return new ResourcePack(this, Content.of(this.pack.selectOrBase(subpackName)));
+        return new ResourcePack(this, Content.of(this.pack.selectForDevice(subpackName, MemoryTier.SuperHigh.ordinal())));
     }
 
     public void decryptContent(final byte[] contentKey, final String expectedContentId) {

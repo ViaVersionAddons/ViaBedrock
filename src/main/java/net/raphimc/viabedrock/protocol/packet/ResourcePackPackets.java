@@ -150,7 +150,7 @@ public final class ResourcePackPackets {
                             }
                         }
                         if (resourcePack.hasSubpacks() && !resourcePack.hasSubpack(subpackNames[i])) {
-                            ViaBedrock.getPlatform().getLogger().log(Level.WARNING, "Unknown subpack '" + subpackNames[i] + "' in " + key + ". Using the root pack.");
+                            ViaBedrock.getPlatform().getLogger().log(Level.WARNING, "Unknown subpack '" + subpackNames[i] + "' in " + key + ". Selecting a subpack automatically.");
                         }
                         resourcePacks.add(resourcePack.selectSubpack(subpackNames[i]));
                     } else {
