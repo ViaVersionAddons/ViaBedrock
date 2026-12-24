@@ -133,7 +133,12 @@ public class Content implements PackFiles<byte[]> {
         }
         if (set.definition().color() instanceof TextureSet.Image image) {
             final PackResources.Texture texture = set.texture(image);
-            return texture != null ? Content.of(texture.layer().files()).getImage(texture.path()) : null;
+            if (texture == null) {
+                return null;
+            }
+            final String file = texture.path();
+            final String name = file.endsWith(image.name()) ? file : file.substring(0, file.lastIndexOf('.'));
+            return Content.of(texture.layer().files()).readableTexture(name, file);
         }
 
         final List<Integer> rgba = ((TextureSet.Uniform) set.definition().color()).channels();
@@ -143,6 +148,34 @@ public class Content implements PackFiles<byte[]> {
             return new LazyImage(PackImage.png(pixel), "png");
         } catch (final IOException e) {
             throw new UncheckedIOException(e);
+        }
+    }
+
+    public LazyImage readableTexture(final String name, final String file) {
+        final LazyImage preferred = this.readableImage(file);
+        if (preferred != null || name.equals(file)) {
+            return preferred;
+        }
+        // An unreadable preferred format must not hide a usable sibling in the same pack.
+        for (String extension : TEXTURE_EXTENSIONS) {
+            final String candidate = name + "." + extension;
+            if (!candidate.equals(file) && this.contains(candidate)) {
+                final LazyImage image = this.readableImage(candidate);
+                if (image != null) {
+                    return image;
+                }
+            }
+        }
+        return null;
+    }
+
+    private LazyImage readableImage(final String path) {
+        try {
+            final LazyImage image = this.getImage(path);
+            // PNG export preserves the original bytes, so it cannot validate the image for us.
+            return image != null && image.getImage() != null ? image : null;
+        } catch (final IllegalArgumentException | UncheckedIOException invalidImage) {
+            return null;
         }
     }
 

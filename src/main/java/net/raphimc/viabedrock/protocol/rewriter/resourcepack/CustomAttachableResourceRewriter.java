@@ -18,18 +18,12 @@
 package net.raphimc.viabedrock.protocol.rewriter.resourcepack;
 
 import com.viaversion.viaversion.api.minecraft.item.data.ItemModel;
-import com.viaversion.viaversion.libs.gson.JsonObject;
 import com.viaversion.viaversion.util.Key;
-import net.pistonmaster.cubeconverter.converter.ItemExportOptions;
 import net.pistonmaster.cubeconverter.data.bedrock.BedrockAttachableData;
-import net.pistonmaster.cubeconverter.model.impl.bedrock.BedrockGeometryModel;
-import net.pistonmaster.cubeconverter.model.impl.java.JavaItemModel;
 import net.raphimc.viabedrock.api.resourcepack.content.Content;
 import net.raphimc.viabedrock.api.util.StringUtil;
 import net.raphimc.viabedrock.protocol.storage.ResourcePackStorage;
 
-import java.util.HashSet;
-import java.util.Set;
 import java.util.function.Consumer;
 import java.util.function.Supplier;
 
@@ -54,29 +48,13 @@ public class CustomAttachableResourceRewriter extends ItemModelResourceRewriter 
 
     private Content handleAttachableDefinition(final ResourcePackStorage resourcePackStorage, final BedrockAttachableData attachableDefinition) {
         final ItemModelContent javaContent = new ItemModelContent(attachableDefinition.identifier());
-        final Set<String> exportedTextures = new HashSet<>();
         for (final var resolved : resourcePackStorage.resources().matchingModels(attachableDefinition)) {
-            final String javaTexturePath = this.getJavaTexturePath(resolved.texture());
-            if (!exportedTextures.contains(resolved.texture())) {
-                final Content.LazyImage texture = resourcePackStorage.texture(resolved.texture());
-                if (texture == null) {
-                    continue;
-                }
-                javaContent.putPngImage("assets/viabedrock/textures/" + javaTexturePath + ".png", texture);
-                exportedTextures.add(resolved.texture());
-            }
-
-            final BedrockGeometryModel bedrockGeometry = resolved.model();
-            final JavaItemModel itemModelData = bedrockGeometry.toJavaItemModel("viabedrock:" + javaTexturePath, ItemExportOptions.MODERN);
-            final JsonObject itemModel = itemModelData.toJsonWithDisplayScale();
-
             final String modelKey = resolved.binding().geometry();
-            javaContent.putModel(modelKey, itemModel);
-            resourcePackStorage.getConverterData().put("ca_" + attachableDefinition.identifier() + '_' + modelKey, true);
+            if (javaContent.putGeometry(resourcePackStorage, modelKey, resolved, true) != null) {
+                resourcePackStorage.getConverterData().put("ca_" + attachableDefinition.identifier() + '_' + modelKey, true);
+            }
         }
-        if (!exportedTextures.isEmpty()) {
-            javaContent.generateItemDefinition();
-        }
+        javaContent.generateItemDefinition();
         return javaContent;
     }
 

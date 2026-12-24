@@ -19,9 +19,7 @@ package net.raphimc.viabedrock.protocol.rewriter.resourcepack;
 
 import com.viaversion.viaversion.api.minecraft.item.data.ItemModel;
 import com.viaversion.viaversion.util.Key;
-import net.pistonmaster.cubeconverter.converter.ItemExportOptions;
 import net.pistonmaster.cubeconverter.data.bedrock.BedrockEntityData;
-import net.pistonmaster.cubeconverter.model.impl.bedrock.BedrockGeometryModel;
 import net.pistonmaster.cubeconverter.model.impl.java.JavaItemModel;
 import net.raphimc.viabedrock.api.resourcepack.content.Content;
 import net.raphimc.viabedrock.api.util.StringUtil;
@@ -51,20 +49,11 @@ public class CustomEntityResourceRewriter extends ItemModelResourceRewriter {
 
     private Content handleEntityDefinition(final ResourcePackStorage resourcePackStorage, final BedrockEntityData entityDefinition) {
         final ItemModelContent javaContent = new ItemModelContent(entityDefinition.identifier());
-        final var resources = entityDefinition.resources();
-        for (String bedrockPath : resources.textures().values()) {
-            final Content.LazyImage texture = resourcePackStorage.texture(bedrockPath);
-            if (texture != null) {
-                javaContent.putPngImage("assets/viabedrock/textures/" + this.getJavaTexturePath(bedrockPath) + ".png", texture);
-            }
-        }
         for (final var resolved : resourcePackStorage.resources().bind(entityDefinition)) {
-            final BedrockGeometryModel geometry = resolved.model();
-            final String modelKey = resolved.key();
-            final String texture = resolved.texture();
-            final JavaItemModel itemModel = geometry.toJavaItemModel("viabedrock:" + this.getJavaTexturePath(texture), ItemExportOptions.MODERN);
-            javaContent.putModel(modelKey, itemModel.toJson());
-            resourcePackStorage.getConverterData().put("ce_" + entityDefinition.identifier() + '_' + modelKey + "_scale", itemModel.scale());
+            final JavaItemModel model = javaContent.putGeometry(resourcePackStorage, resolved.key(), resolved, false);
+            if (model != null) {
+                resourcePackStorage.getConverterData().put("ce_" + entityDefinition.identifier() + '_' + resolved.key() + "_scale", model.scale());
+            }
         }
         javaContent.generateItemDefinition();
         return javaContent;

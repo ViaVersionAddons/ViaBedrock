@@ -52,12 +52,8 @@ public class CustomItemTextureResourceRewriter extends ItemModelResourceRewriter
         final ItemModelContent javaContent = new ItemModelContent(name);
         for (int i = 0; i < itemTextureDefinitions.textures().groups().size(); i++) {
             final String texturePath = itemTextureDefinitions.path(i);
-            if (texturePath == null) {
+            if (texturePath == null || !javaContent.copyTexture(resourcePackStorage, texturePath)) {
                 continue;
-            }
-            final Content.LazyImage texture = resourcePackStorage.texture(texturePath);
-            if (texture != null) {
-                javaContent.putPngImage("assets/viabedrock/textures/" + this.getJavaTexturePath(texturePath) + ".png", texture);
             }
             final JsonObject itemModel = new JsonObject();
             itemModel.addProperty("parent", "minecraft:item/generated");
