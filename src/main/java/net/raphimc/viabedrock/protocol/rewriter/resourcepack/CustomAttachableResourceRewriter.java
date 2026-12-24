@@ -28,6 +28,8 @@ import net.raphimc.viabedrock.api.resourcepack.content.Content;
 import net.raphimc.viabedrock.api.util.StringUtil;
 import net.raphimc.viabedrock.protocol.storage.ResourcePackStorage;
 
+import java.util.HashSet;
+import java.util.Set;
 import java.util.function.Consumer;
 import java.util.function.Supplier;
 
@@ -52,16 +54,19 @@ public class CustomAttachableResourceRewriter extends ItemModelResourceRewriter 
 
     private Content handleAttachableDefinition(final ResourcePackStorage resourcePackStorage, final BedrockAttachableData attachableDefinition) {
         final ItemModelContent javaContent = new ItemModelContent(attachableDefinition.identifier());
-        final var resources = attachableDefinition.resources();
-        for (String bedrockPath : resources.textures().values()) {
-            final Content.LazyImage texture = resourcePackStorage.texture(bedrockPath);
-            if (texture != null) {
-                javaContent.putPngImage("assets/viabedrock/textures/" + this.getJavaTexturePath(bedrockPath) + ".png", texture);
-            }
-        }
+        final Set<String> exportedTextures = new HashSet<>();
         for (final var resolved : resourcePackStorage.resources().matchingModels(attachableDefinition)) {
-            final BedrockGeometryModel bedrockGeometry = resolved.model();
             final String javaTexturePath = this.getJavaTexturePath(resolved.texture());
+            if (!exportedTextures.contains(resolved.texture())) {
+                final Content.LazyImage texture = resourcePackStorage.texture(resolved.texture());
+                if (texture == null) {
+                    continue;
+                }
+                javaContent.putPngImage("assets/viabedrock/textures/" + javaTexturePath + ".png", texture);
+                exportedTextures.add(resolved.texture());
+            }
+
+            final BedrockGeometryModel bedrockGeometry = resolved.model();
             final JavaItemModel itemModelData = bedrockGeometry.toJavaItemModel("viabedrock:" + javaTexturePath, ItemExportOptions.MODERN);
             final JsonObject itemModel = itemModelData.toJsonWithDisplayScale();
 
@@ -69,7 +74,9 @@ public class CustomAttachableResourceRewriter extends ItemModelResourceRewriter 
             javaContent.putModel(modelKey, itemModel);
             resourcePackStorage.getConverterData().put("ca_" + attachableDefinition.identifier() + '_' + modelKey, true);
         }
-        javaContent.generateItemDefinition();
+        if (!exportedTextures.isEmpty()) {
+            javaContent.generateItemDefinition();
+        }
         return javaContent;
     }
 
