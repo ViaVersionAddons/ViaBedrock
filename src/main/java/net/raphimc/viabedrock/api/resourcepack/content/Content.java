@@ -132,38 +132,11 @@ public class Content implements PackFiles<byte[]> {
             return null;
         }
         try {
-            // A broken auxiliary image invalidates the entire set, including a uniform color.
-            final var images = PackImage.materialImages(set, Runtime.getRuntime().maxMemory() / Integer.BYTES);
-            final BufferedImage color;
-            if (set.definition().color() instanceof TextureSet.Image image) {
-                color = images.get(image);
-            } else {
-                final List<Integer> rgba = ((TextureSet.Uniform) set.definition().color()).channels();
-                color = new BufferedImage(1, 1, BufferedImage.TYPE_INT_ARGB);
-                color.setRGB(0, 0, rgba.get(3) << 24 | rgba.get(0) << 16 | rgba.get(1) << 8 | rgba.get(2));
-            }
+            final BufferedImage color = PackImage.materialColor(set, Runtime.getRuntime().maxMemory() / Integer.BYTES);
             return new LazyImage(PackImage.png(color), "png");
         } catch (final IOException | IllegalArgumentException invalidMaterial) {
             return null;
         }
-    }
-
-    public LazyImage readableTexture(final String name, final String file) {
-        final LazyImage preferred = this.readableImage(file);
-        if (preferred != null || name.equals(file)) {
-            return preferred;
-        }
-        // An unreadable preferred format must not hide a usable sibling in the same pack.
-        for (String extension : TEXTURE_EXTENSIONS) {
-            final String candidate = name + "." + extension;
-            if (!candidate.equals(file) && this.contains(candidate)) {
-                final LazyImage image = this.readableImage(candidate);
-                if (image != null) {
-                    return image;
-                }
-            }
-        }
-        return null;
     }
 
     public LazyImage readableImage(final String path) {

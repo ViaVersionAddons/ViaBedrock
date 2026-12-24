@@ -81,8 +81,10 @@ public class ResourcePackStorage implements StorableObject {
     }
 
     public Content.LazyImage texture(final String path) {
-        final Content.LazyImage color = Content.textureSetColor(this.resources, path);
-        return color != null ? color : this.resources.texture(path, (layer, file) -> Content.of(layer.files()).readableTexture(path, file));
+        if (this.resources.textureSets().get(path) != null) {
+            return Content.textureSetColor(this.resources, path);
+        }
+        return this.resources.texture(path, (layer, file) -> Content.of(layer.files()).readableImage(file));
     }
 
     public PackResources resources() {
