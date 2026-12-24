@@ -23,6 +23,8 @@ import net.pistonmaster.cubeconverter.image.PackImage;
 import net.pistonmaster.cubeconverter.io.BedrockPackIO;
 import net.pistonmaster.cubeconverter.resource.LanguageFile;
 import net.pistonmaster.cubeconverter.resource.PackFiles;
+import net.pistonmaster.cubeconverter.resource.PackResources;
+import net.pistonmaster.cubeconverter.resource.TextureSet;
 import net.raphimc.viabedrock.api.util.JsonUtil;
 
 import java.awt.image.BufferedImage;
@@ -121,6 +123,27 @@ public class Content implements PackFiles<byte[]> {
 
     public boolean putJson(final String path, final JsonObject json) {
         return this.putString(path, GsonUtil.getGson().toJson(json));
+    }
+
+    /** The classic pipeline uses only the color channel of the winning texture set. */
+    public static LazyImage textureSetColor(final PackResources resources, final String path) {
+        final TextureSet.Resolved set = resources.textureSet(path);
+        if (set == null) {
+            return null;
+        }
+        if (set.definition().color() instanceof TextureSet.Image image) {
+            final PackResources.Texture texture = set.texture(image);
+            return texture != null ? Content.of(texture.layer().files()).getImage(texture.path()) : null;
+        }
+
+        final List<Integer> rgba = ((TextureSet.Uniform) set.definition().color()).channels();
+        final BufferedImage pixel = new BufferedImage(1, 1, BufferedImage.TYPE_INT_ARGB);
+        pixel.setRGB(0, 0, rgba.get(3) << 24 | rgba.get(0) << 16 | rgba.get(1) << 8 | rgba.get(2));
+        try {
+            return new LazyImage(PackImage.png(pixel), "png");
+        } catch (final IOException e) {
+            throw new UncheckedIOException(e);
+        }
     }
 
     public LazyImage getShortnameImage(final String path) {
