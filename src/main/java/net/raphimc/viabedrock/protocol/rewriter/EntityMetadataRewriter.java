@@ -60,30 +60,7 @@ public final class EntityMetadataRewriter {
         switch (id) {
             case RESERVED_0, RESERVED_092, RESERVED_139 -> { // Entity flags mask
                 final Set<ActorFlags> bedrockFlags = entity.entityFlags();
-                byte javaBitMask = 0; // https://minecraft.wiki/w/Java_Edition_protocol/Entity_metadata#Entity
-                if (bedrockFlags.contains(ActorFlags.ONFIRE)) {
-                    javaBitMask |= (1 << 0);
-                }
-                if (bedrockFlags.contains(ActorFlags.SNEAKING)) {
-                    javaBitMask |= (1 << 1);
-                }
-                if (bedrockFlags.contains(ActorFlags.RIDING)) {
-                    javaBitMask |= (1 << 2);
-                }
-                if (bedrockFlags.contains(ActorFlags.SPRINTING)) {
-                    javaBitMask |= (1 << 3);
-                }
-                if (bedrockFlags.contains(ActorFlags.SWIMMING)) {
-                    javaBitMask |= (1 << 4);
-                }
-                if (bedrockFlags.contains(ActorFlags.INVISIBLE)) {
-                    javaBitMask |= (1 << 5);
-                }
-                if (bedrockFlags.contains(ActorFlags.GLIDING)) {
-                    javaBitMask |= (byte) (1 << 7);
-                }
-
-                javaEntityData.add(new EntityData(entity.getJavaEntityDataIndex(EntityDataFields.SHARED_FLAGS), VersionedTypes.V26_4.entityDataTypes().byteType, javaBitMask));
+                rewriteSharedFlags(entity, bedrockFlags, javaEntityData);
 
                 javaEntityData.add(new EntityData(entity.getJavaEntityDataIndex(EntityDataFields.SILENT), VersionedTypes.V26_4.entityDataTypes().booleanType, bedrockFlags.contains(ActorFlags.SILENT)));
                 javaEntityData.add(new EntityData(entity.getJavaEntityDataIndex(EntityDataFields.NO_GRAVITY), VersionedTypes.V26_4.entityDataTypes().booleanType, !bedrockFlags.contains(ActorFlags.HAS_GRAVITY)));
@@ -805,7 +782,9 @@ public final class EntityMetadataRewriter {
             case RESERVED_038 -> { // SCALE
                 final float scale = readNumber(entityData).floatValue();
 
-                // TODO: Armor stands might have special handling
+                if (entity.javaType().is(EntityTypes26_4.ARMOR_STAND)) {
+                    rewriteSharedFlags(entity, entity.entityFlags(), javaEntityData);
+                }
 
                 if (entity.javaType().isOrHasParent(EntityTypes26_4.LIVING_ENTITY) && scale != 0f) {
                     final LivingEntity livingEntity = (LivingEntity) entity;
@@ -823,6 +802,37 @@ public final class EntityMetadataRewriter {
         }
 
         return true;
+    }
+
+    private static void rewriteSharedFlags(final Entity entity, final Set<ActorFlags> bedrockFlags, final List<EntityData> javaEntityData) {
+        byte javaBitMask = 0; // https://minecraft.wiki/w/Java_Edition_protocol/Entity_metadata#Entity
+        if (bedrockFlags.contains(ActorFlags.ONFIRE)) {
+            javaBitMask |= (1 << 0);
+        }
+        if (bedrockFlags.contains(ActorFlags.SNEAKING)) {
+            javaBitMask |= (1 << 1);
+        }
+        if (bedrockFlags.contains(ActorFlags.RIDING)) {
+            javaBitMask |= (1 << 2);
+        }
+        if (bedrockFlags.contains(ActorFlags.SPRINTING)) {
+            javaBitMask |= (1 << 3);
+        }
+        if (bedrockFlags.contains(ActorFlags.SWIMMING)) {
+            javaBitMask |= (1 << 4);
+        }
+        // Java clamps scale above zero. Hide the stand body while keeping its name tag.
+        final EntityData scale = entity.entityData().get(ActorDataIds.RESERVED_038);
+        if (bedrockFlags.contains(ActorFlags.INVISIBLE) || (entity.javaType().is(EntityTypes26_4.ARMOR_STAND) && scale != null && readNumber(scale).floatValue() == 0F)) {
+            javaBitMask |= (1 << 5);
+        }
+        if (bedrockFlags.contains(ActorFlags.GLIDING)) {
+            javaBitMask |= (byte) (1 << 7);
+        }
+
+        final int index = entity.getJavaEntityDataIndex(EntityDataFields.SHARED_FLAGS);
+        javaEntityData.removeIf(data -> data.id() == index);
+        javaEntityData.add(new EntityData(index, VersionedTypes.V26_4.entityDataTypes().byteType, javaBitMask));
     }
 
     private static void rewriteVillagerData(final Entity entity, final List<EntityData> javaEntityData) {
