@@ -782,9 +782,7 @@ public final class EntityMetadataRewriter {
             case RESERVED_038 -> { // SCALE
                 final float scale = readNumber(entityData).floatValue();
 
-                if (entity.javaType().is(EntityTypes26_4.ARMOR_STAND)) {
-                    rewriteSharedFlags(entity, entity.entityFlags(), javaEntityData);
-                }
+                rewriteSharedFlags(entity, entity.entityFlags(), javaEntityData);
 
                 if (entity.javaType().isOrHasParent(EntityTypes26_4.LIVING_ENTITY) && scale != 0f) {
                     final LivingEntity livingEntity = (LivingEntity) entity;
@@ -821,9 +819,9 @@ public final class EntityMetadataRewriter {
         if (bedrockFlags.contains(ActorFlags.SWIMMING)) {
             javaBitMask |= (1 << 4);
         }
-        // Java clamps scale above zero. Hide the stand body while keeping its name tag.
+        // Java clamps living entity scale above zero. Use invisibility for zero-scale actors.
         final EntityData scale = entity.entityData().get(ActorDataIds.RESERVED_038);
-        if (bedrockFlags.contains(ActorFlags.INVISIBLE) || (entity.javaType().is(EntityTypes26_4.ARMOR_STAND) && scale != null && readNumber(scale).floatValue() == 0F)) {
+        if (bedrockFlags.contains(ActorFlags.INVISIBLE) || (scale != null && readNumber(scale).floatValue() == 0F)) {
             javaBitMask |= (1 << 5);
         }
         if (bedrockFlags.contains(ActorFlags.GLIDING)) {
