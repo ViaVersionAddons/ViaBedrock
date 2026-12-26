@@ -139,7 +139,7 @@ public class Content implements PackFiles<byte[]> {
     }
 
     public LazyImage getShortnameImage(final String path) {
-        final String fullPath = this.resolvePath(path, "png", "jpg", "tga");
+        final String fullPath = this.resolveTexture(path);
         return fullPath == null ? null : this.getImage(fullPath);
     }
 
