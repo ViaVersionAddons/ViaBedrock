@@ -105,7 +105,14 @@ public class BlockStateRewriter implements StorableObject {
                             throw new RuntimeException("Missing block trait state properties for " + name);
                         }
 
-                        if (trait.get("enabled_states") instanceof CompoundTag enabledStatesTag) {
+                        Tag enabledStates = trait.get("enabled_states");
+                        if (enabledStates == null && name.equals("minecraft:connection")) {
+                            // Cardinal connections are the only valid state group for this trait.
+                            final CompoundTag defaults = new CompoundTag();
+                            defaults.putByte("minecraft:cardinal_connections", (byte) 1);
+                            enabledStates = defaults;
+                        }
+                        if (enabledStates instanceof CompoundTag enabledStatesTag) {
                             for (Map.Entry<String, Tag> tag : enabledStatesTag) {
                                 final String key = Key.namespaced(tag.getKey());
                                 final boolean enabled = tag.getValue() instanceof ByteTag && ((ByteTag) tag.getValue()).asByte() != 0;
