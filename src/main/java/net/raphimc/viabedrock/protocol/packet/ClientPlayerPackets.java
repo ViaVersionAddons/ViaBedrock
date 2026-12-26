@@ -30,6 +30,7 @@ import net.raphimc.viabedrock.ViaBedrock;
 import net.raphimc.viabedrock.api.model.container.player.InventoryContainer;
 import net.raphimc.viabedrock.api.model.entity.ClientPlayerEntity;
 import net.raphimc.viabedrock.api.model.entity.Entity;
+import net.raphimc.viabedrock.api.model.entity.PlayerEntity;
 import net.raphimc.viabedrock.api.util.BitSets;
 import net.raphimc.viabedrock.api.util.EnumUtil;
 import net.raphimc.viabedrock.api.util.MathUtil;
@@ -208,8 +209,24 @@ public final class ClientPlayerPackets {
             protected void register() {
                 handler(wrapper -> {
                     wrapper.cancel();
-                    wrapper.user().get(GameSessionStorage.class).setLevelGameType(GameType.getByValue(wrapper.read(BedrockTypes.VAR_INT), GameType.Undefined)); // game type
-                    wrapper.user().get(EntityTracker.class).getClientPlayer().updateJavaGameMode();
+                    final GameSessionStorage gameSession = wrapper.user().get(GameSessionStorage.class);
+                    final GameType previousDefault = gameSession.getLevelGameType();
+                    final GameType nextDefault = GameType.getByValue(wrapper.read(BedrockTypes.VAR_INT), GameType.Undefined); // game type
+                    gameSession.setLevelGameType(nextDefault);
+                    final ClientPlayerEntity clientPlayer = wrapper.user().get(EntityTracker.class).getClientPlayer();
+                    clientPlayer.updateJavaGameMode();
+                    final var updates = wrapper.user().get(PlayerListStorage.class).getGameModeUpdates(previousDefault, nextDefault);
+                    updates.remove(clientPlayer.javaUuid());
+                    if (!updates.isEmpty()) {
+                        final PacketWrapper playerInfoUpdate = PacketWrapper.create(ClientboundPackets26_4.PLAYER_INFO_UPDATE, wrapper.user());
+                        playerInfoUpdate.write(Types.PROFILE_ACTIONS_ENUM1_21_4, BitSets.create(8, PlayerInfoUpdateAction.UPDATE_GAME_MODE)); // actions
+                        playerInfoUpdate.write(Types.VAR_INT, updates.size()); // length
+                        updates.forEach((uuid, mode) -> {
+                            playerInfoUpdate.write(Types.UUID, uuid);
+                            playerInfoUpdate.write(Types.VAR_INT, mode.ordinal());
+                        });
+                        playerInfoUpdate.send(BedrockProtocol.class);
+                    }
                 });
                 handler(CLIENT_PLAYER_GAME_MODE_INFO_UPDATE);
                 handler(CLIENT_PLAYER_GAME_MODE_UPDATE);
@@ -217,7 +234,7 @@ public final class ClientPlayerPackets {
         });
         protocol.registerClientbound(ClientboundBedrockPackets.UPDATE_PLAYER_GAME_TYPE, ClientboundPackets26_4.PLAYER_INFO_UPDATE, wrapper -> {
             final GameSessionStorage gameSession = wrapper.user().get(GameSessionStorage.class);
-            final ClientPlayerEntity clientPlayer = wrapper.user().get(EntityTracker.class).getClientPlayer();
+            final EntityTracker tracker = wrapper.user().get(EntityTracker.class);
             final PlayerListStorage playerList = wrapper.user().get(PlayerListStorage.class);
 
             final GameType gameType = GameType.getByValue(wrapper.read(BedrockTypes.VAR_INT), GameType.Undefined); // game type
@@ -225,18 +242,27 @@ public final class ClientPlayerPackets {
             wrapper.read(BedrockTypes.UNSIGNED_VAR_LONG); // tick
 
             final Pair<UUID, String> playerListEntry = playerList.getPlayer(entityUniqueId);
-            if (playerListEntry == null) {
+            if (playerListEntry == null || !(tracker.getEntityByUid(entityUniqueId) instanceof PlayerEntity player)
+                    || !player.javaUuid().equals(playerListEntry.key())) {
                 wrapper.cancel();
                 return;
             }
 
+            final ClientPlayerEntity clientPlayer = tracker.getClientPlayer();
+            final boolean localPlayer = player == clientPlayer;
+            if (localPlayer) {
+                clientPlayer.setGameType(gameType);
+            } else {
+                playerList.setGameType(player.javaUuid(), entityUniqueId, gameType);
+            }
+
             wrapper.write(Types.PROFILE_ACTIONS_ENUM1_21_4, BitSets.create(8, PlayerInfoUpdateAction.UPDATE_GAME_MODE)); // actions
             wrapper.write(Types.VAR_INT, 1); // length
-            wrapper.write(Types.UUID, playerListEntry.key()); // uuid
-            wrapper.write(Types.VAR_INT, GameTypeRewriter.getEffectiveGameMode(gameType, gameSession.getLevelGameType()).ordinal()); // game mode
+            wrapper.write(Types.UUID, player.javaUuid()); // uuid
+            wrapper.write(Types.VAR_INT, localPlayer ? clientPlayer.javaGameMode().ordinal()
+                : GameTypeRewriter.getEffectiveGameMode(gameType, gameSession.getLevelGameType()).ordinal()); // game mode
 
-            if (playerListEntry.key().equals(clientPlayer.javaUuid())) {
-                clientPlayer.setGameType(gameType);
+            if (localPlayer) {
                 CLIENT_PLAYER_GAME_MODE_UPDATE.handle(wrapper);
             }
         });
