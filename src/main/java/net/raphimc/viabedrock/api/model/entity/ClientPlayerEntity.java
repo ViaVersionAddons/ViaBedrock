@@ -19,6 +19,7 @@ package net.raphimc.viabedrock.api.model.entity;
 
 import com.viaversion.viaversion.api.connection.UserConnection;
 import com.viaversion.viaversion.api.minecraft.BlockPosition;
+import com.viaversion.viaversion.api.minecraft.entities.EntityTypes26_4;
 import com.viaversion.viaversion.api.minecraft.entitydata.EntityData;
 import com.viaversion.viaversion.api.protocol.packet.PacketWrapper;
 import com.viaversion.viaversion.api.type.Types;
@@ -32,15 +33,18 @@ import net.raphimc.viabedrock.protocol.PlayerActionPacketFactory;
 import net.raphimc.viabedrock.protocol.ServerboundBedrockPackets;
 import net.raphimc.viabedrock.protocol.data.enums.Direction;
 import net.raphimc.viabedrock.protocol.data.enums.bedrock.AbilitiesIndex;
+import net.raphimc.viabedrock.protocol.data.enums.bedrock.ActorFlags;
 import net.raphimc.viabedrock.protocol.data.enums.bedrock.generated.*;
 import net.raphimc.viabedrock.protocol.data.enums.java.*;
 import net.raphimc.viabedrock.protocol.data.enums.java.generated.GameMode;
 import net.raphimc.viabedrock.protocol.model.EntityAttribute;
 import net.raphimc.viabedrock.protocol.model.PlayerAbilities;
+import net.raphimc.viabedrock.protocol.model.Position2f;
 import net.raphimc.viabedrock.protocol.model.Position3f;
 import net.raphimc.viabedrock.protocol.rewriter.GameTypeRewriter;
 import net.raphimc.viabedrock.protocol.storage.ChunkTracker;
 import net.raphimc.viabedrock.protocol.storage.CommandsStorage;
+import net.raphimc.viabedrock.protocol.storage.EntityTracker;
 import net.raphimc.viabedrock.protocol.storage.GameSessionStorage;
 import net.raphimc.viabedrock.protocol.storage.PlayerListStorage;
 import net.raphimc.viabedrock.protocol.types.BedrockTypes;
@@ -77,7 +81,12 @@ public class ClientPlayerEntity extends PlayerEntity {
     private boolean gliding;
 
     // Riding
-    private boolean requestedDismount = false;
+    private static final int DISMOUNT_TIMEOUT_TICKS = 20;
+    private static final int MAX_HORSE_HISTORY_TICKS = 200;
+    private int dismountRequestTick = -1;
+    private HorseMovement horseMovement;
+    private final Map<Long, Position3f> horsePositions = new HashMap<>();
+    private Set<InputFlag> lastMovementInput = EnumSet.noneOf(InputFlag.class);
 
     // Misc data
     private GameType gameType;
@@ -104,9 +113,13 @@ public class ClientPlayerEntity extends PlayerEntity {
         this.prevOnGround = this.onGround;
         this.prevInputFlags = this.inputFlags;
 
-        if (this.mountRuntimeId != -1 && this.sneaking && !this.requestedDismount) {
+        // A server can decline a dismount without sending a new link.
+        if (this.dismountRequestTick != -1 && this.age - this.dismountRequestTick >= DISMOUNT_TIMEOUT_TICKS) {
+            this.dismountRequestTick = -1;
+        }
+        if (this.mountRuntimeId != -1 && this.inputFlags.contains(InputFlag.SHIFT) && this.dismountRequestTick == -1) {
             PlayerActionPacketFactory.sendBedrockDismount(this.user, this.mountRuntimeId);
-            this.requestedDismount = true;
+            this.setRequestedDismount(true);
         }
     }
 
@@ -450,8 +463,88 @@ public class ClientPlayerEntity extends PlayerEntity {
         this.blockBreakingInfo = blockBreakingInfo;
     }
 
+    @Override
+    public void setMountEntityRuntimeId(final long runtimeId) {
+        if (runtimeId != this.mountRuntimeId) {
+            this.horseMovement = null;
+            this.horsePositions.clear();
+            this.setRequestedDismount(false);
+        }
+        super.setMountEntityRuntimeId(runtimeId);
+    }
+
+    public AbstractHorseEntity controlledHorse() {
+        if (this.mountRuntimeId == -1 || this.dismountRequestTick != -1) {
+            return null;
+        }
+        final Entity vehicle = this.user.get(EntityTracker.class).getEntityByRid(this.mountRuntimeId);
+        if (vehicle instanceof AbstractHorseEntity horse && horse.position() != null && horse.isControlledBy(this.uniqueId)
+                && !horse.javaType().isOrHasParent(EntityTypes26_4.LLAMA) && horse.entityFlags().contains(ActorFlags.SADDLED)) {
+            return horse;
+        }
+        return null;
+    }
+
+    public void setHorseMovement(final HorseMovement movement) {
+        this.horseMovement = movement;
+    }
+
+    public HorseMovement consumeHorseMovement() {
+        final HorseMovement movement = this.horseMovement;
+        this.horseMovement = null;
+        if (movement == null || movement.horse() != this.controlledHorse() || !this.initiallySpawned || this.isDead() || this.dimensionChangeInfo != null) {
+            this.horsePositions.clear();
+            return null;
+        }
+
+        final AbstractHorseEntity horse = movement.horse();
+        horse.setPosition(movement.position());
+        horse.setRotation(movement.rotation());
+        horse.setOnGround(movement.onGround());
+        // Java only sends the rider's rotation while mounted. Keep the dismount position near the horse.
+        this.setPosition(horse.position().add(0F, this.eyeOffset(), 0F));
+        this.horsePositions.put((long) this.age, horse.position());
+        final int historySize = Math.max(0, Math.min(MAX_HORSE_HISTORY_TICKS, this.gameSession.getMovementRewindHistorySize()));
+        this.horsePositions.remove((long) this.age - historySize - 1);
+        return movement;
+    }
+
+    public boolean hasHorseMovement(final long tick) {
+        return this.horsePositions.containsKey(tick);
+    }
+
+    public AbstractHorseEntity correctHorseMovement(final long tick, final Position3f position, final Position2f rotation, final boolean onGround) {
+        final AbstractHorseEntity horse = this.controlledHorse();
+        final Position3f predicted = this.horsePositions.get(tick);
+        if (horse == null || predicted == null) {
+            return null;
+        }
+
+        // Keep movement made since the corrected tick, including any turns or jumps.
+        final Position3f offset = position.subtract(predicted);
+        this.horsePositions.keySet().removeIf(key -> key <= tick);
+        this.horsePositions.replaceAll((key, value) -> value.add(offset));
+        horse.setPosition(horse.position().add(offset));
+        if (this.horseMovement != null && this.horseMovement.horse() == horse) {
+            final HorseMovement pending = this.horseMovement;
+            this.horseMovement = new HorseMovement(horse, pending.position().add(offset), pending.rotation(), pending.delta(), pending.onGround());
+        }
+        if (tick == this.age) {
+            horse.setRotation(new Position3f(rotation.x(), rotation.y(), rotation.y()));
+            horse.setOnGround(onGround);
+        }
+        this.setPosition(horse.position().add(0F, this.eyeOffset(), 0F));
+        return horse;
+    }
+
+    public Set<InputFlag> updateMovementInput(final Set<InputFlag> input) {
+        final Set<InputFlag> previous = this.lastMovementInput;
+        this.lastMovementInput = input;
+        return previous;
+    }
+
     public void setRequestedDismount(final boolean requestedDismount) {
-        this.requestedDismount = requestedDismount;
+        this.dismountRequestTick = requestedDismount ? this.age : -1;
     }
 
     @Override
@@ -537,6 +630,9 @@ public class ClientPlayerEntity extends PlayerEntity {
         }
 
         return false;
+    }
+
+    public record HorseMovement(AbstractHorseEntity horse, Position3f position, Position3f rotation, Position3f delta, boolean onGround) {
     }
 
     public record DimensionChangeInfo(Long loadingScreenId) {
