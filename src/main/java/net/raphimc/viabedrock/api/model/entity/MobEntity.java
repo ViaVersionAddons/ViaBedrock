@@ -22,9 +22,13 @@ import com.viaversion.viaversion.api.minecraft.entities.EntityTypes26_4;
 import com.viaversion.viaversion.api.minecraft.entitydata.EntityData;
 import com.viaversion.viaversion.api.protocol.packet.PacketWrapper;
 import com.viaversion.viaversion.api.type.Types;
+import com.viaversion.viaversion.protocols.v26_3to26_4.packet.ClientboundPackets26_4;
 import net.raphimc.viabedrock.protocol.BedrockProtocol;
+import net.raphimc.viabedrock.protocol.data.enums.bedrock.ActorDataIds;
+import net.raphimc.viabedrock.protocol.data.enums.bedrock.ActorFlags;
 import net.raphimc.viabedrock.protocol.data.generated.java.Attributes;
 import net.raphimc.viabedrock.protocol.model.EntityAttribute;
+import net.raphimc.viabedrock.protocol.storage.EntityTracker;
 
 import java.util.List;
 import java.util.UUID;
@@ -32,8 +36,35 @@ import java.util.concurrent.atomic.AtomicInteger;
 
 public class MobEntity extends LivingEntity {
 
+    private long leashHolderUniqueId = -1;
+    private int javaLeashHolderId;
+
     public MobEntity(final UserConnection user, final long uniqueId, final long runtimeId, final String type, final int javaId, final UUID javaUuid, final EntityTypes26_4 javaType) {
         super(user, uniqueId, runtimeId, type, javaId, javaUuid, javaType);
+    }
+
+    @Override
+    protected void onEntityDataChanged() {
+        super.onEntityDataChanged();
+
+        final EntityData holder = this.entityData.get(ActorDataIds.LEASH_HOLDER);
+        this.leashHolderUniqueId = holder != null && holder.value() instanceof Long id && id != this.uniqueId && this.entityFlags().contains(ActorFlags.LEASHED) ? id : -1;
+    }
+
+    @Override
+    public void tick() {
+        super.tick();
+
+        // The holder can spawn after the mob or reappear with a different Java id.
+        final Entity holder = this.leashHolderUniqueId == -1 ? null : this.user.get(EntityTracker.class).getEntityByUid(this.leashHolderUniqueId);
+        final int holderId = holder != null ? holder.javaId() : 0;
+        if (holderId != this.javaLeashHolderId) {
+            final PacketWrapper link = PacketWrapper.create(ClientboundPackets26_4.SET_ENTITY_LINK, this.user);
+            link.write(Types.INT, this.javaId); // leashed entity
+            link.write(Types.INT, holderId); // zero detaches the leash
+            link.send(BedrockProtocol.class);
+            this.javaLeashHolderId = holderId;
+        }
     }
 
     @Override
