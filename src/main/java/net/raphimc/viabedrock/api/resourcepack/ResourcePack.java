@@ -47,7 +47,7 @@ public class ResourcePack {
                     content = new ZipContent(content.get(files.get(0)));
                 }
             }
-            this.pack = BedrockResourcePack.open(content, Content::decodeJson);
+            this.pack = BedrockResourcePack.open(content);
             final int formatVersion = this.pack.manifest().formatVersion();
             if (formatVersion < 1 || formatVersion > 3) {
                 throw new IllegalStateException("Unsupported format version: " + formatVersion);

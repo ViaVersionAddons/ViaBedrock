@@ -23,6 +23,7 @@ import net.pistonmaster.cubeconverter.image.PackImage;
 import net.pistonmaster.cubeconverter.io.BedrockPackIO;
 import net.pistonmaster.cubeconverter.resource.LanguageFile;
 import net.pistonmaster.cubeconverter.resource.PackFiles;
+import net.pistonmaster.cubeconverter.resource.PackJson;
 import net.pistonmaster.cubeconverter.resource.PackResources;
 import net.pistonmaster.cubeconverter.resource.TextureSet;
 import net.raphimc.viabedrock.api.util.JsonUtil;
@@ -101,20 +102,8 @@ public class Content implements PackFiles<byte[]> {
     }
 
     public JsonObject getJson(final String path) {
-        final String string = this.getString(path);
-        if (string == null) {
-            return null;
-        }
-
-        return decodeJson(string);
-    }
-
-    public static JsonObject decodeJson(final byte[] bytes) {
-        return decodeJson(new String(bytes, StandardCharsets.UTF_8));
-    }
-
-    private static JsonObject decodeJson(final String string) {
-        return GsonUtil.getGson().fromJson(string.trim(), JsonObject.class);
+        final byte[] bytes = this.get(path);
+        return bytes == null ? null : PackJson.object(bytes);
     }
 
     public JsonObject getSortedJson(final String path) {
