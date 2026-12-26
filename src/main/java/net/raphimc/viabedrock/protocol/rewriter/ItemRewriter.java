@@ -215,7 +215,8 @@ public class ItemRewriter extends StoredObject {
 
         final CompoundTag bedrockTag = bedrockItem.tag();
         if (bedrockTag != null) {
-            if (bedrockTag.get("customColor") instanceof IntTag color && LEATHER_ARMOR.contains(identifier)) {
+            final var color = bedrockTag.getIntTag("customColor");
+            if (color != null && LEATHER_ARMOR.contains(identifier)) {
                 javaItem.dataContainer().set(StructuredDataKey.DYED_COLOR1_21_5, new DyedColor(color.asInt() & 0xFFFFFF));
             }
             if (bedrockTag.get("display") instanceof CompoundTag display) {
