@@ -70,6 +70,7 @@ public class Entity {
 
     // Mounting
     protected List<Long> passengers = new ArrayList<>();
+    private Long controllingPassenger;
     protected long mountRuntimeId = -1;
 
     public Entity(final UserConnection user, final long uniqueId, final long runtimeId, final String type, final int javaId, final UUID javaUuid, final EntityTypes26_4 javaType) {
@@ -233,14 +234,32 @@ public class Entity {
         this.hasBossBar = hasBossBar;
     }
 
-    public void addPassenger(final long passengerRuntimeId) {
-        if (!this.passengers.contains(passengerRuntimeId)) {
-            this.passengers.add(passengerRuntimeId);
+    public void addPassenger(final long passengerUniqueId) {
+        this.addPassenger(passengerUniqueId, false);
+    }
+
+    public void addPassenger(final long passengerUniqueId, final boolean controlling) {
+        if (!controlling && this.passengers.contains(passengerUniqueId) && !this.isControlledBy(passengerUniqueId)) {
+            return;
+        }
+        this.passengers.remove(passengerUniqueId);
+        this.passengers.add(controlling ? 0 : this.passengers.size(), passengerUniqueId);
+        if (controlling) {
+            this.controllingPassenger = passengerUniqueId;
+        } else if (this.isControlledBy(passengerUniqueId)) {
+            this.controllingPassenger = null;
         }
     }
 
-    public void removePassenger(final long passengerRuntimeId) {
-        this.passengers.remove(passengerRuntimeId);
+    public void removePassenger(final long passengerUniqueId) {
+        this.passengers.remove(passengerUniqueId);
+        if (this.isControlledBy(passengerUniqueId)) {
+            this.controllingPassenger = null;
+        }
+    }
+
+    public boolean isControlledBy(final long passengerUniqueId) {
+        return this.controllingPassenger != null && this.controllingPassenger == passengerUniqueId;
     }
 
     public List<Long> passengers() {

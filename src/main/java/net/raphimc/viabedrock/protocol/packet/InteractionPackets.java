@@ -320,16 +320,15 @@ public final class InteractionPackets {
 
             final Entity passenger = entityTracker.getEntityByUid(linkType.toEntityUniqueId());
 
-            // TODO: Handle Passenger type if needed
             switch (linkType.type()) {
-                case Riding, Passenger -> { // TODO: This needs to be ordered properly based on the link types (rider first, then passengers)
+                case Riding, Passenger -> {
                     if (passenger == null) {
                         wrapper.cancel();
                         return;
                     }
-                    vehicle.addPassenger(passenger.uniqueId());
+                    vehicle.addPassenger(passenger.uniqueId(), linkType.type() == ActorLinkType.Riding);
 
-                    wrapper.write(Types.VAR_INT, entityTracker.getEntityByUid(linkType.fromEntityUniqueId()).javaId()); // vehicle
+                    wrapper.write(Types.VAR_INT, vehicle.javaId()); // vehicle
                     wrapper.write(Types.VAR_INT, vehicle.passengers().size()); // number of passengers
                     for (long passengerUid : vehicle.passengers()) {
                         wrapper.write(Types.VAR_INT, entityTracker.getEntityByUid(passengerUid).javaId()); // passenger id
@@ -337,7 +336,7 @@ public final class InteractionPackets {
 
                     if (passenger.uniqueId() == entityTracker.getClientPlayer().uniqueId()) { // TODO: This could be applied to all passengers not just players
                         // The player is now riding an entity, update the state
-                        entityTracker.getClientPlayer().setMountEntityRuntimeId(entityTracker.getEntityByUid(linkType.fromEntityUniqueId()).runtimeId());
+                        entityTracker.getClientPlayer().setMountEntityRuntimeId(vehicle.runtimeId());
                     }
                 }
                 case None -> { // Remove
@@ -350,10 +349,9 @@ public final class InteractionPackets {
                         wrapper.write(Types.VAR_INT, entityTracker.getEntityByUid(passengerUid).javaId()); // passenger id
                     }
 
-                    if (linkType.toEntityUniqueId() == entityTracker.getClientPlayer().uniqueId()) { // TODO: This could be applied to all passengers not just players
+                    if (linkType.toEntityUniqueId() == entityTracker.getClientPlayer().uniqueId() && vehicle.runtimeId() == entityTracker.getClientPlayer().mountEntityRuntimeId()) {
                         // The player is no longer riding an entity, update the state
                         entityTracker.getClientPlayer().setMountEntityRuntimeId(-1);
-                        entityTracker.getClientPlayer().setRequestedDismount(false);
                     }
                 }
             }
