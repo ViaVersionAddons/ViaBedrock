@@ -20,8 +20,6 @@ package net.raphimc.viabedrock.protocol.rewriter;
 import com.google.common.collect.BiMap;
 import com.google.common.collect.HashBiMap;
 import com.viaversion.nbt.tag.CompoundTag;
-import com.viaversion.nbt.tag.IntTag;
-import com.viaversion.nbt.tag.StringTag;
 import com.viaversion.nbt.tag.Tag;
 import com.viaversion.viaversion.api.Via;
 import com.viaversion.viaversion.api.connection.StoredObject;
@@ -231,8 +229,6 @@ public class ItemRewriter extends StoredObject {
     }
 
     public CompoundTag javaItem(final CompoundTag bedrockTag) {
-        final CompoundTag javaTag = new CompoundTag();
-
         if (bedrockTag == null) {
             return null;
         }
@@ -258,17 +254,7 @@ public class ItemRewriter extends StoredObject {
             return null;
         }
 
-        final Item javaItem = this.javaItem(item);
-
-        final String javaId = BedrockProtocol.MAPPINGS.getJavaItems().inverse().get(javaItem.identifier());
-        javaTag.put("id", new StringTag(javaId));
-
-        javaTag.put("count", new IntTag(javaItem.amount()));
-        if (javaItem.tag() != null) {
-            javaTag.put("components", javaItem.tag());
-        }
-
-        return javaTag;
+        return JavaItemRegistry.serialize(this.user(), this.javaItem(item));
     }
 
     public Item[] javaItems(final BedrockItem[] bedrockItems) {
