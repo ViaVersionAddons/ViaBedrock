@@ -23,8 +23,6 @@ import com.viaversion.nbt.tag.StringTag;
 import com.viaversion.viaversion.libs.fastutil.ints.IntIntPair;
 import com.viaversion.viaversion.util.Key;
 import net.raphimc.viabedrock.ViaBedrock;
-import net.raphimc.viabedrock.api.resourcepack.definition.BiomeDefinitions;
-import net.raphimc.viabedrock.api.resourcepack.definition.FogDefinitions;
 import net.raphimc.viabedrock.api.util.MathUtil;
 import net.raphimc.viabedrock.protocol.BedrockProtocol;
 import net.raphimc.viabedrock.protocol.data.enums.Dimension;
@@ -82,8 +80,8 @@ public final class JavaRegistries {
 
         for (String bedrockBiomeName : BedrockProtocol.MAPPINGS.getBedrockBiomes().keySet()) {
             final CompoundTag bedrockBiome = biomeDefinitions.getCompoundTag(Key.namespaced(bedrockBiomeName));
-            final BiomeDefinitions.BiomeDefinition bedrockBiomeDefinition = resourcePackStorage.getBiomes().get(bedrockBiomeName);
-            final FogDefinitions.FogDefinition bedrockFogDefinition = bedrockBiomeDefinition != null ? resourcePackStorage.getFogs().get(bedrockBiomeDefinition.fog()) : null;
+            final var biome = resourcePackStorage.resources().biomes().get(Key.namespaced(bedrockBiomeName));
+            final var fog = biome == null || biome.fogIdentifier() == null ? null : resourcePackStorage.resources().fogs().get(Key.namespaced(biome.fogIdentifier()));
             if (bedrockBiome == null) {
                 ViaBedrock.getPlatform().getLogger().log(Level.WARNING, "Missing biome definition for " + bedrockBiomeName);
                 continue;
@@ -119,26 +117,12 @@ public final class JavaRegistries {
                 attributes.put("minecraft:visual/ambient_particles", ambientParticles);
             }
 
-            if (bedrockBiomeDefinition != null && bedrockBiomeDefinition.waterSurfaceColor() != null) {
-                effects.putInt("water_color", bedrockBiomeDefinition.waterSurfaceColor());
-            } else {
-                effects.putInt("water_color", BEDROCK_DEFAULT_WATER_COLOR);
-            }
-            if (bedrockBiomeDefinition != null && bedrockBiomeDefinition.skyColor() != null) {
-                attributes.putInt("minecraft:visual/sky_color", bedrockBiomeDefinition.skyColor());
-            } else {
-                attributes.putInt("minecraft:visual/sky_color", getSkyColor(bedrockBiome.getDoubleTag("temperature").asFloat()));
-            }
-            if (bedrockFogDefinition != null && bedrockFogDefinition.colors().containsKey("air")) {
-                attributes.putInt("minecraft:visual/fog_color", bedrockFogDefinition.colors().get("air"));
-            } else {
-                attributes.putInt("minecraft:visual/fog_color", JAVA_DEFAULT_FOG_COLOR);
-            }
-            if (bedrockFogDefinition != null && bedrockFogDefinition.colors().containsKey("water")) {
-                attributes.putInt("minecraft:visual/water_fog_color", bedrockFogDefinition.colors().get("water"));
-            } else {
-                attributes.putInt("minecraft:visual/water_fog_color", BEDROCK_DEFAULT_WATER_COLOR);
-            }
+            final var water = biome != null ? biome.waterRgb() : null;
+            final var sky = biome != null ? biome.skyRgb() : null;
+            effects.putInt("water_color", water != null ? water.rgb() : BEDROCK_DEFAULT_WATER_COLOR);
+            attributes.putInt("minecraft:visual/sky_color", sky != null ? sky.rgb() : getSkyColor(bedrockBiome.getDoubleTag("temperature").asFloat()));
+            attributes.putInt("minecraft:visual/fog_color", fog != null ? fog.color("air", JAVA_DEFAULT_FOG_COLOR) : JAVA_DEFAULT_FOG_COLOR);
+            attributes.putInt("minecraft:visual/water_fog_color", fog != null ? fog.color("water", BEDROCK_DEFAULT_WATER_COLOR) : BEDROCK_DEFAULT_WATER_COLOR);
 
             final List<String> tags = bedrockBiome.getListTag("tags").stream().map(StringTag.class::cast).map(StringTag::getValue).toList();
             for (String tag : tags) {

@@ -38,7 +38,6 @@ import com.viaversion.viaversion.protocols.v26_3to26_4.packet.ClientboundConfigu
 import com.viaversion.viaversion.protocols.v26_3to26_4.packet.ClientboundPackets26_4;
 import net.raphimc.viabedrock.ViaBedrock;
 import net.raphimc.viabedrock.api.model.entity.ClientPlayerEntity;
-import net.raphimc.viabedrock.api.resourcepack.definition.ItemDefinitions;
 import net.raphimc.viabedrock.api.util.BitSets;
 import net.raphimc.viabedrock.api.util.PacketFactory;
 import net.raphimc.viabedrock.api.util.StringUtil;
@@ -461,17 +460,6 @@ public final class JoinPackets {
             final ItemEntry[] itemEntries = wrapper.read(BedrockTypes.ITEM_ENTRY_ARRAY); // items
             final ItemRewriter itemRewriter = new ItemRewriter(wrapper.user(), itemEntries);
             wrapper.user().put(itemRewriter);
-            final ItemDefinitions itemDefinitions = wrapper.user().get(ResourcePackStorage.class).getItems();
-
-            // Component items are loaded from the item registry entries
-            for (String identifier : itemRewriter.getComponentItems()) {
-                itemDefinitions.remove(identifier);
-            }
-            for (ItemEntry itemEntry : itemEntries) {
-                if (itemEntry.componentData() != null && itemEntry.version() == ItemVersion.DataDriven && itemRewriter.getComponentItems().contains(itemEntry.identifier())) {
-                    itemDefinitions.addFromNetworkTag(itemEntry.identifier(), itemEntry.componentData());
-                }
-            }
         });
         protocol.registerClientboundTransition(ClientboundBedrockPackets.AVAILABLE_ENTITY_IDENTIFIERS,
             State.CONFIGURATION, (PacketHandler) PacketWrapper::cancel, // Bedrock client ignores entity identifiers before start game

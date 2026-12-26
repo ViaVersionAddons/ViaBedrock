@@ -29,16 +29,14 @@ import com.viaversion.viaversion.api.protocol.packet.PacketWrapper;
 import com.viaversion.viaversion.api.type.Types;
 import com.viaversion.viaversion.api.type.types.version.VersionedTypes;
 import com.viaversion.viaversion.protocols.v26_3to26_4.packet.ClientboundPackets26_4;
-import net.pistonmaster.cubeconverter.data.bedrock.BedrockActorData;
-import net.pistonmaster.cubeconverter.data.bedrock.controller.BedrockRenderController;
+import net.pistonmaster.cubeconverter.data.bedrock.BedrockEntityData;
+import net.pistonmaster.cubeconverter.data.bedrock.controller.ActorRenderContext;
 import net.pistonmaster.cubeconverter.molang.MoLangEngine;
 import net.pistonmaster.cubeconverter.molang.runtime.Scope;
 import net.pistonmaster.cubeconverter.molang.runtime.value.MutableObjectBinding;
 import net.pistonmaster.cubeconverter.molang.runtime.value.Value;
-import net.pistonmaster.cubeconverter.render.RenderArrays;
 import net.raphimc.viabedrock.ViaBedrock;
 import net.raphimc.viabedrock.api.modinterface.ViaBedrockUtilityInterface;
-import net.raphimc.viabedrock.api.resourcepack.definition.EntityDefinitions;
 import net.raphimc.viabedrock.api.util.MathUtil;
 import net.raphimc.viabedrock.protocol.BedrockProtocol;
 import net.raphimc.viabedrock.protocol.data.ProtocolConstants;
@@ -57,45 +55,25 @@ import java.util.logging.Level;
 
 public class CustomEntity extends Entity {
 
-    private final EntityDefinitions.EntityDefinition entityDefinition;
-    private final Map<String, String> inverseGeometryMap = new HashMap<>();
-    private final Map<String, String> inverseTextureMap = new HashMap<>();
+    private final BedrockEntityData entityDefinition;
+    private final ActorRenderContext rendering;
     private final Scope entityScope = Scope.standard();
     private final MoLangEngine.CompiledExpressions expressions = new MoLangEngine.CompiledExpressions();
-    private final List<EvaluatedModel> models = new ArrayList<>();
+    private final List<ActorRenderContext.Model> models = new ArrayList<>();
     private final List<ItemDisplayEntity> partEntities = new ArrayList<>();
     private boolean spawned;
 
-    public CustomEntity(final UserConnection user, final long uniqueId, final long runtimeId, final String type, final int javaId, final EntityDefinitions.EntityDefinition entityDefinition) {
+    public CustomEntity(final UserConnection user, final long uniqueId, final long runtimeId, final String type, final int javaId, final BedrockEntityData entityDefinition) {
         super(user, uniqueId, runtimeId, type, javaId, UUID.randomUUID(), EntityTypes26_4.INTERACTION);
         this.entityDefinition = entityDefinition;
 
         try {
-            this.expressions.runScript(this.entityScope, this.entityDefinition.entityData().scripts().initialize());
+            this.expressions.runScript(this.entityScope, this.entityDefinition.scripts().initialize());
         } catch (final Throwable e) {
             ViaBedrock.getPlatform().getLogger().log(Level.WARNING, "Failed to initialize custom entity variables", e);
         }
 
-        final MutableObjectBinding geometryBinding = new MutableObjectBinding();
-        for (Map.Entry<String, String> entry : entityDefinition.entityData().resources().geometries().entrySet()) {
-            geometryBinding.set(entry.getKey(), Value.of(entry.getValue()));
-            this.inverseGeometryMap.putIfAbsent(entry.getValue(), entry.getKey());
-        }
-        geometryBinding.block();
-        this.entityScope.set("geometry", geometryBinding);
-
-        final MutableObjectBinding textureBinding = new MutableObjectBinding();
-        for (Map.Entry<String, String> entry : entityDefinition.entityData().resources().textures().entrySet()) {
-            textureBinding.set(entry.getKey(), Value.of(entry.getValue()));
-            this.inverseTextureMap.putIfAbsent(entry.getValue(), entry.getKey());
-        }
-        textureBinding.block();
-        this.entityScope.set("texture", textureBinding);
-
-        final MutableObjectBinding materialBinding = new MutableObjectBinding();
-        materialBinding.block();
-        this.entityScope.set("material", materialBinding);
-
+        this.rendering = new ActorRenderContext(entityDefinition, this.expressions, this.entityScope);
         this.entityScope.readOnly(true);
     }
 
@@ -150,7 +128,7 @@ public class CustomEntity extends Entity {
             return;
         }
 
-        for (EvaluatedModel model : this.models) {
+        for (ActorRenderContext.Model model : this.models) {
             final String converterKey = this.entityDefinition.identifier() + "_" + model.key();
             if (!resourcePackStorage.getConverterData().containsKey("ce_" + converterKey + "_scale")) {
                 continue;
@@ -227,76 +205,26 @@ public class CustomEntity extends Entity {
         executionScope.set("query", queryBinding);
         executionScope.set("q", queryBinding);
 
+        final var controllers = this.user.get(ResourcePackStorage.class).resources().renderControllers();
+        final List<ActorRenderContext.Model> newModels;
         try {
-            this.expressions.runPreAnimation(executionScope, this.entityDefinition.entityData().scripts().preAnimation());
-        } catch (final IOException e) {
-            ViaBedrock.getPlatform().getLogger().log(Level.WARNING, "Failed to evaluate entity pre_animation", e);
+            newModels = this.rendering.frame(executionScope, controllers,
+                    (id, error) -> ViaBedrock.getPlatform().getLogger().log(Level.WARNING, "Failed to evaluate " + id, error));
+        } catch (final IOException | RuntimeException e) {
+            ViaBedrock.getPlatform().getLogger().log(Level.WARNING, "Failed to evaluate render controller", e);
+            return replaceModels(this.models, List.of());
         }
 
-        final List<EvaluatedModel> newModels = new ArrayList<>();
-        final ResourcePackStorage resourcePackStorage = user.get(ResourcePackStorage.class);
-        for (BedrockActorData.RenderController entityRenderController : this.entityDefinition.entityData().controllers()) {
-            final BedrockRenderController renderController = resourcePackStorage.getRenderControllers().get(entityRenderController.identifier());
-            if (renderController == null) {
-                continue;
-            }
-            if (!entityRenderController.condition().isBlank()) {
-                try {
-                    final Value conditionResult = this.expressions.eval(executionScope, entityRenderController.condition());
-                    if (!conditionResult.getAsBoolean()) {
-                        continue;
-                    }
-                } catch (final Throwable e) {
-                    ViaBedrock.getPlatform().getLogger().log(Level.WARNING, "Failed to evaluate render controller condition", e);
-                    continue;
-                }
-            }
+        return replaceModels(this.models, newModels);
+    }
 
-            try {
-                final Scope renderControllerGeometryScope = executionScope.copy();
-                renderControllerGeometryScope.set("array", getArrayBinding(this.expressions, executionScope, renderController.geometries()));
-                final Scope renderControllerTextureScope = executionScope.copy();
-                renderControllerTextureScope.set("array", getArrayBinding(this.expressions, executionScope, renderController.textures()));
-
-                final String geometryValue = this.expressions.eval(renderControllerGeometryScope, renderController.geometryExpression()).getAsString();
-                final String geometryName = this.inverseGeometryMap.get(geometryValue);
-                for (String textureExpression : renderController.textureExpressions()) {
-                    final String textureValue = this.expressions.eval(renderControllerTextureScope, textureExpression).getAsString();
-                    final String textureName = this.inverseTextureMap.get(textureValue);
-                    if (geometryName != null && textureName != null) {
-                        newModels.add(new EvaluatedModel(geometryName + "_" + textureName, geometryValue, textureValue));
-                    }
-                }
-            } catch (final Throwable e) {
-                ViaBedrock.getPlatform().getLogger().log(Level.WARNING, "Failed to evaluate render controller", e);
-                this.models.clear();
-                return true;
-            }
-        }
-
-        if (!newModels.isEmpty() && !this.models.equals(newModels)) {
-            this.models.clear();
-            this.models.addAll(newModels);
-            return true;
-        } else {
+    static boolean replaceModels(final List<ActorRenderContext.Model> current, final List<ActorRenderContext.Model> next) {
+        if (current.equals(next)) {
             return false;
         }
-    }
-
-    static MutableObjectBinding getArrayBinding(final MoLangEngine.CompiledExpressions expressions, final Scope executionScope, final List<BedrockRenderController.Array> arrays) throws IOException {
-        final Map<String, List<String>> definitions = new LinkedHashMap<>();
-        for (BedrockRenderController.Array array : arrays) {
-            definitions.put(RenderArrays.key(array.name()), array.values());
-        }
-
-        final MutableObjectBinding arrayBinding = new MutableObjectBinding();
-        RenderArrays.resolve(definitions, source -> expressions.eval(executionScope, source).getAsString())
-                .forEach((name, values) -> arrayBinding.set(name, Value.of(values)));
-        arrayBinding.block();
-        return arrayBinding;
-    }
-
-    public record EvaluatedModel(String key, String geometryValue, String textureValue) {
+        current.clear();
+        current.addAll(next);
+        return true;
     }
 
     private class ItemDisplayEntity extends Entity {

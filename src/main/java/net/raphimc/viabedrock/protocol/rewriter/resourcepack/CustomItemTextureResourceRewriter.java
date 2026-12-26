@@ -20,13 +20,13 @@ package net.raphimc.viabedrock.protocol.rewriter.resourcepack;
 import com.viaversion.viaversion.api.minecraft.item.data.ItemModel;
 import com.viaversion.viaversion.libs.gson.JsonObject;
 import com.viaversion.viaversion.util.Key;
-import net.raphimc.viabedrock.api.resourcepack.ResourcePack;
+import net.pistonmaster.cubeconverter.resource.TextureAtlas;
 import net.raphimc.viabedrock.api.resourcepack.content.Content;
-import net.raphimc.viabedrock.api.resourcepack.definition.TextureDefinitions;
+import net.raphimc.viabedrock.api.resourcepack.content.InMemoryContent;
 import net.raphimc.viabedrock.api.util.StringUtil;
 import net.raphimc.viabedrock.protocol.storage.ResourcePackStorage;
 
-import java.util.List;
+import java.awt.image.BufferedImage;
 import java.util.Map;
 import java.util.function.Consumer;
 import java.util.function.Supplier;
@@ -35,8 +35,21 @@ public class CustomItemTextureResourceRewriter extends ItemModelResourceRewriter
 
     private static final String SUB_FOLDER = "item_textures";
 
-    public static ItemModel getItemModel(final String itemTextureName) {
+    public static final ItemModel EMPTY_ICON = new ItemModel(Key.of("viabedrock", "empty_icon"));
+    private static final ItemModel MISSING_ICON = new ItemModel(Key.of("viabedrock", "missing_icon"));
+
+    public static ItemModel getItemModel(final ResourcePackStorage storage, final String itemTextureName, final int variant) {
+        if (!storage.resources().itemTextures().containsKey(itemTextureName)) {
+            return EMPTY_ICON;
+        }
+        if (!storage.getConverterData().containsKey(variantKey(itemTextureName, variant))) {
+            return MISSING_ICON;
+        }
         return new ItemModel(Key.of("viabedrock", SUB_FOLDER + '/' + StringUtil.makeIdentifierValueSafe(itemTextureName)));
+    }
+
+    private static String variantKey(final String name, final int variant) {
+        return "it_" + variant + '_' + name;
     }
 
     public CustomItemTextureResourceRewriter() {
@@ -45,28 +58,47 @@ public class CustomItemTextureResourceRewriter extends ItemModelResourceRewriter
 
     @Override
     public void submitTasks(final ResourcePackStorage resourcePackStorage, final Consumer<Supplier<Content>> submitter) {
-        for (Map.Entry<String, List<TextureDefinitions.ItemTextureDefinition>> entry : resourcePackStorage.getTextures().itemTextures().entrySet()) {
+        submitter.accept(CustomItemTextureResourceRewriter::fallbackIcons);
+        for (Map.Entry<String, TextureAtlas.Tile> entry : resourcePackStorage.resources().itemTextures().entrySet()) {
             submitter.accept(() -> this.handleItemTextureDefinitions(resourcePackStorage, entry.getKey(), entry.getValue()));
         }
     }
 
-    private Content handleItemTextureDefinitions(final ResourcePackStorage resourcePackStorage, final String name, final List<TextureDefinitions.ItemTextureDefinition> itemTextureDefinitions) {
+    private static Content fallbackIcons() {
+        final Content content = new InMemoryContent();
+        content.putString("assets/viabedrock/items/empty_icon.json", """
+                {"model":{"type":"minecraft:empty"}}
+                """);
+        content.putString("assets/viabedrock/items/missing_icon.json", """
+                {"model":{"type":"minecraft:model","model":"viabedrock:item/missing_icon"}}
+                """);
+        content.putString("assets/viabedrock/models/item/missing_icon.json", """
+                {"parent":"minecraft:item/generated","textures":{"layer0":"viabedrock:item/missing_icon"}}
+                """);
+        final BufferedImage checker = new BufferedImage(16, 16, BufferedImage.TYPE_INT_ARGB);
+        for (int y = 0; y < 16; y++) {
+            for (int x = 0; x < 16; x++) {
+                checker.setRGB(x, y, (x < 8) == (y < 8) ? 0xFFFF00FF : 0xFF000000);
+            }
+        }
+        content.putPngImage("assets/viabedrock/textures/item/missing_icon.png", checker);
+        return content;
+    }
+
+    private Content handleItemTextureDefinitions(final ResourcePackStorage resourcePackStorage, final String name, final TextureAtlas.Tile itemTextureDefinitions) {
         final ItemModelContent javaContent = new ItemModelContent(name);
-        for (int i = 0; i < itemTextureDefinitions.size(); i++) {
-            final TextureDefinitions.ItemTextureDefinition itemTextureDefinition = itemTextureDefinitions.get(i);
-            for (ResourcePack pack : resourcePackStorage.getPackStackTopToBottom()) {
-                final Content.LazyImage texture = pack.content().getShortnameImage(itemTextureDefinition.texturePath());
-                if (texture != null) {
-                    javaContent.putPngImage("assets/viabedrock/textures/" + this.getJavaTexturePath(itemTextureDefinition.texturePath()) + ".png", texture);
-                    break;
-                }
+        for (int i = 0; i < itemTextureDefinitions.textures().groups().size(); i++) {
+            final String texturePath = itemTextureDefinitions.path(i);
+            if (texturePath == null || !javaContent.copyTexture(resourcePackStorage, texturePath)) {
+                continue;
             }
             final JsonObject itemModel = new JsonObject();
             itemModel.addProperty("parent", "minecraft:item/generated");
             final JsonObject layer0 = new JsonObject();
-            layer0.addProperty("layer0", "viabedrock:" + this.getJavaTexturePath(itemTextureDefinition.texturePath()));
+            layer0.addProperty("layer0", "viabedrock:" + this.getJavaTexturePath(texturePath));
             itemModel.add("textures", layer0);
             javaContent.putModel(String.valueOf(i), itemModel);
+            resourcePackStorage.getConverterData().put(variantKey(name, i), true);
         }
         javaContent.generateItemDefinition();
         return javaContent;

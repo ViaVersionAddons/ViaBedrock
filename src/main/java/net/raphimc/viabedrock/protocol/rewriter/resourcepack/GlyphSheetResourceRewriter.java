@@ -19,21 +19,19 @@ package net.raphimc.viabedrock.protocol.rewriter.resourcepack;
 
 import com.viaversion.viaversion.libs.gson.JsonArray;
 import com.viaversion.viaversion.libs.gson.JsonObject;
-import net.raphimc.viabedrock.api.resourcepack.ResourcePack;
+import net.pistonmaster.cubeconverter.resource.BitmapFont;
 import net.raphimc.viabedrock.api.resourcepack.content.Content;
 import net.raphimc.viabedrock.api.resourcepack.content.InMemoryContent;
 import net.raphimc.viabedrock.protocol.rewriter.ResourcePackRewriter;
 import net.raphimc.viabedrock.protocol.storage.ResourcePackStorage;
 
+import java.awt.image.BufferedImage;
 import java.util.Locale;
 import java.util.function.Consumer;
 import java.util.function.Supplier;
 
 // https://wiki.bedrock.dev/concepts/emojis
 public class GlyphSheetResourceRewriter implements ResourcePackRewriter.Rewriter {
-
-    private static final int GLYPHS_PER_ROW = 16;
-    private static final int GLYPHS_PER_COLUMN = 16;
 
     @Override
     public void submitTasks(final ResourcePackStorage resourcePackStorage, final Consumer<Supplier<Content>> submitter) {
@@ -44,39 +42,33 @@ public class GlyphSheetResourceRewriter implements ResourcePackRewriter.Rewriter
         final Content javaContent = new InMemoryContent();
         final JsonArray providers = new JsonArray();
 
-        for (int i = 0; i < 0xFF; i++) {
-            final String pageName = "glyph_" + String.format("%1$02X", i) + ".png";
-            final String bedrockPath = "font/" + pageName;
-            final String javaPath = "font/" + pageName.toLowerCase(Locale.ROOT);
-
-            for (ResourcePack pack : resourcePackStorage.getPackStackTopToBottom()) {
-                final Content bedrockContent = pack.content();
-                if (!bedrockContent.contains(bedrockPath)) {
-                    continue;
-                }
-
-                javaContent.copyFrom(bedrockContent, bedrockPath, "assets/viabedrock/textures/" + javaPath);
-                final Content.LazyImage image = bedrockContent.getImage(bedrockPath);
-                final int glyphHeight = image.getImage().getHeight() / GLYPHS_PER_COLUMN;
-
-                final JsonObject glyphPage = new JsonObject();
-                providers.add(glyphPage);
-                glyphPage.addProperty("type", "bitmap");
-                glyphPage.addProperty("file", "viabedrock:" + javaPath);
-                glyphPage.addProperty("ascent", glyphHeight / 2 + 5);
-                glyphPage.addProperty("height", glyphHeight);
-                final JsonArray chars = new JsonArray();
-                glyphPage.add("chars", chars);
-                for (int c = 0; c < GLYPHS_PER_COLUMN; c++) {
-                    final StringBuilder row = new StringBuilder();
-                    for (int r = 0; r < GLYPHS_PER_ROW; r++) {
-                        final int idx = c * GLYPHS_PER_COLUMN + r;
-                        row.append((char) (i << 8 | idx));
-                    }
-                    chars.add(row.toString());
-                }
-                break;
+        final var pages = resourcePackStorage.resources().glyphPages();
+        for (int i = 0; i <= 0xFF; i++) {
+            final var page = pages.get(i);
+            if (page == null) {
+                continue;
             }
+            final Content.LazyImage image = Content.of(page.layer().files()).readableImage(page.path());
+            if (image == null) {
+                continue;
+            }
+            final BufferedImage bitmap = image.getImage();
+            if (bitmap.getWidth() % 16 != 0 || bitmap.getHeight() % 16 != 0) {
+                continue;
+            }
+            final String javaPath = page.path().toLowerCase(Locale.ROOT);
+            javaContent.putPngImage("assets/viabedrock/textures/" + javaPath, image);
+            final int glyphHeight = BitmapFont.glyphHeight(bitmap.getHeight());
+
+            final JsonObject glyphPage = new JsonObject();
+            providers.add(glyphPage);
+            glyphPage.addProperty("type", "bitmap");
+            glyphPage.addProperty("file", "viabedrock:" + javaPath);
+            glyphPage.addProperty("ascent", glyphHeight / 2 + 5);
+            glyphPage.addProperty("height", glyphHeight);
+            final JsonArray chars = new JsonArray();
+            glyphPage.add("chars", chars);
+            BitmapFont.rows(i).forEach(chars::add);
         }
 
         if (!providers.isEmpty()) {

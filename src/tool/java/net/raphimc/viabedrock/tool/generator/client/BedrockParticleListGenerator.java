@@ -18,7 +18,6 @@
 package net.raphimc.viabedrock.tool.generator.client;
 
 import com.viaversion.viaversion.libs.gson.JsonArray;
-import net.raphimc.viabedrock.api.resourcepack.definition.ParticleDefinitions;
 import net.raphimc.viabedrock.protocol.storage.ResourcePackStorage;
 import net.raphimc.viabedrock.tool.ToolArgs;
 import net.raphimc.viabedrock.tool.ToolPaths;
@@ -26,7 +25,6 @@ import net.raphimc.viabedrock.util.Util;
 
 import java.util.ArrayList;
 import java.util.List;
-import java.util.Map;
 
 public final class BedrockParticleListGenerator {
 
@@ -34,10 +32,7 @@ public final class BedrockParticleListGenerator {
         final ToolArgs toolArgs = ToolArgs.parse(args);
         final ResourcePackStorage resourcePackStorage = Util.getClientResourcePacks(ToolPaths.clientDataDir(toolArgs));
 
-        final List<String> particleList = new ArrayList<>();
-        for (Map.Entry<String, ParticleDefinitions.ParticleDefinition> entry : resourcePackStorage.getParticles().particles().entrySet()) {
-            particleList.add(entry.getKey());
-        }
+        final List<String> particleList = new ArrayList<>(resourcePackStorage.resources().particles().keySet());
         particleList.sort(String::compareTo);
 
         final JsonArray particles = new JsonArray();

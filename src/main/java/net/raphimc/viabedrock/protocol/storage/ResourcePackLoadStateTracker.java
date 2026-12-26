@@ -21,6 +21,7 @@ import com.viaversion.viaversion.api.Via;
 import com.viaversion.viaversion.api.connection.StoredObject;
 import com.viaversion.viaversion.api.connection.UserConnection;
 import com.viaversion.viaversion.api.protocol.packet.PacketWrapper;
+import net.pistonmaster.cubeconverter.resource.PackManifest;
 import net.raphimc.viabedrock.ViaBedrock;
 import net.raphimc.viabedrock.api.resourcepack.ResourcePack;
 import net.raphimc.viabedrock.api.resourcepack.content.ZipContent;
@@ -39,8 +40,8 @@ import java.util.logging.Level;
 
 public class ResourcePackLoadStateTracker extends StoredObject {
 
-    private final Map<ResourcePack.Key, Info> requests = new HashMap<>();
-    private final Map<ResourcePack.Key, ResourcePack> resourcePacks = new ConcurrentHashMap<>();
+    private final Map<PackManifest.Id, Info> requests = new HashMap<>();
+    private final Map<PackManifest.Id, ResourcePack> resourcePacks = new ConcurrentHashMap<>();
     private final AtomicInteger remainingResourcePackCount = new AtomicInteger();
     private final ExecutorService executor = new ForkJoinPool(Runtime.getRuntime().availableProcessors(), pool -> {
         final ForkJoinWorkerThread thread = ForkJoinPool.defaultForkJoinWorkerThreadFactory.newThread(pool);
@@ -58,7 +59,7 @@ public class ResourcePackLoadStateTracker extends StoredObject {
         this.remainingResourcePackCount.set(this.requests.size());
     }
 
-    public Info getRequest(final ResourcePack.Key key) {
+    public Info getRequest(final PackManifest.Id key) {
         return this.requests.get(key);
     }
 
@@ -79,13 +80,13 @@ public class ResourcePackLoadStateTracker extends StoredObject {
         }
     }
 
-    public ResourcePack getResourcePack(final ResourcePack.Key key) {
+    public ResourcePack getResourcePack(final PackManifest.Id key) {
         return this.resourcePacks.get(key);
     }
 
     public CompletableFuture<Void> loadRequestedResourcePacks() {
         final List<Callable<Void>> asyncTasks = new ArrayList<>();
-        final List<ResourcePack.Key> downloadList = Collections.synchronizedList(new ArrayList<>());
+        final List<PackManifest.Id> downloadList = Collections.synchronizedList(new ArrayList<>());
         for (Info info : this.requests.values()) {
             if (BedrockProtocol.MAPPINGS.getBedrockResourcePacks().containsKey(info.key())) {
                 this.addLocalResourcePack(BedrockProtocol.MAPPINGS.getBedrockResourcePacks().get(info.key()));
@@ -134,7 +135,7 @@ public class ResourcePackLoadStateTracker extends StoredObject {
                 final PacketWrapper resourcePackClientResponse = PacketWrapper.create(ServerboundBedrockPackets.RESOURCE_PACK_CLIENT_RESPONSE, this.user());
                 resourcePackClientResponse.write(BedrockTypes.UNSIGNED_VAR_INT, ResourcePackResponse.Downloading.getValue()); // status
                 resourcePackClientResponse.write(BedrockTypes.STRING, "downloading"); // #blameMojang
-                resourcePackClientResponse.write(BedrockTypes.STRING_ARRAY, downloadList.stream().map(ResourcePack.Key::toString).toArray(String[]::new)); // downloading packs
+                resourcePackClientResponse.write(BedrockTypes.STRING_ARRAY, downloadList.stream().map(PackManifest.Id::toString).toArray(String[]::new)); // downloading packs
                 resourcePackClientResponse.scheduleSendToServer(BedrockProtocol.class);
             } else {
                 this.loadFuture.complete(null);
@@ -146,8 +147,8 @@ public class ResourcePackLoadStateTracker extends StoredObject {
         return this.loadFuture;
     }
 
-    public void loadUnrequestedResourcePacks(final ResourcePack.Key[] keys) {
-        for (ResourcePack.Key key : keys) {
+    public void loadUnrequestedResourcePacks(final PackManifest.Id[] keys) {
+        for (PackManifest.Id key : keys) {
             if (BedrockProtocol.MAPPINGS.getBedrockResourcePacks().containsKey(key)) {
                 this.resourcePacks.put(key, BedrockProtocol.MAPPINGS.getBedrockResourcePacks().get(key));
             } else if (Via.getManager().getProviders().get(ResourcePackProvider.class).has(key)) {
@@ -173,7 +174,7 @@ public class ResourcePackLoadStateTracker extends StoredObject {
         this.javaClientAccepted = true;
     }
 
-    public record Info(ResourcePack.Key key, byte[] contentKey, String contentId, URL httpUrl) {
+    public record Info(PackManifest.Id key, byte[] contentKey, String contentId, URL httpUrl) {
     }
 
 }

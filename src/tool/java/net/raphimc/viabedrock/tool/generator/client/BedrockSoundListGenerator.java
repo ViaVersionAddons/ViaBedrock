@@ -20,8 +20,8 @@ package net.raphimc.viabedrock.tool.generator.client;
 import com.viaversion.viaversion.libs.gson.JsonElement;
 import com.viaversion.viaversion.libs.gson.JsonObject;
 import com.viaversion.viaversion.util.GsonUtil;
-import net.raphimc.viabedrock.api.resourcepack.definition.BlockDefinitions;
-import net.raphimc.viabedrock.api.resourcepack.definition.SoundDefinitions;
+import net.pistonmaster.cubeconverter.resource.PackSounds;
+import net.pistonmaster.cubeconverter.resource.SoundEvents;
 import net.raphimc.viabedrock.protocol.storage.ResourcePackStorage;
 import net.raphimc.viabedrock.tool.ToolArgs;
 import net.raphimc.viabedrock.tool.ToolPaths;
@@ -73,7 +73,7 @@ public final class BedrockSoundListGenerator {
 
         final JsonObject soundList = new JsonObject();
         final Set<String> soundsWithoutCategory = new HashSet<>();
-        for (Map.Entry<String, SoundDefinitions.SoundDefinition> entry : resourcePackStorage.getSounds().soundDefinitions().entrySet()) {
+        for (Map.Entry<String, PackSounds.Definition> entry : resourcePackStorage.resources().sounds().definitions().entrySet()) {
             if (entry.getValue().category() == null) {
                 soundsWithoutCategory.add(entry.getKey());
             } else {
@@ -122,7 +122,7 @@ public final class BedrockSoundListGenerator {
         ToolPaths.writeJson(ToolPaths.BEDROCK_DATA.resolve("sounds.json"), GsonUtil.sort(soundList));
 
         final Map<String, String> blockSounds = new TreeMap<>();
-        for (Map.Entry<String, BlockDefinitions.BlockDefinition> blockEntry : resourcePackStorage.getBlocks().blocks().entrySet()) {
+        for (var blockEntry : resourcePackStorage.resources().blocks().entrySet()) {
             if (blockEntry.getValue().sound() != null && !blockEntry.getValue().sound().isEmpty()) {
                 blockSounds.put(blockEntry.getKey(), blockEntry.getValue().sound());
             }
@@ -133,28 +133,39 @@ public final class BedrockSoundListGenerator {
         ToolPaths.writeJson(ToolPaths.BEDROCK_DATA.resolve("block_sounds.json"), blockSoundsJson);
 
         final JsonObject levelSoundMappings = new JsonObject();
-        final Map<String, Map<String, SoundDefinitions.ConfiguredSound>> mapping = new HashMap<>();
-        for (Map.Entry<String, SoundDefinitions.EventSound> entry : resourcePackStorage.getSounds().eventSounds().entrySet()) {
-            mapping.computeIfAbsent(entry.getKey(), k -> new HashMap<>()).put("", entry.getValue().sound());
+        final Map<String, Map<String, SoundEvents.Sound>> mapping = new HashMap<>();
+        for (Map.Entry<String, SoundEvents.Sound> entry : resourcePackStorage.resources().sounds().individual().entrySet()) {
+            if (entry.getValue().silent()) {
+                continue;
+            }
+            mapping.computeIfAbsent(entry.getKey(), k -> new HashMap<>()).put("", entry.getValue());
         }
 
-        for (Map.Entry<String, SoundDefinitions.EventSounds> entry : resourcePackStorage.getSounds().entitySounds().entrySet()) {
-            for (Map.Entry<String, SoundDefinitions.ConfiguredSound> soundEntry : entry.getValue().eventSounds().entrySet()) {
-                mapping.computeIfAbsent(soundEntry.getKey(), k -> new HashMap<>()).put("entity:" + entry.getKey(), soundEntry.getValue());
+        for (Map.Entry<String, Map<String, SoundEvents.Event>> entry : resourcePackStorage.resources().sounds().entities().entrySet()) {
+            for (Map.Entry<String, SoundEvents.Event> soundEntry : entry.getValue().entrySet()) {
+                final var fallback = soundEntry.getValue().fallback();
+                if (fallback == null || fallback.silent()) {
+                    continue;
+                }
+                mapping.computeIfAbsent(soundEntry.getKey(), k -> new HashMap<>()).put("entity:" + entry.getKey(), fallback);
             }
         }
 
-        for (Map.Entry<String, SoundDefinitions.EventSounds> entry : resourcePackStorage.getSounds().blockSounds().entrySet()) {
+        for (Map.Entry<String, Map<String, SoundEvents.Event>> entry : resourcePackStorage.resources().sounds().blocks().entrySet()) {
             if (!blockSounds.containsValue(entry.getKey())) {
                 System.out.println("Unknown block sound: " + entry.getKey());
                 continue;
             }
-            for (Map.Entry<String, SoundDefinitions.ConfiguredSound> soundEntry : entry.getValue().eventSounds().entrySet()) {
-                mapping.computeIfAbsent(soundEntry.getKey(), k -> new HashMap<>()).put("block:" + entry.getKey(), soundEntry.getValue());
+            for (Map.Entry<String, SoundEvents.Event> soundEntry : entry.getValue().entrySet()) {
+                final var fallback = soundEntry.getValue().fallback();
+                if (fallback == null || fallback.silent()) {
+                    continue;
+                }
+                mapping.computeIfAbsent(soundEntry.getKey(), k -> new HashMap<>()).put("block:" + entry.getKey(), fallback);
             }
         }
 
-        for (Map.Entry<String, Map<String, SoundDefinitions.ConfiguredSound>> entry : mapping.entrySet()) {
+        for (Map.Entry<String, Map<String, SoundEvents.Sound>> entry : mapping.entrySet()) {
             if (CANCELLED_SOUNDS.contains(entry.getKey())) {
                 continue;
             }
@@ -164,9 +175,9 @@ public final class BedrockSoundListGenerator {
                 continue;
             }
             final JsonObject sounds = new JsonObject();
-            for (Map.Entry<String, SoundDefinitions.ConfiguredSound> soundEntry : entry.getValue().entrySet()) {
-                if (!soundList.has(soundEntry.getValue().sound())) {
-                    System.out.println("Unknown sound: " + soundEntry.getValue().sound());
+            for (Map.Entry<String, SoundEvents.Sound> soundEntry : entry.getValue().entrySet()) {
+                if (!soundList.has(soundEntry.getValue().name())) {
+                    System.out.println("Unknown sound: " + soundEntry.getValue().name());
                     continue;
                 }
                 sounds.add(soundEntry.getKey(), soundEntry.getValue().toJson());

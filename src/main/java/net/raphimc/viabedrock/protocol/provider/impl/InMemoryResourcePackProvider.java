@@ -17,6 +17,7 @@
  */
 package net.raphimc.viabedrock.protocol.provider.impl;
 
+import net.pistonmaster.cubeconverter.resource.PackManifest;
 import net.raphimc.viabedrock.api.resourcepack.ResourcePack;
 import net.raphimc.viabedrock.api.resourcepack.content.ZipContent;
 import net.raphimc.viabedrock.protocol.provider.ResourcePackProvider;
@@ -30,12 +31,12 @@ public class InMemoryResourcePackProvider extends ResourcePackProvider {
     private final Map<String, byte[]> resourcePacks = new ConcurrentHashMap<>();
 
     @Override
-    public boolean has(final ResourcePack.Key key) {
+    public boolean has(final PackManifest.Id key) {
         return this.resourcePacks.containsKey(key.toString());
     }
 
     @Override
-    public ResourcePack load(final ResourcePack.Key key) throws IOException {
+    public ResourcePack load(final PackManifest.Id key) throws IOException {
         if (!this.has(key)) {
             throw new IOException("Pack not found");
         }

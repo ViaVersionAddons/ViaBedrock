@@ -24,6 +24,7 @@ import com.viaversion.viaversion.api.protocol.remapper.PacketHandler;
 import com.viaversion.viaversion.api.type.Types;
 import com.viaversion.viaversion.protocols.v1_21_7to1_21_9.packet.ServerboundConfigurationPackets1_21_9;
 import com.viaversion.viaversion.protocols.v26_3to26_4.packet.ClientboundConfigurationPackets26_4;
+import net.pistonmaster.cubeconverter.resource.PackManifest;
 import net.raphimc.viabedrock.ViaBedrock;
 import net.raphimc.viabedrock.api.resourcepack.ResourcePack;
 import net.raphimc.viabedrock.api.util.TextUtil;
@@ -83,7 +84,7 @@ public final class ResourcePackPackets {
                         }
                     } catch (final MalformedURLException ignored) {
                     }
-                    infos[i] = new ResourcePackLoadStateTracker.Info(new ResourcePack.Key(id, version), contentKey, contentId, cdnUrl);
+                    infos[i] = new ResourcePackLoadStateTracker.Info(new PackManifest.Id(id, version), contentKey, contentId, cdnUrl);
                 }
                 wrapper.user().put(new ResourcePackLoadStateTracker(wrapper.user(), infos));
 
@@ -113,13 +114,14 @@ public final class ResourcePackPackets {
             wrapper.cancel();
             final ResourcePackLoadStateTracker loadStateTracker = wrapper.user().remove(ResourcePackLoadStateTracker.class);
             if (loadStateTracker != null) {
-                wrapper.read(Types.BOOLEAN); // resource pack required
-                final ResourcePack.Key[] keys = new ResourcePack.Key[wrapper.read(BedrockTypes.UNSIGNED_VAR_INT)]; // resource packs size
+                final boolean required = wrapper.read(Types.BOOLEAN); // resource pack required
+                final PackManifest.Id[] keys = new PackManifest.Id[wrapper.read(BedrockTypes.UNSIGNED_VAR_INT)]; // resource packs size
+                final String[] subpackNames = new String[keys.length];
                 for (int i = 0; i < keys.length; i++) {
                     final UUID id = UUID.fromString(wrapper.read(BedrockTypes.STRING)); // id
                     final String version = wrapper.read(BedrockTypes.STRING); // version
-                    wrapper.read(BedrockTypes.STRING); // subpack name
-                    keys[i] = new ResourcePack.Key(id, version);
+                    subpackNames[i] = wrapper.read(BedrockTypes.STRING); // subpack name
+                    keys[i] = new PackManifest.Id(id, version);
                 }
                 wrapper.read(BedrockTypes.STRING); // base game version
                 final Experiment[] experiments = wrapper.read(BedrockTypes.EXPERIMENT_ARRAY); // experiments
@@ -134,9 +136,19 @@ public final class ResourcePackPackets {
 
                 loadStateTracker.loadUnrequestedResourcePacks(keys);
                 final List<ResourcePack> resourcePacks = new ArrayList<>();
-                for (ResourcePack.Key key : keys) {
+                for (int i = 0; i < keys.length; i++) {
+                    final PackManifest.Id key = keys[i];
                     final ResourcePack resourcePack = loadStateTracker.getResourcePack(key);
                     if (resourcePack != null) {
+                        if (!resourcePack.supportsCurrentEngine()) {
+                            final String reason = "Resource pack " + key + " requires a newer Bedrock version than " + ProtocolConstants.BEDROCK_VERSION_NAME;
+                            if (required) {
+                                BedrockProtocol.kickForIllegalState(wrapper.user(), reason);
+                                return;
+                            }
+                            ViaBedrock.getPlatform().getLogger().warning(reason);
+                            continue;
+                        }
                         final ResourcePackLoadStateTracker.Info info = loadStateTracker.getRequest(key);
                         if (info != null && info.contentKey().length > 0 && resourcePack.isContentEncrypted()) {
                             resourcePack.decryptContent(info.contentKey(), info.contentId());
@@ -146,7 +158,10 @@ public final class ResourcePackPackets {
                                 ViaBedrock.getPlatform().getLogger().log(Level.WARNING, "Failed to save resource pack: " + resourcePack.key(), e);
                             }
                         }
-                        resourcePacks.add(resourcePack);
+                        if (resourcePack.hasSubpacks() && !resourcePack.hasSubpack(subpackNames[i])) {
+                            ViaBedrock.getPlatform().getLogger().log(Level.WARNING, "Unknown subpack '" + subpackNames[i] + "' in " + key + ". Selecting a subpack automatically.");
+                        }
+                        resourcePacks.add(resourcePack.selectSubpack(subpackNames[i]));
                     } else {
                         ViaBedrock.getPlatform().getLogger().log(Level.WARNING, "Missing resource pack: " + key);
                     }
