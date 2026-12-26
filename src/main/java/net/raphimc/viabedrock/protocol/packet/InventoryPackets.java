@@ -87,8 +87,6 @@ public final class InventoryPackets {
 
     public static void register(final BedrockProtocol protocol) {
         protocol.registerClientbound(ClientboundBedrockPackets.CONTAINER_OPEN, ClientboundPackets26_4.OPEN_SCREEN, wrapper -> {
-            final ChunkTracker chunkTracker = wrapper.user().get(ChunkTracker.class);
-            final BlockStateRewriter blockStateRewriter = wrapper.user().get(BlockStateRewriter.class);
             final InventoryTracker inventoryTracker = wrapper.user().get(InventoryTracker.class);
             final byte containerId = wrapper.read(Types.BYTE); // container id
             final byte rawType = wrapper.read(Types.BYTE); // type
@@ -107,12 +105,6 @@ public final class InventoryPackets {
                 wrapper.cancel();
                 return;
             }
-            final BedrockBlockEntity blockEntity = chunkTracker.getBlockEntity(position);
-            TextComponent title = new TranslationComponent("container." + blockStateRewriter.tag(chunkTracker.getBlockState(position)));
-            if (blockEntity != null && blockEntity.tag().get("CustomName") instanceof StringTag customNameTag) {
-                title = TextUtil.stringToTextComponent(wrapper.user().get(ResourcePackStorage.class).getTexts().translate(customNameTag.getValue()));
-            }
-
             final Container container;
             switch (type) {
                 case INVENTORY -> {
@@ -120,7 +112,17 @@ public final class InventoryPackets {
                     wrapper.cancel();
                     return;
                 }
-                case CONTAINER -> container = new ChestContainer(wrapper.user(), containerId, title, position, 27);
+                case CONTAINER -> {
+                    final ChunkTracker chunkTracker = wrapper.user().get(ChunkTracker.class);
+                    final BlockStateRewriter blockStateRewriter = wrapper.user().get(BlockStateRewriter.class);
+                    final BedrockBlockEntity blockEntity = chunkTracker.getBlockEntity(position);
+                    TextComponent title = new TranslationComponent("container." + blockStateRewriter.tag(chunkTracker.getBlockState(position)));
+                    if (blockEntity != null && blockEntity.tag().get("CustomName") instanceof StringTag customNameTag) {
+                        title = TextUtil.stringToTextComponent(wrapper.user().get(ResourcePackStorage.class).getTexts().translate(customNameTag.getValue()));
+                    }
+                    container = new ChestContainer(wrapper.user(), containerId, title, position, 27);
+                }
+                case MINECART_CHEST -> container = new ChestContainer(wrapper.user(), containerId, new TranslationComponent("container.chest"));
                 case NONE, CAULDRON, JUKEBOX, ARMOR, HAND, HUD, DECORATED_POT -> { // Bedrock client can't open these containers
                     wrapper.cancel();
                     return;
@@ -137,7 +139,7 @@ public final class InventoryPackets {
 
             wrapper.write(Types.VAR_INT, (int) containerId); // container id
             wrapper.write(Types.VAR_INT, BedrockProtocol.MAPPINGS.getBedrockToJavaContainers().get(type)); // type
-            wrapper.write(Types.TAG, TextUtil.textComponentToNbt(title)); // title
+            wrapper.write(Types.TAG, TextUtil.textComponentToNbt(container.title())); // title
         });
         protocol.registerClientbound(ClientboundBedrockPackets.CONTAINER_CLOSE, ClientboundPackets26_4.CONTAINER_CLOSE, new PacketHandlers() {
             @Override

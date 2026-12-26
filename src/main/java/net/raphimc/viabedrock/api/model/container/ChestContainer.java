@@ -25,6 +25,11 @@ import net.raphimc.viabedrock.protocol.data.generated.bedrock.CustomBlockTags;
 
 public class ChestContainer extends Container {
 
+    public ChestContainer(final UserConnection user, final byte containerId, final TextComponent title) {
+        // A chest minecart has no fixed block position to validate.
+        super(user, containerId, ContainerType.MINECART_CHEST, title, null, 27);
+    }
+
     public ChestContainer(final UserConnection user, final byte containerId, final TextComponent title, final BlockPosition position, final int size) {
         super(user, containerId, ContainerType.CONTAINER, title, position, size, CustomBlockTags.CHEST, CustomBlockTags.TRAPPED_CHEST);
     }
