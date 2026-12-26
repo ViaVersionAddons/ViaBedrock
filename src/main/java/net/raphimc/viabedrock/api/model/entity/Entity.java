@@ -109,7 +109,7 @@ public class Entity {
     }
 
     public final void updateEntityData(final EntityData[] entityData, final List<EntityData> javaEntityData) {
-        final boolean wasSaddled = this.isSaddledStrider();
+        final boolean wasSaddled = this.isSaddled();
         for (EntityData data : entityData) {
             final ActorDataIds dataId = ActorDataIds.getByValue(data.id());
             if (dataId == null) {
@@ -127,7 +127,7 @@ public class Entity {
                 // ViaBedrock.getPlatform().getLogger().log(Level.WARNING, "Received unknown entity data: " + dataId + " for entity type: " + this.type);
             }
         }
-        final boolean saddled = this.isSaddledStrider();
+        final boolean saddled = this.isSaddled();
         if (saddled != wasSaddled) {
             final PacketWrapper equipment = PacketWrapper.create(ClientboundPackets26_4.SET_EQUIPMENT, this.user);
             equipment.write(Types.VAR_INT, this.javaId); // entity id
@@ -284,8 +284,9 @@ public class Entity {
     protected void onEntityDataChanged() {
     }
 
-    private boolean isSaddledStrider() {
-        return this.javaType == EntityTypes26_4.STRIDER && this.entityFlags().contains(ActorFlags.SADDLED);
+    private boolean isSaddled() {
+        final boolean horse = this.javaType != null && this.javaType.isOrHasParent(EntityTypes26_4.ABSTRACT_HORSE) && !this.javaType.isOrHasParent(EntityTypes26_4.LLAMA);
+        return (this.javaType == EntityTypes26_4.STRIDER || horse) && this.entityFlags().contains(ActorFlags.SADDLED);
     }
 
 }
