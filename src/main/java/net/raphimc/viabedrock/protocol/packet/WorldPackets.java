@@ -152,7 +152,11 @@ public final class WorldPackets {
             newEntityTracker.addEntity(clientPlayer);
             wrapper.user().put(newEntityTracker);
 
-            PacketFactory.sendBedrockLoadingScreen(wrapper.user(), ServerboundLoadingScreenPacketType.StartLoadingScreen, loadingScreenId);
+            if (loadingScreenId != null) {
+                // The native client reports loading screens only for changes that carry an id. A respawn into another
+                // dimension has none, and BDS disconnects a client that reports one with UnexpectedPacket.
+                PacketFactory.sendBedrockLoadingScreen(wrapper.user(), ServerboundLoadingScreenPacketType.StartLoadingScreen, loadingScreenId);
+            }
             clientPlayer.setPosition(new Position3f(position.x(), position.y() + clientPlayer.eyeOffset(), position.z()));
             clientPlayer.setDimensionChangeInfo(new ClientPlayerEntity.DimensionChangeInfo(loadingScreenId));
             if (inventoryTracker.isContainerOpen()) {
