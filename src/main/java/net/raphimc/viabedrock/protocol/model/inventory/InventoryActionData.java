@@ -20,4 +20,10 @@ package net.raphimc.viabedrock.protocol.model.inventory;
 import net.raphimc.viabedrock.protocol.model.BedrockItem;
 
 public record InventoryActionData(InventorySource source, int slot, BedrockItem fromItem, BedrockItem toItem) {
+
+    public InventoryActionData {
+        fromItem = fromItem.copy();
+        toItem = toItem.copy();
+    }
+
 }
