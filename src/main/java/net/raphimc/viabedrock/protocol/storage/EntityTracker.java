@@ -19,9 +19,6 @@ package net.raphimc.viabedrock.protocol.storage;
 
 import com.viaversion.viaversion.api.connection.StoredObject;
 import com.viaversion.viaversion.api.connection.UserConnection;
-import com.viaversion.viaversion.api.minecraft.BlockPosition;
-import com.viaversion.viaversion.api.minecraft.ChunkPosition;
-import com.viaversion.viaversion.api.minecraft.Vector3d;
 import com.viaversion.viaversion.api.minecraft.entities.EntityTypes26_4;
 import com.viaversion.viaversion.api.protocol.packet.PacketWrapper;
 import com.viaversion.viaversion.api.type.Types;
@@ -29,16 +26,12 @@ import com.viaversion.viaversion.libs.fastutil.ints.Int2ObjectMap;
 import com.viaversion.viaversion.libs.fastutil.ints.Int2ObjectOpenHashMap;
 import com.viaversion.viaversion.libs.fastutil.longs.Long2ObjectMap;
 import com.viaversion.viaversion.libs.fastutil.longs.Long2ObjectOpenHashMap;
-import com.viaversion.viaversion.libs.fastutil.objects.Object2IntMap;
-import com.viaversion.viaversion.libs.fastutil.objects.Object2IntOpenHashMap;
 import com.viaversion.viaversion.protocols.v26_3to26_4.packet.ClientboundPackets26_4;
 import net.raphimc.viabedrock.ViaBedrock;
-import net.raphimc.viabedrock.api.model.BlockState;
 import net.raphimc.viabedrock.api.model.entity.*;
 import net.raphimc.viabedrock.protocol.BedrockProtocol;
 import net.raphimc.viabedrock.protocol.model.BedrockItem;
 
-import java.util.ArrayList;
 import java.util.List;
 import java.util.UUID;
 import java.util.concurrent.atomic.AtomicInteger;
@@ -56,7 +49,7 @@ public class EntityTracker extends StoredObject {
     private final Long2ObjectMap<Entity> entities = new Long2ObjectOpenHashMap<>();
     private final Long2ObjectMap<Long> runtimeIdToUniqueId = new Long2ObjectOpenHashMap<>();
     private final Int2ObjectMap<Long> javaIdToUniqueId = new Int2ObjectOpenHashMap<>();
-    private final Object2IntMap<BlockPosition> itemFrames = new Object2IntOpenHashMap<>();
+    private final ItemFrameTracker itemFrames = new ItemFrameTracker(this);
 
     private final LocatorBarStorage locatorBar;
 
@@ -171,49 +164,8 @@ public class EntityTracker extends StoredObject {
         }
     }
 
-    public void spawnItemFrame(final BlockPosition position, final BlockState blockState) {
-        this.removeItemFrame(position);
-
-        if (!blockState.identifier().equals("frame") && !blockState.identifier().equals("glow_frame")) {
-            throw new IllegalArgumentException("Block state must be a frame or glow_frame");
-        }
-
-        final int javaId = this.getNextJavaEntityId();
-        this.itemFrames.put(position, javaId);
-
-        final PacketWrapper spawnEntity = PacketWrapper.create(ClientboundPackets26_4.ADD_ENTITY, this.user());
-        spawnEntity.write(Types.VAR_INT, javaId); // entity id
-        spawnEntity.write(Types.UUID, UUID.randomUUID()); // uuid
-        spawnEntity.write(Types.VAR_INT, blockState.identifier().equals("frame") ? EntityTypes26_4.ITEM_FRAME.getId() : EntityTypes26_4.GLOW_ITEM_FRAME.getId()); // type id
-        spawnEntity.write(Types.DOUBLE, (double) position.x()); // x
-        spawnEntity.write(Types.DOUBLE, (double) position.y()); // y
-        spawnEntity.write(Types.DOUBLE, (double) position.z()); // z
-        spawnEntity.write(Types.LOW_PRECISION_VECTOR, Vector3d.ZERO); // velocity
-        spawnEntity.write(Types.BYTE, (byte) 0); // pitch
-        spawnEntity.write(Types.BYTE, (byte) 0); // yaw
-        spawnEntity.write(Types.BYTE, (byte) 0); // head yaw
-        spawnEntity.write(Types.VAR_INT, Integer.valueOf(blockState.properties().get("facing_direction"))); // data
-        spawnEntity.send(BedrockProtocol.class);
-    }
-
-    public void removeItemFrame(final BlockPosition position) {
-        if (this.itemFrames.containsKey(position)) {
-            final PacketWrapper removeEntities = PacketWrapper.create(ClientboundPackets26_4.REMOVE_ENTITIES, this.user());
-            removeEntities.write(Types.VAR_INT_ARRAY_PRIMITIVE, new int[]{this.itemFrames.removeInt(position)}); // entity ids
-            removeEntities.send(BedrockProtocol.class);
-        }
-    }
-
-    public void removeItemFrame(final ChunkPosition chunkPos) {
-        final List<BlockPosition> toRemove = new ArrayList<>();
-        for (BlockPosition position : this.itemFrames.keySet()) {
-            if (position.x() >> 4 == chunkPos.chunkX() && position.z() >> 4 == chunkPos.chunkZ()) {
-                toRemove.add(position);
-            }
-        }
-        for (BlockPosition position : toRemove) {
-            this.removeItemFrame(position);
-        }
+    public ItemFrameTracker itemFrames() {
+        return this.itemFrames;
     }
 
     public void tick() {

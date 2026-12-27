@@ -201,7 +201,7 @@ public class ChunkTracker extends StoredObject {
         });
         this.pendingSubChunks.removeIf(position -> position.chunkX == chunkPos.chunkX() && position.chunkZ == chunkPos.chunkZ());
         this.refreshSubChunks.removeIf(position -> position.chunkX == chunkPos.chunkX() && position.chunkZ == chunkPos.chunkZ());
-        this.user().get(EntityTracker.class).removeItemFrame(chunkPos);
+        this.user().get(EntityTracker.class).itemFrames().unload(chunkPos);
 
         final PacketWrapper unloadChunk = PacketWrapper.create(ClientboundPackets26_4.FORGET_LEVEL_CHUNK, this.user());
         unloadChunk.write(Types.CHUNK_POSITION, chunkPos); // chunk position
@@ -603,7 +603,7 @@ public class ChunkTracker extends StoredObject {
 
         if (layer == 0 && !Objects.equals(prevTag, tag)) {
             this.getChunk(blockPosition.x() >> 4, blockPosition.z() >> 4).removeBlockEntityAt(blockPosition);
-            entityTracker.removeItemFrame(blockPosition);
+            entityTracker.itemFrames().remove(blockPosition);
         }
 
         int remappedBlockState = this.getJavaBlockState(blockPosition);
@@ -634,8 +634,8 @@ public class ChunkTracker extends StoredObject {
                 if (javaBlockEntity != null && javaBlockEntity.tag() != null) {
                     return new IntObjectImmutablePair<>(remappedBlockState, javaBlockEntity);
                 }
-            } else if (CustomBlockTags.ITEM_FRAME.equals(tag)) {
-                entityTracker.spawnItemFrame(blockPosition, blockStateRewriter.blockState(blockState));
+            } else if (layer == 0 && CustomBlockTags.ITEM_FRAME.equals(tag)) {
+                entityTracker.itemFrames().update(blockPosition, blockStateRewriter.blockState(blockState), this.getBlockEntity(blockPosition));
             }
         }
 
@@ -665,7 +665,8 @@ public class ChunkTracker extends StoredObject {
         final BlockPlacementPredictionTracker predictions = this.user().get(BlockPlacementPredictionTracker.class);
         final Set<BlockPosition> pendingBreaks = predictions.pendingBreaksInChunk(chunkX, chunkZ);
         final Map<BlockPosition, CustomBlockModel> blockModels = new HashMap<>();
-        final Chunk remappedChunk = this.remapChunk(chunk, blockModels, pendingBreaks);
+        final Map<BlockPosition, BlockState> frames = new HashMap<>();
+        final Chunk remappedChunk = this.remapChunk(chunk, blockModels, frames, pendingBreaks);
         final ChunkLight light = this.computeChunkLight(chunkX, chunkZ);
 
         final PacketWrapper levelChunkWithLight = PacketWrapper.create(ClientboundPackets26_4.LEVEL_CHUNK_WITH_LIGHT, this.user());
@@ -674,6 +675,7 @@ public class ChunkTracker extends StoredObject {
         final long chunkKey = ChunkPosition.chunkKey(chunkX, chunkZ);
         this.customBlockDisplays.prepareChunk(chunkKey, blockModels);
         levelChunkWithLight.send(BedrockProtocol.class);
+        this.user().get(EntityTracker.class).itemFrames().replaceChunk(chunk, frames);
         boolean confirmedBreak = false;
         for (BlockPosition position : pendingBreaks) {
             if (this.getBlockState(position) == this.bedrockAirId()) {
@@ -1103,7 +1105,7 @@ public class ChunkTracker extends StoredObject {
     }
 
     private Chunk remapChunk(final BedrockChunk chunk, final Map<BlockPosition, CustomBlockModel> blockModels,
-                             final Set<BlockPosition> pendingBreaks) {
+                             final Map<BlockPosition, BlockState> frames, final Set<BlockPosition> pendingBreaks) {
         final BlockStateRewriter blockStateRewriter = this.user().get(BlockStateRewriter.class);
         final int airId = this.bedrockAirId();
 
@@ -1126,12 +1128,11 @@ public class ChunkTracker extends StoredObject {
                 }
 
                 boolean hasBlockEntities = false;
-                final String[] paletteIndexBlockStateTags = new String[remappedBlockPalette.size()];
                 for (int i = 0; i < remappedBlockPalette.size(); i++) {
                     final String tag = blockStateRewriter.tag(remappedBlockPalette.idByIndex(i));
                     if (tag != null && (BlockEntityRewriter.isBlockEntity(tag) || tag.equals(CustomBlockTags.ITEM_FRAME))) {
-                        paletteIndexBlockStateTags[i] = tag;
                         hasBlockEntities = true;
+                        break;
                     }
                 }
                 remappedBlockPalette.replaceIds(bedrockBlockState -> {
@@ -1148,14 +1149,16 @@ public class ChunkTracker extends StoredObject {
                     for (int y = 0; y < 16; y++) {
                         for (int z = 0; z < 16; z++) {
                             for (int x = 0; x < 16; x++) {
-                                final String tag = paletteIndexBlockStateTags[remappedBlockPalette.paletteIndexAt(remappedBlockPalette.index(x, y, z))];
+                                // Java air and both frame types can share a remapped palette entry.
+                                final int state = layer0.idAt(x, y, z);
+                                final String tag = blockStateRewriter.tag(state);
                                 if (tag != null) {
                                     if (BlockEntityRewriter.isBlockEntity(tag)) {
                                         final int absY = this.minY + (idx << 4) + y;
                                         final BlockPosition position = new BlockPosition((chunk.getX() << 4) + x, absY, (chunk.getZ() << 4) + z);
                                         final BedrockBlockEntity bedrockBlockEntity = chunk.getBlockEntityAt(position);
                                         if (bedrockBlockEntity != null) {
-                                            final BlockEntity javaBlockEntity = BlockEntityRewriter.toJava(this.user(), layer0.idAt(x, y, z), bedrockBlockEntity);
+                                            final BlockEntity javaBlockEntity = BlockEntityRewriter.toJava(this.user(), state, bedrockBlockEntity);
                                             if (javaBlockEntity instanceof BlockEntityWithBlockState blockEntityWithBlockState) {
                                                 remappedBlockPalette.setIdAt(x, y, z, blockEntityWithBlockState.blockState());
                                             }
@@ -1169,7 +1172,7 @@ public class ChunkTracker extends StoredObject {
                                         }
                                     } else if (tag.equals(CustomBlockTags.ITEM_FRAME)) {
                                         final BlockPosition position = new BlockPosition((chunk.getX() << 4) + x, this.minY + (idx << 4) + y, (chunk.getZ() << 4) + z);
-                                        this.user().get(EntityTracker.class).spawnItemFrame(position, blockStateRewriter.blockState(layer0.idAt(x, y, z)));
+                                        frames.put(position, blockStateRewriter.blockState(state));
                                     }
                                 }
                             }

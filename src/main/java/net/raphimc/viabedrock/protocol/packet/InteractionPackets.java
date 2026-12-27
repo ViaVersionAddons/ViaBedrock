@@ -363,7 +363,7 @@ public final class InteractionPackets {
         };
     }
 
-    private static void sendUseOn(final PacketWrapper wrapper, final ClientPlayerEntity clientPlayer,
+    static void sendUseOn(final PacketWrapper wrapper, final ClientPlayerEntity clientPlayer,
                                   final InventoryContainer inventory, final BlockPosition position,
                                   final BlockPosition resultPosition, final Direction direction,
                                   final Position3f clickPosition, final int clickedState, final boolean boatPlacement,

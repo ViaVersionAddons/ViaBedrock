@@ -564,7 +564,15 @@ public final class WorldPackets {
                     final BedrockBlockEntity bedrockBlockEntity = new BedrockBlockEntity(wrapper.get(Types.BLOCK_POSITION1_14, 0), (CompoundTag) tag);
                     chunkTracker.addBlockEntity(bedrockBlockEntity);
 
-                    final BlockEntity javaBlockEntity = BlockEntityRewriter.toJava(wrapper.user(), chunkTracker.getBlockState(bedrockBlockEntity.position()), bedrockBlockEntity);
+                    final int state = chunkTracker.getBlockState(bedrockBlockEntity.position());
+                    final BlockStateRewriter blocks = wrapper.user().get(BlockStateRewriter.class);
+                    if (CustomBlockTags.ITEM_FRAME.equals(blocks.tag(state))) {
+                        wrapper.user().get(EntityTracker.class).itemFrames().update(bedrockBlockEntity.position(), blocks.blockState(state), bedrockBlockEntity);
+                        wrapper.cancel();
+                        return;
+                    }
+
+                    final BlockEntity javaBlockEntity = BlockEntityRewriter.toJava(wrapper.user(), state, bedrockBlockEntity);
                     if (javaBlockEntity instanceof BlockEntityWithBlockState blockEntityWithBlockState) {
                         PacketFactory.sendJavaBlockUpdate(wrapper.user(), bedrockBlockEntity.position(), blockEntityWithBlockState.blockState());
                     }

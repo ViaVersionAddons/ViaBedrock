@@ -596,6 +596,18 @@ public final class ClientPlayerPackets {
             final EntityTracker entityTracker = wrapper.user().get(EntityTracker.class);
             final InventoryContainer inventoryContainer = wrapper.user().get(InventoryTracker.class).getInventoryContainer();
             final int entityId = wrapper.read(Types.VAR_INT); // entity id
+            final var frame = entityTracker.itemFrames().get(entityId);
+            if (frame != null) {
+                wrapper.cancel();
+                final ClientPlayerEntity player = entityTracker.getClientPlayer();
+                if (player.isDead() || wrapper.user().get(GameSessionStorage.class).isImmutableWorld() || !player.abilities().getBooleanValue(AbilitiesIndex.Mine)) {
+                    return;
+                }
+                player.addAuthInputBlockAction(new ClientPlayerEntity.AuthInputBlockAction(PlayerActionType.StartDestroyBlock, frame.position(), frame.direction().verticalId()));
+                player.sendSwingPacketToServer(ActorSwingSource.Mine);
+                player.cancelNextSwingPacket();
+                return;
+            }
             final Entity entity = entityTracker.getAttackTarget(entityId);
             if (entity == null) {
                 wrapper.cancel();
@@ -622,13 +634,26 @@ public final class ClientPlayerPackets {
             final InventoryContainer inventoryContainer = wrapper.user().get(InventoryTracker.class).getInventoryContainer();
             final int entityId = wrapper.read(Types.VAR_INT); // entity id
             final Entity entity = entityTracker.getEntityByJid(entityId);
-            if (entity == null) {
+            final var frame = entityTracker.itemFrames().get(entityId);
+            if (entity == null && frame == null) {
                 wrapper.cancel();
                 return;
             }
             final InteractionHand hand = InteractionHand.values()[wrapper.read(Types.VAR_INT)]; // hand
             if (hand != InteractionHand.MAIN_HAND) {
                 wrapper.cancel();
+                return;
+            }
+
+            if (frame != null) {
+                wrapper.cancel();
+                if (entityTracker.getClientPlayer().isDead()) {
+                    return;
+                }
+                final BlockPosition position = frame.position();
+                InteractionPackets.sendUseOn(wrapper, entityTracker.getClientPlayer(), inventoryContainer, position,
+                    position.getRelative(frame.direction().blockFace()), frame.direction(), new Position3f(0.5F, 0.5F, 0.5F),
+                    wrapper.user().get(ChunkTracker.class).getBlockState(position), false, inventoryContainer.getSelectedHotbarItem());
                 return;
             }
 

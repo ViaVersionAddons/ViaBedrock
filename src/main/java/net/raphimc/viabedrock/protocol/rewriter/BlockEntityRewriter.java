@@ -84,7 +84,6 @@ public final class BlockEntityRewriter {
         BLOCK_ENTITY_REWRITERS.put(CustomBlockTags.FURNACE, new FurnaceBlockEntityRewriter());
         BLOCK_ENTITY_REWRITERS.put(CustomBlockTags.HANGING_SIGN, new SignBlockEntityRewriter());
         BLOCK_ENTITY_REWRITERS.put(CustomBlockTags.HOPPER, new HopperBlockEntityRewriter());
-        BLOCK_ENTITY_REWRITERS.put(CustomBlockTags.ITEM_FRAME, NULL_REWRITER);
         BLOCK_ENTITY_REWRITERS.put(CustomBlockTags.JIGSAW, new JigsawBlockEntityRewriter());
         BLOCK_ENTITY_REWRITERS.put(CustomBlockTags.JUKEBOX, new JukeboxBlockEntityRewriter());
         BLOCK_ENTITY_REWRITERS.put(CustomBlockTags.LECTERN, new LecternBlockEntityRewriter());

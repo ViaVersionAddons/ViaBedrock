@@ -388,7 +388,7 @@ public class ItemRewriter extends StoredObject {
         return javaItems;
     }
 
-    /** Decodes the item-compound shape used by Bedrock trade offer NBT. */
+    /** Decodes the item-compound shape used by Bedrock trade offers and item frames. */
     public BedrockItem bedrockItemFromTag(final CompoundTag itemTag) {
         if (itemTag == null || itemTag.isEmpty()) {
             return BedrockItem.empty();
@@ -398,7 +398,7 @@ public class ItemRewriter extends StoredObject {
         final Integer runtimeId = this.items.get(identifier);
         if (runtimeId == null) {
             ViaBedrock.getPlatform().getLogger().log(Level.WARNING,
-                "Missing item identifier in Bedrock trade offer: " + identifier);
+                "Missing identifier in Bedrock item tag: " + identifier);
             return BedrockItem.empty();
         }
 
