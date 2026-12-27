@@ -63,14 +63,17 @@ public class NetworkItemStackDescriptorType extends Type<BedrockItem> {
         final ByteBuf userData = buffer.readSlice(BedrockTypes.UNSIGNED_VAR_INT.read(buffer));
         try {
             final short marker = userData.readShortLE();
-            if (marker == 0) {
-                return item;
-            } else if (marker != -1) { // Bedrock client crashes if marker isn't -1
-                throw new IllegalStateException("Expected -1 marker but got " + marker);
-            }
-            final byte version = userData.readByte();
-            if (version == 1) {
+            if (marker == -1) {
+                if (userData.readByte() != 1) {
+                    return item;
+                }
                 item.setTag((CompoundTag) BedrockTypes.TAG_LE.read(userData));
+            } else if (marker != 0) {
+                throw new IllegalStateException("Expected 0 or -1 marker but got " + marker);
+            }
+
+            // The marker describes the optional tag. Restrictions and shield data can follow either form.
+            if (userData.isReadable()) {
                 item.setCanPlace(BedrockTypes.UTF8_STRING_ARRAY.read(userData));
                 item.setCanBreak(BedrockTypes.UTF8_STRING_ARRAY.read(userData));
                 if (item.identifier() == this.blockingId) {
