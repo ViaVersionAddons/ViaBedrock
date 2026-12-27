@@ -69,6 +69,10 @@ public class ItemDefinitions {
                         }
                     }
                 }
+
+                if (itemProperties.contains("minecraft:max_stack_size")) {
+                    itemDefinition.maxStackSize = itemProperties.getInt("minecraft:max_stack_size");
+                }
             }
             if (components.get("minecraft:display_name") instanceof CompoundTag displayName) {
                 if (displayName.get("value") instanceof StringTag value) {
@@ -92,6 +96,7 @@ public class ItemDefinitions {
         private final String identifier;
         private String iconComponent;
         private String displayNameComponent;
+        private Integer maxStackSize;
 
         public ItemDefinition(final String identifier) {
             this.identifier = identifier;
@@ -107,6 +112,10 @@ public class ItemDefinitions {
 
         public String displayNameComponent() {
             return this.displayNameComponent;
+        }
+
+        public Integer maxStackSize() {
+            return this.maxStackSize;
         }
 
     }

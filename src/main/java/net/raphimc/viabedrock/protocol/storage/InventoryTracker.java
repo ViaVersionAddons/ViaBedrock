@@ -99,6 +99,34 @@ public class InventoryTracker extends StoredObject {
         return null;
     }
 
+    public Container getContainerFromName(final FullContainerName containerName, final int slot) {
+        if (containerName.name() == ContainerEnumName.InventoryContainer) {
+            return this.inventoryContainer;
+        }
+        if (containerName.name() == ContainerEnumName.HotbarContainer) {
+            return this.inventoryContainer;
+        }
+        if (containerName.name() == ContainerEnumName.OffhandContainer) {
+            return this.offhandContainer;
+        }
+        if (containerName.name() == ContainerEnumName.ArmorContainer) {
+            return this.armorContainer;
+        }
+        if (containerName.name() == ContainerEnumName.CursorContainer) {
+            return this.hudContainer;
+        }
+        if (containerName.name() == ContainerEnumName.CraftingInputContainer) {
+            return this.hudContainer;
+        }
+        if (containerName.name() == ContainerEnumName.DynamicContainer) {
+            return this.dynamicContainerRegistry.get(containerName);
+        }
+        if (this.currentContainer != null && containerName.equals(this.currentContainer.getFullContainerName(slot))) {
+            return this.currentContainer;
+        }
+        return null;
+    }
+
     public BundleContainer getDynamicContainer(final FullContainerName containerName) {
         return this.dynamicContainerRegistry.get(containerName);
     }

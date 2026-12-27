@@ -37,8 +37,10 @@ import net.raphimc.viabedrock.protocol.data.enums.java.EntityEvent;
 import net.raphimc.viabedrock.protocol.data.enums.java.GameEventType;
 import net.raphimc.viabedrock.protocol.data.enums.java.generated.CustomChatCompletionsAction;
 import net.raphimc.viabedrock.protocol.model.Position3f;
+import net.raphimc.viabedrock.protocol.model.inventory.ItemStackRequestInfo;
 import net.raphimc.viabedrock.protocol.storage.InventoryTracker;
 import net.raphimc.viabedrock.protocol.types.BedrockTypes;
+import net.raphimc.viabedrock.protocol.types.InventoryTypes;
 
 public final class PacketFactory {
 
@@ -140,6 +142,12 @@ public final class PacketFactory {
             loadingScreen.write(BedrockTypes.UNSIGNED_INT_LE, loadingScreenId); // loading screen id
         }
         loadingScreen.sendToServer(BedrockProtocol.class);
+    }
+
+    public static void sendBedrockInventoryRequest(final UserConnection user, final ItemStackRequestInfo[] info) {
+        final PacketWrapper inventoryRequest = PacketWrapper.create(ServerboundBedrockPackets.ITEM_STACK_REQUEST, user);
+        inventoryRequest.write(InventoryTypes.ITEM_STACK_REQUESTS, info);
+        inventoryRequest.sendToServer(BedrockProtocol.class);
     }
 
     public static void writeJavaDisconnect(final PacketWrapper wrapper, final String reason) {

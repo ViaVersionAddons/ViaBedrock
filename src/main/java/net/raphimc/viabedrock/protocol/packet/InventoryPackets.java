@@ -57,7 +57,7 @@ import net.lenni0451.mcstructs_bedrock.forms.types.ModalForm;
 import net.lenni0451.mcstructs_bedrock.text.utils.BedrockTextUtils;
 import net.raphimc.viabedrock.ViaBedrock;
 import net.raphimc.viabedrock.api.chunk.BedrockBlockEntity;
-import net.raphimc.viabedrock.api.model.container.ChestContainer;
+import net.raphimc.viabedrock.api.model.container.block.ChestContainer;
 import net.raphimc.viabedrock.api.model.container.Container;
 import net.raphimc.viabedrock.api.model.container.player.InventoryContainer;
 import net.raphimc.viabedrock.api.model.entity.Entity;
@@ -71,12 +71,17 @@ import net.raphimc.viabedrock.protocol.data.enums.java.generated.ContainerInput;
 import net.raphimc.viabedrock.protocol.data.enums.java.generated.EquipmentSlot;
 import net.raphimc.viabedrock.protocol.model.BedrockItem;
 import net.raphimc.viabedrock.protocol.model.FullContainerName;
+import net.raphimc.viabedrock.protocol.model.inventory.ItemStackResponseContainerInfo;
+import net.raphimc.viabedrock.protocol.model.inventory.ItemStackResponseInfo;
+import net.raphimc.viabedrock.protocol.model.inventory.ItemStackResponseSlotInfo;
 import net.raphimc.viabedrock.protocol.rewriter.BlockStateRewriter;
 import net.raphimc.viabedrock.protocol.rewriter.ItemRewriter;
 import net.raphimc.viabedrock.protocol.storage.*;
 import net.raphimc.viabedrock.protocol.types.BedrockTypes;
+import net.raphimc.viabedrock.protocol.types.InventoryTypes;
 
 import java.util.ArrayList;
+import java.util.List;
 import java.util.logging.Level;
 
 public final class InventoryPackets {
@@ -120,9 +125,20 @@ public final class InventoryPackets {
                     if (blockEntity != null && blockEntity.tag().get("CustomName") instanceof StringTag customNameTag) {
                         title = TextUtil.stringToTextComponent(wrapper.user().get(ResourcePackStorage.class).getTexts().translate(customNameTag.getValue()));
                     }
-                    container = new ChestContainer(wrapper.user(), containerId, title, position, 27);
+                    int size = 27;
+                    if (blockEntity != null && blockEntity.tag() != null
+                        && blockEntity.tag().contains("id") && blockEntity.tag().getString("id").equals("Chest")
+                        && blockEntity.tag().contains("pairlead")) {
+                        // Double chest
+                        size = 54;
+                    }
+                    container = new ChestContainer(wrapper.user(), containerId, title, position, size);
                 }
                 case MINECART_CHEST -> container = new ChestContainer(wrapper.user(), containerId, new TranslationComponent("container.chest"));
+                case COMPOUND_CREATOR, ELEMENT_CONSTRUCTOR, MATERIAL_REDUCER, LAB_TABLE -> { // Education Edition features, no java equivalent
+                    wrapper.cancel();
+                    return;
+                }
                 case NONE, CAULDRON, JUKEBOX, ARMOR, HAND, HUD, DECORATED_POT -> { // Bedrock client can't open these containers
                     wrapper.cancel();
                     return;
@@ -399,6 +415,104 @@ public final class InventoryPackets {
                 wrapper.write(VersionedTypes.V26_4.item, wrapper.user().get(ItemRewriter.class).javaItem(item)); // item
             }
         });
+        protocol.registerClientbound(ClientboundBedrockPackets.ITEM_STACK_RESPONSE, null, wrapper -> {
+            wrapper.cancel();
+            final InventoryTracker inventoryTracker = wrapper.user().get(InventoryTracker.class);
+            final InventoryRequestTracker inventoryRequestTracker = wrapper.user().get(InventoryRequestTracker.class);
+            final ItemStackResponseInfo[] infoList = wrapper.read(InventoryTypes.ITEM_STACK_RESPONSES);
+
+            // Resync the inventory content based on the response
+            for (ItemStackResponseInfo info : infoList) {
+
+                final InventoryRequestStorage requestInfo = inventoryRequestTracker.getRequest(info.requestId());
+                if (requestInfo == null) {
+                    ViaBedrock.getPlatform().getLogger().warning("Received item stack response for unknown request ID: " + info.requestId());
+                    continue;
+                }
+                inventoryRequestTracker.removeRequest(info.requestId());
+
+                if (info.result() != ItemStackNetResult.Success) {
+                    ViaBedrock.getPlatform().getLogger().warning("Received unsuccessful item stack response: " + info.result());
+                    inventoryTracker.getHudContainer().setItems(requestInfo.prevCursorContainer().getItems().clone());
+                    for (Container container : requestInfo.prevContainers()) {
+                        final Container newContainer = inventoryTracker.getContainerClientbound(container.containerId(), null, null);
+                        if (newContainer == null) {
+                            continue;
+                        }
+                        newContainer.setItems(container.getItems().clone());
+                        PacketFactory.sendJavaContainerSetContent(wrapper.user(), newContainer);  // Resync the container content on Java side
+                    }
+                    continue;
+                }
+
+                //TODO: This is required for crafting so that the cursor item net id is updated properly
+                //TODO: Check that the items match the request, if not resync the container (We probably should do this anyway to be safe)
+                final List<Container> mismatchedContainers = new ArrayList<>();
+                for (ItemStackResponseContainerInfo containerInfo : info.containers()) {
+                    for (ItemStackResponseSlotInfo slotInfo : containerInfo.slots()) {
+                        final Container container = inventoryTracker.getContainerFromName(containerInfo.containerName(), slotInfo.slot());
+                        if (container == null) {
+                            ViaBedrock.getPlatform().getLogger().warning("Received item stack response for unknown container: " + containerInfo.containerName());
+                            continue;
+                        }
+
+                        // Check if the item matches the expected item
+                        final BedrockItem expectedItem = container.getItem(slotInfo.slot());
+                        if (expectedItem.isEmpty()) {
+                            continue; //TODO
+                        }
+                        if (expectedItem.netId() == null || expectedItem.netId() != slotInfo.itemNetId() || expectedItem.amount() != slotInfo.amount()) {
+                            final BedrockItem newItem = expectedItem.copy();
+                            newItem.setNetId(slotInfo.itemNetId());
+                            newItem.setAmount(slotInfo.amount());
+                            container.setItem(slotInfo.slot(), newItem);
+                            if (container.getFullContainerName(slotInfo.slot()).name() != ContainerEnumName.CursorContainer) {
+                                mismatchedContainers.add(container);
+                            }
+                        }
+                        // TODO:  Handle custom name and durability
+                    }
+                }
+
+                for (Container container : mismatchedContainers) {
+                    PacketFactory.sendJavaContainerSetContent(wrapper.user(), container);  // Resync the container content on Java side
+                }
+                // Force resync cursor
+                PacketFactory.sendJavaContainerSetContent(wrapper.user(), inventoryTracker.getInventoryContainer());
+            }
+        });
+        protocol.registerClientbound(ClientboundBedrockPackets.CONTAINER_SET_DATA, ClientboundPackets26_4.CONTAINER_SET_DATA, wrapper -> {
+            final byte containerId = wrapper.read(Types.BYTE);
+            final int id = wrapper.read(BedrockTypes.VAR_INT);
+            final int value = wrapper.read(BedrockTypes.VAR_INT);
+
+            final Container container = wrapper.user().get(InventoryTracker.class).getContainerClientbound(containerId, null, null);
+            if (container == null) {
+                // TODO: This throws every time we open a container
+                // Unknown container, ignore
+                wrapper.cancel();
+                ViaBedrock.getPlatform().getLogger().warning("Received ContainerSetData packet for unknown container: containerId=" + containerId + ", id=" + id + ", value=" + value);
+                return;
+            }
+            final int windowId = container.javaContainerId();
+            if (windowId == -1) {
+                // Unknown container, ignore
+                wrapper.cancel();
+                ViaBedrock.getPlatform().getLogger().warning("Received ContainerSetData packet for unknown container: containerId=" + containerId + ", id=" + id + ", value=" + value);
+                return;
+            }
+
+            final short javaId = container.translateContainerData(id);
+            if (javaId == -1) {
+                ViaBedrock.getPlatform().getLogger().warning("Received ContainerSetData packet with unknown id: containerId=" + containerId + ", id=" + id + ", value=" + value);
+                wrapper.cancel();
+                return;
+            }
+
+            wrapper.write(Types.VAR_INT, windowId);
+            wrapper.write(Types.SHORT, javaId);
+            wrapper.write(Types.SHORT, (short) value);
+        });
 
         protocol.registerServerbound(ServerboundPackets26_3.CONTAINER_CLICK, null, wrapper -> {
             wrapper.cancel();
@@ -429,6 +543,28 @@ public final class InventoryPackets {
                 return;
             }
             if (!container.handleClick(revision, slot, button, action)) {
+                if (container.type() != ContainerType.INVENTORY) {
+                    PacketFactory.sendJavaContainerSetContent(wrapper.user(), inventoryTracker.getInventoryContainer());
+                }
+                PacketFactory.sendJavaContainerSetContent(wrapper.user(), container);
+            }
+        });
+        protocol.registerServerbound(ServerboundPackets26_3.CONTAINER_BUTTON_CLICK, null, wrapper -> {
+            wrapper.cancel();
+            final int containerId = wrapper.read(Types.VAR_INT); // container id
+            final int button = wrapper.read(Types.VAR_INT); // button
+
+            final InventoryTracker inventoryTracker = wrapper.user().get(InventoryTracker.class);
+            if (inventoryTracker.getPendingCloseContainer() != null) {
+                wrapper.cancel();
+                return;
+            }
+            final Container container = inventoryTracker.getContainerServerbound((byte) containerId);
+            if (container == null) {
+                wrapper.cancel();
+                return;
+            }
+            if (!container.handleButtonClick(button)) {
                 if (container.type() != ContainerType.INVENTORY) {
                     PacketFactory.sendJavaContainerSetContent(wrapper.user(), inventoryTracker.getInventoryContainer());
                 }
