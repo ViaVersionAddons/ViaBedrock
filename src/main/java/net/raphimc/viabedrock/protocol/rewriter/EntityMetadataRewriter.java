@@ -365,6 +365,10 @@ public final class EntityMetadataRewriter {
                         final int javaVariant = variant;
                         javaEntityData.add(new EntityData(entity.getJavaEntityDataIndex(EntityDataFields.TYPE), VersionedTypes.V26_4.entityDataTypes().varIntType, javaVariant));
                     }
+                    case FOX -> {
+                        // controller.render.fox.v2 indexes [red, arctic] by query.variant; Java's fox types are red 0 and snow 1.
+                        javaEntityData.add(new EntityData(entity.getJavaEntityDataIndex(EntityDataFields.TYPE), VersionedTypes.V26_4.entityDataTypes().varIntType, variant == 1 ? 1 : 0));
+                    }
                     case PARROT -> { // TODO: Test when I can
                         final int javaVariant = variant;
                         javaEntityData.add(new EntityData(entity.getJavaEntityDataIndex(EntityDataFields.VARIANT), VersionedTypes.V26_4.entityDataTypes().varIntType, javaVariant));
