@@ -219,6 +219,11 @@ public final class EntityMetadataRewriter {
                     javaEntityData.add(new EntityData(entity.getJavaEntityDataIndex(EntityDataFields.IS_LYING), VersionedTypes.V26_4.entityDataTypes().booleanType, bedrockFlags.contains(ActorFlags.RESTING)));
                 }
 
+                if (entity.javaType().is(EntityTypes26_4.VEX)) {
+                    final byte charging = (byte) (bedrockFlags.contains(ActorFlags.CHARGING) ? 0x01 : 0);
+                    javaEntityData.add(new EntityData(entity.getJavaEntityDataIndex(EntityDataFields.FLAGS), VersionedTypes.V26_4.entityDataTypes().byteType, charging));
+                }
+
                 if (entity.javaType().is(EntityTypes26_4.BLAZE)) {
                     final byte onFire = (byte) (bedrockFlags.contains(ActorFlags.CHARGED) ? 0x01 : 0);
                     javaEntityData.add(new EntityData(entity.getJavaEntityDataIndex(EntityDataFields.FLAGS), VersionedTypes.V26_4.entityDataTypes().byteType, onFire));
