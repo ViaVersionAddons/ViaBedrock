@@ -23,6 +23,9 @@ import com.viaversion.viaversion.api.protocol.Protocol;
 import com.viaversion.viaversion.api.protocol.version.ProtocolVersion;
 import com.viaversion.viaversion.libs.mcstructs.text.serializer.TextComponentCodec;
 import com.viaversion.viaversion.protocols.v26_3to26_4.Protocol26_3To26_4;
+import net.raphimc.viabedrock.protocol.data.enums.bedrock.generated.CurrentCmdVersion;
+
+import java.util.Locale;
 
 public final class ProtocolConstants {
 
@@ -37,7 +40,8 @@ public final class ProtocolConstants {
     public static final int BEDROCK_RAKNET_PROTOCOL_VERSION = 11;
     public static final int BEDROCK_DEFAULT_PORT = 19132;
     public static final int BEDROCK_NETHERNET_LAN_DEFAULT_PORT = 7551;
-    public static final String BEDROCK_COMMAND_VERSION = "latest";
+    // Retail resolves the Latest alias to its canonical wire name.
+    public static final String BEDROCK_COMMAND_VERSION = CurrentCmdVersion.getByValue(CurrentCmdVersion.Latest.getValue()).name().toLowerCase(Locale.ROOT);
     public static final byte BEDROCK_REQUEST_CHUNK_RADIUS_MAX_RADIUS = 28;
 
     public static final int LAST_BLOCK_ITEM_ID = 255;
