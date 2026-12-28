@@ -60,7 +60,7 @@ public class CompressionCodec extends ByteToMessageCodec<ByteBuf> {
         }
 
         final int inputSize = in.readableBytes();
-        if (inputSize < this.threshold || this.preferredCompressionAlgorithm instanceof NoopCompression) {
+        if (this.threshold == 0 || inputSize < this.threshold || this.preferredCompressionAlgorithm instanceof NoopCompression) {
             out.writeByte(PacketCompressionAlgorithm.None.getValue());
             out.writeBytes(in);
         } else {
