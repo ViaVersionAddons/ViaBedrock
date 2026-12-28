@@ -20,6 +20,7 @@ package net.raphimc.viabedrock.api.model.entity;
 import com.viaversion.viaversion.api.connection.UserConnection;
 import com.viaversion.viaversion.api.minecraft.entities.EntityTypes26_4;
 import com.viaversion.viaversion.api.minecraft.entitydata.EntityData;
+import com.viaversion.viaversion.api.minecraft.item.StructuredItem;
 import com.viaversion.viaversion.api.protocol.packet.PacketWrapper;
 import com.viaversion.viaversion.api.type.Types;
 import com.viaversion.viaversion.api.type.types.version.VersionedTypes;
@@ -28,10 +29,12 @@ import net.raphimc.viabedrock.ViaBedrock;
 import net.raphimc.viabedrock.api.util.EnumUtil;
 import net.raphimc.viabedrock.protocol.BedrockProtocol;
 import net.raphimc.viabedrock.protocol.ClientboundBedrockPackets;
+import net.raphimc.viabedrock.protocol.data.ProtocolConstants;
 import net.raphimc.viabedrock.protocol.data.enums.bedrock.ActorDataIds;
 import net.raphimc.viabedrock.protocol.data.enums.bedrock.ActorFlags;
 import net.raphimc.viabedrock.protocol.data.enums.bedrock.generated.DataItemType;
 import net.raphimc.viabedrock.protocol.data.enums.java.generated.BossEventOperationType;
+import net.raphimc.viabedrock.protocol.data.enums.java.generated.EquipmentSlot;
 import net.raphimc.viabedrock.protocol.model.EntityProperties;
 import net.raphimc.viabedrock.protocol.model.Position3f;
 import net.raphimc.viabedrock.protocol.rewriter.EntityMetadataRewriter;
@@ -106,6 +109,7 @@ public class Entity {
     }
 
     public final void updateEntityData(final EntityData[] entityData, final List<EntityData> javaEntityData) {
+        final boolean wasSaddled = this.isSaddled();
         for (EntityData data : entityData) {
             final ActorDataIds dataId = ActorDataIds.getByValue(data.id());
             if (dataId == null) {
@@ -122,6 +126,16 @@ public class Entity {
                 // TODO: Log warning when entity data translation is fully implemented
                 // ViaBedrock.getPlatform().getLogger().log(Level.WARNING, "Received unknown entity data: " + dataId + " for entity type: " + this.type);
             }
+        }
+        final boolean saddled = this.isSaddled();
+        if (saddled != wasSaddled) {
+            final PacketWrapper equipment = PacketWrapper.create(ClientboundPackets26_4.SET_EQUIPMENT, this.user);
+            equipment.write(Types.VAR_INT, this.javaId); // entity id
+            equipment.write(Types.BYTE, (byte) EquipmentSlot.SADDLE.ordinal()); // slot
+            equipment.write(VersionedTypes.V26_4.item, saddled
+                    ? new StructuredItem(BedrockProtocol.MAPPINGS.getJavaItems().get("minecraft:saddle"), 1, ProtocolConstants.createStructuredDataContainer())
+                    : StructuredItem.empty());
+            equipment.send(BedrockProtocol.class);
         }
         this.onEntityDataChanged();
     }
@@ -268,6 +282,11 @@ public class Entity {
     }
 
     protected void onEntityDataChanged() {
+    }
+
+    private boolean isSaddled() {
+        final boolean horse = this.javaType != null && this.javaType.isOrHasParent(EntityTypes26_4.ABSTRACT_HORSE) && !this.javaType.isOrHasParent(EntityTypes26_4.LLAMA);
+        return (this.javaType == EntityTypes26_4.STRIDER || horse) && this.entityFlags().contains(ActorFlags.SADDLED);
     }
 
 }

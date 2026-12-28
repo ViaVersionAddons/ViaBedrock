@@ -601,7 +601,8 @@ public final class EntityPackets {
             final EntityEffect effect = new EntityEffect(bedrockIdentifier, amplifier, duration, showParticles, ambient);
             switch (event) {
                 case Invalid -> wrapper.cancel();
-                case Add, Update -> livingEntity.updateEffect(effect, wrapper);
+                case Add -> livingEntity.updateEffect(effect, wrapper, true);
+                case Update -> livingEntity.updateEffect(effect, wrapper, false);
                 case Remove -> {
                     wrapper.setPacketType(ClientboundPackets26_4.REMOVE_MOB_EFFECT);
                     livingEntity.removeEffect(bedrockIdentifier, wrapper);
