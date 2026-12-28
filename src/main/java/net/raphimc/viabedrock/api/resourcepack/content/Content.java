@@ -19,47 +19,67 @@ package net.raphimc.viabedrock.api.resourcepack.content;
 
 import com.viaversion.viaversion.libs.gson.JsonObject;
 import com.viaversion.viaversion.util.GsonUtil;
+import net.pistonmaster.cubeconverter.image.PackImage;
+import net.pistonmaster.cubeconverter.io.BedrockPackIO;
+import net.pistonmaster.cubeconverter.resource.LanguageFile;
+import net.pistonmaster.cubeconverter.resource.PackFiles;
+import net.pistonmaster.cubeconverter.resource.PackJson;
+import net.pistonmaster.cubeconverter.resource.PackResources;
+import net.pistonmaster.cubeconverter.resource.TextureSet;
 import net.raphimc.viabedrock.api.util.JsonUtil;
 
-import javax.imageio.ImageIO;
 import java.awt.image.BufferedImage;
-import java.io.ByteArrayInputStream;
-import java.io.ByteArrayOutputStream;
 import java.io.IOException;
 import java.io.UncheckedIOException;
 import java.nio.charset.StandardCharsets;
 import java.util.*;
-import java.util.stream.Collectors;
-import java.util.zip.Deflater;
-import java.util.zip.ZipEntry;
-import java.util.zip.ZipOutputStream;
+import java.util.concurrent.ConcurrentHashMap;
 
-public abstract class Content {
+public class Content implements PackFiles<byte[]> {
 
-    private final Map<String, Map<String, String>> langCache = new HashMap<>();
+    private final Map<String, Map<String, String>> langCache = new ConcurrentHashMap<>();
 
-    public abstract List<String> getFilesShallow(final String path, final String extension);
+    private final PackFiles<byte[]> files;
 
-    public abstract List<String> getFilesDeep(final String path, final String extension);
-
-    public String getFullPath(final String shortNamePath, final String... extensions) {
-        if (this.contains(shortNamePath)) {
-            return shortNamePath;
-        }
-        for (String extension : extensions) {
-            final String path = shortNamePath + "." + extension;
-            if (this.contains(path)) {
-                return path;
-            }
-        }
-        return null;
+    public Content(final PackFiles<byte[]> files) {
+        this.files = files;
     }
 
-    public abstract boolean contains(final String path);
+    public static Content of(final PackFiles<byte[]> files) {
+        return files instanceof Content content ? content : new Content(files);
+    }
 
-    public abstract byte[] get(final String path);
+    @Override
+    public Content source() {
+        final PackFiles<byte[]> source = this.files.source();
+        return source == this.files ? this : of(source);
+    }
 
-    public abstract boolean put(final String path, final byte[] data);
+    @Override
+    public String selectedSubpack() {
+        return this.files.selectedSubpack();
+    }
+
+    @Override
+    public List<String> files() {
+        return this.files.files();
+    }
+
+    @Override
+    public boolean contains(final String path) {
+        return this.files.contains(path);
+    }
+
+    @Override
+    public byte[] get(final String path) {
+        return this.files.get(path);
+    }
+
+    @Override
+    public boolean put(final String path, final byte[] data) {
+        this.langCache.remove(path);
+        return this.files.put(path, data);
+    }
 
     public String getString(final String path) {
         final byte[] bytes = this.get(path);
@@ -74,39 +94,16 @@ public abstract class Content {
         return this.put(path, string.getBytes(StandardCharsets.UTF_8));
     }
 
-    public List<String> getLines(final String path) {
-        final String string = this.getString(path);
-        if (string == null) {
-            return null;
-        }
-
-        return List.of(string.split("\\n"));
-    }
-
-    public boolean putLines(final String path, final List<String> lines) {
-        return this.putString(path, String.join("\\n", lines));
-    }
-
     public Map<String, String> getLang(final String path) {
-        return this.langCache.computeIfAbsent(path, k -> {
-            final List<String> lines = this.getLines(k);
-            return Collections.unmodifiableMap(lines.stream()
-                .filter(line -> !line.startsWith("##"))
-                .filter(line -> line.contains("="))
-                .map(line -> line.contains("##") ? line.substring(0, line.indexOf("##")) : line)
-                .map(String::trim)
-                .map(line -> line.split("=", 2))
-                .collect(Collectors.toMap(parts -> parts[0], parts -> parts[1], (o, n) -> n)));
+        return this.langCache.computeIfAbsent(path, key -> {
+            final byte[] input = this.get(key);
+            return input == null ? Map.of() : LanguageFile.parse(input).translations();
         });
     }
 
     public JsonObject getJson(final String path) {
-        final String string = this.getString(path);
-        if (string == null) {
-            return null;
-        }
-
-        return GsonUtil.getGson().fromJson(string.trim(), JsonObject.class);
+        final byte[] bytes = this.get(path);
+        return bytes == null ? null : PackJson.object(bytes);
     }
 
     public JsonObject getSortedJson(final String path) {
@@ -117,8 +114,33 @@ public abstract class Content {
         return this.putString(path, GsonUtil.getGson().toJson(json));
     }
 
+    /** The classic pipeline uses only the color channel of the winning texture set. */
+    public static LazyImage textureSetColor(final PackResources resources, final String path) {
+        final TextureSet.Resolved set = resources.textureSet(path);
+        if (set == null) {
+            return null;
+        }
+        try {
+            final BufferedImage color = PackImage.materialColor(set, Runtime.getRuntime().maxMemory() / Integer.BYTES);
+            return new LazyImage(PackImage.png(color), "png");
+        } catch (final IOException | IllegalArgumentException invalidMaterial) {
+            return null;
+        }
+    }
+
+    public LazyImage readableImage(final String path) {
+        try {
+            final LazyImage image = this.getImage(path);
+            // PNG export preserves the original bytes, so it cannot validate the image for us.
+            return image != null && image.getImage() != null ? image : null;
+        } catch (final IllegalArgumentException | UncheckedIOException invalidImage) {
+            return null;
+        }
+    }
+
     public LazyImage getShortnameImage(final String path) {
-        return this.getImage(this.getFullPath(path, "png", "jpg"));
+        final String fullPath = this.resolveTexture(path);
+        return fullPath == null ? null : this.getImage(fullPath);
     }
 
     public LazyImage getImage(final String path) {
@@ -127,13 +149,8 @@ public abstract class Content {
             return null;
         }
 
-        final boolean isPng = bytes.length > 8 && bytes[0] == (byte) 0x89 && bytes[1] == (byte) 0x50 && bytes[2] == (byte) 0x4E && bytes[3] == (byte) 0x47 && bytes[4] == (byte) 0x0D && bytes[5] == (byte) 0x0A && bytes[6] == (byte) 0x1A && bytes[7] == (byte) 0x0A;
-        final boolean isJpg = bytes.length > 2 && bytes[0] == (byte) 0xFF && bytes[1] == (byte) 0xD8 && bytes[2] == (byte) 0xFF;
-        if (!isPng && !isJpg) {
-            return null;
-        }
-
-        return new LazyImage(bytes, isPng ? "png" : "jpg");
+        final String format = PackImage.format(path, bytes);
+        return format == null ? null : new LazyImage(bytes, format);
     }
 
     public boolean putPngImage(final String path, final LazyImage image) {
@@ -141,17 +158,15 @@ public abstract class Content {
     }
 
     public boolean putPngImage(final String path, final BufferedImage image) {
-        final ByteArrayOutputStream baos = new ByteArrayOutputStream();
         try {
-            ImageIO.write(image, "png", baos);
+            return this.put(path, PackImage.png(image));
         } catch (final IOException e) {
             throw new UncheckedIOException(e);
         }
-        return this.put(path, baos.toByteArray());
     }
 
     public void putAll(final Content content) {
-        for (String path : content.getFilesDeep("", "")) {
+        for (String path : content.files()) {
             this.copyFrom(content, path, path);
         }
     }
@@ -161,40 +176,23 @@ public abstract class Content {
     }
 
     public byte[] toZip() throws IOException {
-        final ByteArrayOutputStream baos = new ByteArrayOutputStream(4 * 1024 * 1024);
-        final ZipOutputStream zipOutputStream = new ZipOutputStream(baos);
-        zipOutputStream.setLevel(Deflater.BEST_SPEED);
-        for (String path : this.getFilesDeep("", "")) {
-            final ZipEntry entry = new ZipEntry(path);
-            entry.setTime(0L);
-            zipOutputStream.putNextEntry(entry);
-            zipOutputStream.write(this.get(path));
-            zipOutputStream.closeEntry();
-        }
-        zipOutputStream.close();
-        return baos.toByteArray();
+        return BedrockPackIO.write(this);
     }
 
     public static class LazyImage {
 
-        private final byte[] bytes;
-        private final String format;
-        private BufferedImage image;
+        private final PackImage image;
 
         public LazyImage(final byte[] bytes, final String format) {
-            this.bytes = bytes;
-            this.format = format;
+            this.image = new PackImage(bytes, format, Runtime.getRuntime().maxMemory() / Integer.BYTES);
         }
 
         public BufferedImage getImage() {
-            if (this.image == null) {
-                try {
-                    this.image = ImageIO.read(new ByteArrayInputStream(this.bytes));
-                } catch (final IOException e) {
-                    throw new RuntimeException(e);
-                }
+            try {
+                return this.image.image();
+            } catch (final IOException e) {
+                throw new UncheckedIOException(e);
             }
-            return this.image;
         }
 
         public byte[] getPngBytes() {
@@ -202,17 +200,10 @@ public abstract class Content {
         }
 
         public byte[] getPngBytes(final boolean forceWrite) {
-            if (this.format.equals("png") && !forceWrite) {
-                return this.bytes;
-            } else {
-                final BufferedImage image = this.getImage();
-                final ByteArrayOutputStream baos = new ByteArrayOutputStream();
-                try {
-                    ImageIO.write(image, "png", baos);
-                } catch (final IOException e) {
-                    throw new RuntimeException(e);
-                }
-                return baos.toByteArray();
+            try {
+                return this.image.png(forceWrite);
+            } catch (final IOException e) {
+                throw new UncheckedIOException(e);
             }
         }
 

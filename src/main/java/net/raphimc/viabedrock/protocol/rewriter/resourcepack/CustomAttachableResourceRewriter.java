@@ -18,19 +18,12 @@
 package net.raphimc.viabedrock.protocol.rewriter.resourcepack;
 
 import com.viaversion.viaversion.api.minecraft.item.data.ItemModel;
-import com.viaversion.viaversion.libs.gson.JsonArray;
-import com.viaversion.viaversion.libs.gson.JsonObject;
 import com.viaversion.viaversion.util.Key;
-import net.pistonmaster.cubeconverter.converter.ItemExportOptions;
-import net.pistonmaster.cubeconverter.model.impl.bedrock.BedrockGeometryModel;
-import net.pistonmaster.cubeconverter.model.impl.java.JavaItemModel;
-import net.raphimc.viabedrock.api.resourcepack.ResourcePack;
+import net.pistonmaster.cubeconverter.data.bedrock.BedrockAttachableData;
 import net.raphimc.viabedrock.api.resourcepack.content.Content;
-import net.raphimc.viabedrock.api.resourcepack.definition.AttachableDefinitions;
 import net.raphimc.viabedrock.api.util.StringUtil;
 import net.raphimc.viabedrock.protocol.storage.ResourcePackStorage;
 
-import java.util.Map;
 import java.util.function.Consumer;
 import java.util.function.Supplier;
 
@@ -48,59 +41,18 @@ public class CustomAttachableResourceRewriter extends ItemModelResourceRewriter 
 
     @Override
     public void submitTasks(final ResourcePackStorage resourcePackStorage, final Consumer<Supplier<Content>> submitter) {
-        for (AttachableDefinitions.AttachableDefinition attachableDefinition : resourcePackStorage.getAttachables().attachables().values()) {
+        for (BedrockAttachableData attachableDefinition : resourcePackStorage.resources().attachables().values()) {
             submitter.accept(() -> this.handleAttachableDefinition(resourcePackStorage, attachableDefinition));
         }
     }
 
-    private Content handleAttachableDefinition(final ResourcePackStorage resourcePackStorage, final AttachableDefinitions.AttachableDefinition attachableDefinition) {
+    private Content handleAttachableDefinition(final ResourcePackStorage resourcePackStorage, final BedrockAttachableData attachableDefinition) {
         final ItemModelContent javaContent = new ItemModelContent(attachableDefinition.identifier());
-        final var resources = attachableDefinition.attachableData().resources();
-        for (String bedrockPath : resources.textures().values()) {
-            for (ResourcePack pack : resourcePackStorage.getPackStackTopToBottom()) {
-                final Content.LazyImage texture = pack.content().getShortnameImage(bedrockPath);
-                if (texture != null) {
-                    javaContent.putPngImage("assets/viabedrock/textures/" + this.getJavaTexturePath(bedrockPath) + ".png", texture);
-                    break;
-                }
+        for (final var resolved : resourcePackStorage.resources().matchingModels(attachableDefinition)) {
+            final String modelKey = resolved.binding().geometry();
+            if (javaContent.putGeometry(resourcePackStorage, modelKey, resolved, true) != null) {
+                resourcePackStorage.getConverterData().put("ca_" + attachableDefinition.identifier() + '_' + modelKey, true);
             }
-        }
-        for (Map.Entry<String, String> modelEntry : resources.geometries().entrySet()) {
-            final BedrockGeometryModel bedrockGeometry = resourcePackStorage.getModels().getEntityModel(modelEntry.getValue());
-            if (bedrockGeometry == null) {
-                continue;
-            }
-            if (!resources.textures().containsKey(modelEntry.getKey())) {
-                continue;
-            }
-
-            final String javaTexturePath = this.getJavaTexturePath(resources.textures().get(modelEntry.getKey()));
-            final JavaItemModel itemModelData = bedrockGeometry.toJavaItemModel("viabedrock:" + javaTexturePath, ItemExportOptions.MODERN);
-            final JsonObject itemModel = itemModelData.toJson();
-
-            final JsonObject display = new JsonObject();
-            final JsonArray scaling = new JsonArray();
-            scaling.add(itemModelData.scale());
-            scaling.add(itemModelData.scale());
-            scaling.add(itemModelData.scale());
-
-            final JsonObject value = new JsonObject();
-            value.add("scale", scaling);
-
-            display.add("firstperson_righthand", value);
-            display.add("firstperson_lefthand", value);
-            display.add("thirdperson_righthand", value);
-            display.add("thirdperson_lefthand", value);
-            display.add("head", value);
-            display.add("gui", value);
-            display.add("ground", value);
-            display.add("fixed", value);
-
-            itemModel.add("display", display);
-
-            final String modelKey = attachableDefinition.identifier() + "_" + modelEntry.getKey();
-            javaContent.putModel(modelKey, itemModel);
-            resourcePackStorage.getConverterData().put("ca_" + attachableDefinition.identifier() + '_' + modelKey, true);
         }
         javaContent.generateItemDefinition();
         return javaContent;

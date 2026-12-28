@@ -20,12 +20,19 @@ package net.raphimc.viabedrock.protocol.rewriter.resourcepack;
 import com.viaversion.viaversion.api.minecraft.item.data.CustomModelData1_21_4;
 import com.viaversion.viaversion.libs.gson.JsonArray;
 import com.viaversion.viaversion.libs.gson.JsonObject;
+import net.pistonmaster.cubeconverter.converter.ItemExportOptions;
+import net.pistonmaster.cubeconverter.model.impl.java.JavaItemModel;
+import net.pistonmaster.cubeconverter.resource.PackResources;
+import net.raphimc.viabedrock.api.resourcepack.content.Content;
 import net.raphimc.viabedrock.api.resourcepack.content.InMemoryContent;
 import net.raphimc.viabedrock.api.util.StringUtil;
 import net.raphimc.viabedrock.protocol.rewriter.ResourcePackRewriter;
+import net.raphimc.viabedrock.protocol.storage.ResourcePackStorage;
 
 import java.util.HashMap;
+import java.util.HashSet;
 import java.util.Map;
+import java.util.Set;
 
 public abstract class ItemModelResourceRewriter implements ResourcePackRewriter.Rewriter {
 
@@ -46,10 +53,41 @@ public abstract class ItemModelResourceRewriter implements ResourcePackRewriter.
     protected class ItemModelContent extends InMemoryContent {
 
         private final Map<String, String> modelDefinitions = new HashMap<>();
+        private final Set<String> exportedTextures = new HashSet<>();
         private final String itemPath;
 
         protected ItemModelContent(final String itemName) {
             this.itemPath = ItemModelResourceRewriter.this.subFolder + '/' + StringUtil.makeIdentifierValueSafe(itemName);
+        }
+
+        protected boolean copyTexture(final ResourcePackStorage storage, final String path) {
+            if (this.exportedTextures.contains(path)) {
+                return true;
+            }
+            final Content.LazyImage texture = storage.texture(path);
+            if (texture == null) {
+                return false;
+            }
+            this.putPngImage("assets/viabedrock/textures/" + ItemModelResourceRewriter.this.getJavaTexturePath(path) + ".png", texture);
+            this.exportedTextures.add(path);
+            return true;
+        }
+
+        protected JavaItemModel putGeometry(final ResourcePackStorage storage, final String key, final PackResources.BoundModel binding, final boolean applyDisplayScale) {
+            final JavaItemModel model;
+            final JsonObject json;
+            try {
+                model = binding.model().toJavaItemModel("viabedrock:" + ItemModelResourceRewriter.this.getJavaTexturePath(binding.texture()), ItemExportOptions.MODERN);
+                json = applyDisplayScale ? model.toJsonWithDisplayScale() : model.toJson();
+            } catch (final IllegalArgumentException invalidGeometry) {
+                // A single variant can exceed the range of Java model coordinates.
+                return null;
+            }
+            if (!Float.isFinite(model.scale()) || json.getAsJsonArray("elements").isEmpty() || !this.copyTexture(storage, binding.texture())) {
+                return null;
+            }
+            this.putModel(key, json);
+            return model;
         }
 
         protected void putModel(final String name, final JsonObject json) {
@@ -59,6 +97,9 @@ public abstract class ItemModelResourceRewriter implements ResourcePackRewriter.
         }
 
         protected void generateItemDefinition() {
+            if (this.modelDefinitions.isEmpty()) {
+                return;
+            }
             final JsonArray modelCases = new JsonArray();
             for (Map.Entry<String, String> modelDefinition : this.modelDefinitions.entrySet()) {
                 final JsonObject model = new JsonObject();

@@ -17,6 +17,7 @@
  */
 package net.raphimc.viabedrock.protocol.provider.impl;
 
+import net.pistonmaster.cubeconverter.resource.PackManifest;
 import net.raphimc.viabedrock.ViaBedrock;
 import net.raphimc.viabedrock.api.resourcepack.ResourcePack;
 import net.raphimc.viabedrock.api.resourcepack.content.ZipContent;
@@ -29,12 +30,12 @@ import java.nio.file.Path;
 public class DiskResourcePackProvider extends ResourcePackProvider {
 
     @Override
-    public boolean has(final ResourcePack.Key key) {
+    public boolean has(final PackManifest.Id key) {
         return Files.isRegularFile(this.getPath(key));
     }
 
     @Override
-    public ResourcePack load(final ResourcePack.Key key) throws IOException {
+    public ResourcePack load(final PackManifest.Id key) throws IOException {
         if (!this.has(key)) {
             throw new IOException("Resource pack not found");
         }
@@ -46,7 +47,7 @@ public class DiskResourcePackProvider extends ResourcePackProvider {
         Files.write(this.getPath(resourcePack.key()), resourcePack.content().toZip());
     }
 
-    private Path getPath(final ResourcePack.Key key) {
+    private Path getPath(final PackManifest.Id key) {
         final Path basePath = ViaBedrock.getPlatform().getServerPacksFolder().toPath();
         final Path resolvedPath = basePath.resolve(key.toString() + ".mcpack").normalize();
         if (!resolvedPath.startsWith(basePath)) {

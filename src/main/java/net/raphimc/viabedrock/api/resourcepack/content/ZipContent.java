@@ -17,19 +17,23 @@
  */
 package net.raphimc.viabedrock.api.resourcepack.content;
 
-import java.io.ByteArrayInputStream;
+import net.pistonmaster.cubeconverter.io.PackArchive;
+
 import java.io.IOException;
-import java.util.zip.ZipEntry;
-import java.util.zip.ZipInputStream;
 
 public class ZipContent extends InMemoryContent {
 
+    private static final long MAX_EXPANDED_BYTES = 1L << 30;
+
     public ZipContent(final byte[] zipData) throws IOException {
-        final ZipInputStream zipInputStream = new ZipInputStream(new ByteArrayInputStream(zipData));
-        ZipEntry zipEntry;
-        while ((zipEntry = zipInputStream.getNextEntry()) != null) {
-            if (!zipEntry.isDirectory()) {
-                this.content.put(zipEntry.getName(), zipInputStream.readAllBytes());
+        this(zipData, MAX_EXPANDED_BYTES);
+    }
+
+    ZipContent(final byte[] zipData, final long maxExpandedBytes) throws IOException {
+        try (var archive = new PackArchive(zipData, maxExpandedBytes)) {
+            final var files = archive.materialize();
+            for (final String path : files.files()) {
+                this.content.put(path, files.get(path));
             }
         }
     }

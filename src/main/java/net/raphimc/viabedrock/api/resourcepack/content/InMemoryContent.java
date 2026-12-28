@@ -17,38 +17,22 @@
  */
 package net.raphimc.viabedrock.api.resourcepack.content;
 
+import net.pistonmaster.cubeconverter.resource.PackFiles;
+
 import java.util.HashMap;
-import java.util.List;
 import java.util.Map;
-import java.util.stream.Collectors;
 
 public class InMemoryContent extends Content {
 
-    protected final Map<String, byte[]> content = new HashMap<>();
+    protected final Map<String, byte[]> content;
 
-    @Override
-    public List<String> getFilesShallow(final String path, final String extension) {
-        return this.content.keySet().stream().filter(file -> file.startsWith(path) && !file.substring(path.length()).contains("/") && file.endsWith(extension)).collect(Collectors.toList());
+    public InMemoryContent() {
+        this(new HashMap<>());
     }
 
-    @Override
-    public List<String> getFilesDeep(final String path, final String extension) {
-        return this.content.keySet().stream().filter(file -> file.startsWith(path) && file.endsWith(extension)).collect(Collectors.toList());
-    }
-
-    @Override
-    public boolean contains(final String path) {
-        return this.content.containsKey(path);
-    }
-
-    @Override
-    public byte[] get(final String path) {
-        return this.content.get(path);
-    }
-
-    @Override
-    public boolean put(final String path, final byte[] data) {
-        return this.content.put(path, data) != null;
+    private InMemoryContent(final Map<String, byte[]> content) {
+        super(PackFiles.of(content));
+        this.content = content;
     }
 
     public int size() {

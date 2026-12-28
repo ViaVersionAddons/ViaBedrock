@@ -28,11 +28,11 @@ import com.viaversion.viaversion.api.type.Types;
 import com.viaversion.viaversion.api.type.types.version.VersionedTypes;
 import com.viaversion.viaversion.protocols.v26_3to26_4.packet.ClientboundPackets26_4;
 import com.viaversion.viaversion.util.Key;
+import net.pistonmaster.cubeconverter.resource.LanguageTable;
+import net.pistonmaster.cubeconverter.resource.SoundEvents;
 import net.raphimc.viabedrock.ViaBedrock;
 import net.raphimc.viabedrock.api.model.BlockState;
 import net.raphimc.viabedrock.api.model.entity.Entity;
-import net.raphimc.viabedrock.api.resourcepack.definition.SoundDefinitions;
-import net.raphimc.viabedrock.api.resourcepack.definition.TextDefinitions;
 import net.raphimc.viabedrock.api.util.MathUtil;
 import net.raphimc.viabedrock.api.util.PacketFactory;
 import net.raphimc.viabedrock.api.util.TextUtil;
@@ -214,7 +214,7 @@ public final class WorldEffectPackets {
             wrapper.read(BedrockTypes.OPTIONAL_POSITION_3F); // fire at position
 
             final boolean globalSound = isGlobal || Float.isNaN(position.x()) || Float.isNaN(position.y()) || Float.isNaN(position.z());
-            final SoundDefinitions.ConfiguredSound configuredSound;
+            final SoundEvents.Sound configuredSound;
             switch (soundEvent) {
                 case "record.null" -> {
                     wrapper.setPacketType(ClientboundPackets26_4.STOP_SOUND);
@@ -227,7 +227,7 @@ public final class WorldEffectPackets {
                     final String noteBlockSound = BedrockProtocol.MAPPINGS.getBedrockNoteBlockInstrumentSounds().get(noteBlockInstrument);
                     final int key = data & 0xFF;
                     final float pitch = (float) Math.pow(2D, (double) (key - 12) / 12);
-                    configuredSound = new SoundDefinitions.ConfiguredSound(noteBlockSound, 1F, 1F, pitch, pitch);
+                    configuredSound = new SoundEvents.Sound(noteBlockSound, 1F, 1F, pitch, pitch);
                 }
                 case "place" -> {
                     // TODO: Mixin in VFP and a setting, Block place sounds are sent by the server
@@ -255,9 +255,9 @@ public final class WorldEffectPackets {
                     }
                 }
             }
-            final BedrockMappingData.JavaSound javaSound = BedrockProtocol.MAPPINGS.getBedrockToJavaSounds().get(configuredSound.sound());
+            final BedrockMappingData.JavaSound javaSound = BedrockProtocol.MAPPINGS.getBedrockToJavaSounds().get(configuredSound.name());
             if (javaSound == null) {
-                ViaBedrock.getPlatform().getLogger().log(Level.WARNING, "Unknown bedrock sound: " + configuredSound.sound());
+                ViaBedrock.getPlatform().getLogger().log(Level.WARNING, "Unknown bedrock sound: " + configuredSound.name());
                 wrapper.cancel();
                 return;
             }
@@ -267,8 +267,8 @@ public final class WorldEffectPackets {
             wrapper.write(Types.INT, (int) (position.x() * 8F)); // x
             wrapper.write(Types.INT, (int) (position.y() * 8F)); // y
             wrapper.write(Types.INT, (int) (position.z() * 8F)); // z
-            wrapper.write(Types.FLOAT, globalSound ? Integer.MAX_VALUE : MathUtil.randomFloatInclusive(configuredSound.minVolume(), configuredSound.maxVolume())); // volume
-            wrapper.write(Types.FLOAT, MathUtil.randomFloatInclusive(configuredSound.minPitch(), configuredSound.maxPitch())); // pitch
+            wrapper.write(Types.FLOAT, globalSound ? Integer.MAX_VALUE : MathUtil.randomFloatInclusive(configuredSound.volume().min(), configuredSound.volume().max())); // volume
+            wrapper.write(Types.FLOAT, MathUtil.randomFloatInclusive(configuredSound.pitch().min(), configuredSound.pitch().max())); // pitch
             wrapper.write(Types.LONG, ThreadLocalRandom.current().nextLong()); // seed
         });
         protocol.registerClientbound(ClientboundBedrockPackets.LEVEL_EVENT, ClientboundPackets26_4.LEVEL_EVENT, wrapper -> {
@@ -615,7 +615,7 @@ public final class WorldEffectPackets {
                 }
                 case SleepingPlayers -> {
                     wrapper.setPacketType(ClientboundPackets26_4.SYSTEM_CHAT);
-                    final TextDefinitions textDefinitions = wrapper.user().get(ResourcePackStorage.class).getTexts();
+                    final LanguageTable textDefinitions = wrapper.user().get(ResourcePackStorage.class).getTexts();
                     if (data.getInt("ableToSleep") != 0) {
                         final int playerCount = data.getInt("overworldPlayerCount");
                         final int sleepingPlayerCount = data.getInt("sleepingPlayerCount");
@@ -727,16 +727,16 @@ public final class WorldEffectPackets {
         });
     }
 
-    private static SoundDefinitions.ConfiguredSound tryFindSound(final UserConnection user, final String soundEvent, final int data, final String entityIdentifier, final boolean isBabyMob) {
-        final Map<String, SoundDefinitions.ConfiguredSound> soundEvents = BedrockProtocol.MAPPINGS.getBedrockLevelSoundEvents().get(soundEvent);
+    private static SoundEvents.Sound tryFindSound(final UserConnection user, final String soundEvent, final int data, final String entityIdentifier, final boolean isBabyMob) {
+        final Map<String, SoundEvents.Sound> soundEvents = BedrockProtocol.MAPPINGS.getBedrockLevelSoundEvents().get(soundEvent);
         if (soundEvents == null) {
             return null;
         }
-        SoundDefinitions.ConfiguredSound configuredSound = null;
+        SoundEvents.Sound configuredSound = null;
         if (!entityIdentifier.isEmpty()) { // entity specific sound
             configuredSound = soundEvents.get(Key.namespaced(entityIdentifier));
             if (isBabyMob && configuredSound != null) {
-                configuredSound = new SoundDefinitions.ConfiguredSound(configuredSound.sound(), configuredSound.minVolume(), configuredSound.maxVolume(), configuredSound.minPitch() + 0.5F, configuredSound.maxPitch() + 0.5F);
+                configuredSound = new SoundEvents.Sound(configuredSound.name(), configuredSound.volume().min(), configuredSound.volume().max(), configuredSound.pitch().min() + 0.5F, configuredSound.pitch().max() + 0.5F);
             }
         }
         if (configuredSound == null && data != -1) { // block specific sound
