@@ -35,9 +35,6 @@ public final class InventoryTypes {
     public static final Type<ItemStackResponseContainerInfo[]> ITEM_STACK_RESPONSE_CONTAINERS = new ArrayType<>(new ItemStackContainerResponseType(), BedrockTypes.UNSIGNED_VAR_INT);
     public static final Type<ItemStackResponseSlotInfo[]> ITEM_STACK_RESPONSE_SLOTS = new ArrayType<>(new ItemStackSlotResponseType(), BedrockTypes.UNSIGNED_VAR_INT);
 
-    //public static final Type<ItemDescriptor> ITEM_DESCRIPTOR_TYPE = new NetworkItemDescriptorType();
-    //public static final Type<ItemDescriptor[]> ITEM_DESCRIPTORS = new ArrayType<>(ITEM_DESCRIPTOR_TYPE, BedrockTypes.UNSIGNED_VAR_INT);
-
     private InventoryTypes() {
     }
 

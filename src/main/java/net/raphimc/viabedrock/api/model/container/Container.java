@@ -621,9 +621,7 @@ public abstract class Container {
             return false;
         }
 
-        for (int i = 0; i < items.length; i++) {
-            this.setItem(i, items[i]);
-        }
+        System.arraycopy(items, 0, this.items, 0, items.length);
         return true;
     }
 

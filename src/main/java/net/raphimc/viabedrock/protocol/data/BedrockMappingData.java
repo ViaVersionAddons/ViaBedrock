@@ -87,6 +87,7 @@ public class BedrockMappingData extends MappingDataBase {
     private CompoundTag javaRegistries;
     private CompoundTag javaTags;
     private BiMap<String, Integer> javaCommandArgumentTypes;
+    private BiMap<String, Integer> javaSlotDisplays;
 
     // Block states
     private BlockStateUpgrader bedrockBlockStateUpgrader;
@@ -134,6 +135,7 @@ public class BedrockMappingData extends MappingDataBase {
     private BiMap<String, Integer> javaEffects;
     private BiMap<String, Integer> bedrockEffects;
     private Map<String, String> bedrockToJavaEffects;
+    private Map<String, String> javaToBedrockEffects; //TODO: I dont know how bimaps work
 
     // World Effects
     private BiMap<String, Integer> javaSounds;
@@ -567,6 +569,12 @@ public class BedrockMappingData extends MappingDataBase {
                 javaMenus.add(Key.namespaced(menuJson.getAsString()));
             }
 
+            final JsonArray javaSlotDisplaysJson = javaViaMappingJson.getAsJsonArray("slot_displays");
+            this.javaSlotDisplays = HashBiMap.create(javaSlotDisplaysJson.size());
+            for (int i = 0; i < javaSlotDisplaysJson.size(); i++) {
+                this.javaSlotDisplays.put(Key.namespaced(javaSlotDisplaysJson.get(i).getAsString()), i);
+            }
+
             final JsonObject bedrockToJavaContainersJson = this.readJson("custom/container_mappings.json");
             this.bedrockToJavaContainers = new EnumMap<>(ContainerType.class);
             final Set<ContainerType> unmappedContainerTypes = new HashSet<>();
@@ -739,6 +747,10 @@ public class BedrockMappingData extends MappingDataBase {
                     throw new IllegalStateException("Missing bedrock -> java effect mapping for " + bedrockIdentifier);
                 }
             }
+
+            Map<String, String> inverse = new java.util.HashMap<>(bedrockToJavaEffects.size());
+            bedrockToJavaEffects.forEach((k, v) -> inverse.put(v, k));
+            this.javaToBedrockEffects = inverse;
         }
 
         { // World Effects
@@ -1165,6 +1177,16 @@ public class BedrockMappingData extends MappingDataBase {
         return this.bedrockToJavaContainers;
     }
 
+    public int getJavaSlotDisplayId(final String javaIdentifier) {
+        final String namespacedIdentifier = Key.namespaced(javaIdentifier);
+        final Integer javaSlotDisplayId = this.javaSlotDisplays.get(namespacedIdentifier);
+        if (javaSlotDisplayId == null) {
+            throw new IllegalStateException("Unknown java slot display: " + namespacedIdentifier);
+        }
+        return javaSlotDisplayId;
+    }
+
+
     public BiMap<String, Integer> getBedrockEntities() {
         return this.bedrockEntities;
     }
@@ -1203,6 +1225,10 @@ public class BedrockMappingData extends MappingDataBase {
 
     public Map<String, String> getBedrockToJavaEffects() {
         return this.bedrockToJavaEffects;
+    }
+
+    public Map<String, String> getJavaToBedrockEffects() {
+        return this.javaToBedrockEffects;
     }
 
     public BiMap<String, Integer> getJavaSounds() {
