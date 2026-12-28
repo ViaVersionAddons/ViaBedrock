@@ -23,8 +23,14 @@ import java.io.IOException;
 
 public class ZipContent extends InMemoryContent {
 
+    private static final long MAX_EXPANDED_BYTES = 1L << 30;
+
     public ZipContent(final byte[] zipData) throws IOException {
-        try (var archive = new PackArchive(zipData)) {
+        this(zipData, MAX_EXPANDED_BYTES);
+    }
+
+    ZipContent(final byte[] zipData, final long maxExpandedBytes) throws IOException {
+        try (var archive = new PackArchive(zipData, maxExpandedBytes)) {
             final var files = archive.materialize();
             for (final String path : files.files()) {
                 this.content.put(path, files.get(path));
