@@ -30,6 +30,7 @@ import net.lenni0451.mcstructs_bedrock.text.serializer.BedrockComponentSerialize
 import net.lenni0451.mcstructs_bedrock.text.utils.BedrockTranslator;
 import net.raphimc.viabedrock.ViaBedrock;
 import net.raphimc.viabedrock.api.model.entity.Entity;
+import net.raphimc.viabedrock.api.model.scoreboard.MinevilleHud;
 import net.raphimc.viabedrock.api.model.scoreboard.ScoreboardEntry;
 import net.raphimc.viabedrock.api.model.scoreboard.ScoreboardObjective;
 import net.raphimc.viabedrock.api.util.*;
@@ -219,6 +220,15 @@ public final class HudPackets {
                     text = rootComponent.asString();
                 }
 
+                if (text.startsWith("mv;") && wrapper.user().get(ResourcePackStorage.class).getPackStackTopToBottom()
+                        .stream().anyMatch(pack -> pack.content().contains("ui/mineville/hud.json"))) {
+                    text = MinevilleHud.title(text);
+                    if (text == null) {
+                        wrapper.cancel();
+                        return;
+                    }
+                }
+
                 switch (type) {
                     case Clear, Reset -> {
                         wrapper.setPacketType(ClientboundPackets26_4.CLEAR_TITLES);
@@ -275,14 +285,16 @@ public final class HudPackets {
             }
 
             if (!scoreboardTracker.hasObjective(objectiveName)) {
-                scoreboardTracker.addObjective(objectiveName, new ScoreboardObjective(objectiveName, sortOrder));
+                final boolean earth = MinevilleHud.isEarthSidebar(displaySlot, displayName);
+                scoreboardTracker.addObjective(objectiveName, new ScoreboardObjective(objectiveName, sortOrder, earth));
 
                 final PacketWrapper scoreboardObjective = PacketWrapper.create(ClientboundPackets26_4.SET_OBJECTIVE, wrapper.user());
                 scoreboardObjective.write(Types.STRING, objectiveName); // objective name
                 scoreboardObjective.write(Types.BYTE, (byte) ObjectiveAction.ADD.ordinal()); // mode
-                scoreboardObjective.write(Types.TAG, TextUtil.stringToNbt(wrapper.user().get(ResourcePackStorage.class).getTexts().translate(displayName))); // display name
+                scoreboardObjective.write(Types.TAG, TextUtil.stringToNbt(earth ? "§aMineville Earth" : wrapper.user().get(ResourcePackStorage.class).getTexts().translate(displayName))); // display name
                 scoreboardObjective.write(Types.VAR_INT, ObjectiveCriteriaRenderType.INTEGER.ordinal()); // display mode
-                scoreboardObjective.write(Types.BOOLEAN, false); // has number format
+                scoreboardObjective.write(Types.BOOLEAN, earth); // has number format
+                if (earth) scoreboardObjective.write(Types.VAR_INT, 0); // blank: scores only order HUD rows
                 scoreboardObjective.send(BedrockProtocol.class);
             }
         });
@@ -336,8 +348,13 @@ public final class HudPackets {
                 if (existingEntry != null) {
                     existingEntry.key().removeEntry(wrapper.user(), scoreboardId);
                     if (entry != null && objective != null) {
-                        existingEntry.value().setScore(entry.score());
-                        objective.addEntry(wrapper.user(), scoreboardId, existingEntry.value());
+                        // A fake-player row can change text without changing its scoreboard ID.
+                        if (entry.type() == IdentityDefinition_Type.FakePlayer) {
+                            objective.addEntry(wrapper.user(), scoreboardId, entry);
+                        } else {
+                            existingEntry.value().setScore(entry.score());
+                            objective.addEntry(wrapper.user(), scoreboardId, existingEntry.value());
+                        }
                     }
                 } else if (entry != null && objective != null) {
                     final ScoreboardEntry sameTargetEntry = objective.getEntryWithSameTarget(entry);

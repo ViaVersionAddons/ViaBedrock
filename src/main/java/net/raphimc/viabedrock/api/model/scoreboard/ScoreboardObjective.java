@@ -31,9 +31,15 @@ public class ScoreboardObjective {
 
     private final String name;
     private final ObjectiveSortOrder sortOrder;
+    private final boolean minevilleEarth;
     private final Long2ObjectMap<ScoreboardEntry> entries = new Long2ObjectOpenHashMap<>();
 
     public ScoreboardObjective(final String name, final ObjectiveSortOrder sortOrder) {
+        this(name, sortOrder, false);
+    }
+
+    public ScoreboardObjective(final String name, final ObjectiveSortOrder sortOrder, final boolean minevilleEarth) {
+        this.minevilleEarth = minevilleEarth;
         this.name = name;
         this.sortOrder = sortOrder;
     }
@@ -82,9 +88,16 @@ public class ScoreboardObjective {
         this.removeEntry0(user, this.entries.remove(scoreboardId));
     }
 
+    private String visibleName(final ScoreboardEntry entry) {
+        return this.minevilleEarth && entry.type() == IdentityDefinition_Type.FakePlayer
+                ? MinevilleHud.sidebarLine(entry.javaName()) : entry.javaName();
+    }
+
     private void updateEntry0(final UserConnection user, final ScoreboardEntry entry) {
+        final String name = this.visibleName(entry);
+        if (name == null) return;
         final PacketWrapper setScore = PacketWrapper.create(ClientboundPackets26_4.SET_SCORE, user);
-        setScore.write(Types.STRING, entry.javaName()); // player name
+        setScore.write(Types.STRING, name); // player name
         setScore.write(Types.STRING, this.name); // objective name
         setScore.write(Types.VAR_INT, this.sortOrder == ObjectiveSortOrder.Ascending ? -entry.score() : entry.score()); // score
         setScore.write(Types.OPTIONAL_TAG, null); // display name
@@ -93,8 +106,10 @@ public class ScoreboardObjective {
     }
 
     private void removeEntry0(final UserConnection user, final ScoreboardEntry entry) {
+        final String name = this.visibleName(entry);
+        if (name == null) return;
         final PacketWrapper resetScore = PacketWrapper.create(ClientboundPackets26_4.RESET_SCORE, user);
-        resetScore.write(Types.STRING, entry.javaName()); // player name
+        resetScore.write(Types.STRING, name); // player name
         resetScore.write(Types.OPTIONAL_STRING, this.name); // objective name
         resetScore.send(BedrockProtocol.class);
     }
