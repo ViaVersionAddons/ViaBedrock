@@ -27,6 +27,7 @@ import net.raphimc.viabedrock.protocol.BedrockProtocol;
 import net.raphimc.viabedrock.protocol.data.enums.java.EntityEvent;
 import net.raphimc.viabedrock.protocol.data.enums.java.GameEventType;
 import net.raphimc.viabedrock.protocol.model.GameRule;
+import net.raphimc.viabedrock.protocol.packet.WorldPackets;
 
 import java.util.HashMap;
 import java.util.Locale;
@@ -63,6 +64,8 @@ public class GameRulesStorage extends StoredObject {
                         PacketFactory.sendJavaGameEvent(this.user(), GameEventType.IMMEDIATE_RESPAWN, (boolean) gameRule.value() ? 1F : 0F);
                     } else if (gameRule.name().equalsIgnoreCase("doLimitedCrafting")) {
                         PacketFactory.sendJavaGameEvent(this.user(), GameEventType.LIMITED_CRAFTING, (boolean) gameRule.value() ? 1F : 0F);
+                    } else if (gameRule.name().equalsIgnoreCase("doDayLightCycle")) {
+                        WorldPackets.updateDayCycle(this.user(), (boolean) gameRule.value());
                     }
                 }
             }
