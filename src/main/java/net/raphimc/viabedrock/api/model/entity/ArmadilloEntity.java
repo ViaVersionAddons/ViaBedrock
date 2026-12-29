@@ -64,7 +64,7 @@ public class ArmadilloEntity extends MobEntity {
         }
 
         this.bedrockState = state;
-        this.pendingPeek = state.equals("rolled_up_peeking");
+        this.pendingPeek = javaState == SCARED && (this.pendingPeek || state.equals("rolled_up_peeking"));
         this.rollingTicks = javaState == ROLLING ? ROLL_DURATION_TICKS : 0;
         if (this.javaState != javaState) {
             this.javaState = javaState;
