@@ -31,7 +31,6 @@ import com.viaversion.viaversion.api.protocol.remapper.PacketHandler;
 import com.viaversion.viaversion.api.protocol.remapper.PacketHandlers;
 import com.viaversion.viaversion.api.protocol.version.ProtocolVersion;
 import com.viaversion.viaversion.api.type.Types;
-import com.viaversion.viaversion.libs.fastutil.ints.IntIntImmutablePair;
 import com.viaversion.viaversion.protocols.base.ClientboundLoginPackets;
 import com.viaversion.viaversion.protocols.base.v1_7.ClientboundBaseProtocol1_7;
 import com.viaversion.viaversion.protocols.v26_3to26_4.packet.ClientboundConfigurationPackets26_4;
@@ -55,6 +54,7 @@ import net.raphimc.viabedrock.protocol.data.enums.java.GameEventType;
 import net.raphimc.viabedrock.protocol.data.enums.java.Relative;
 import net.raphimc.viabedrock.protocol.data.enums.java.generated.PlayerInfoUpdateAction;
 import net.raphimc.viabedrock.protocol.data.generated.java.Attributes;
+import net.raphimc.viabedrock.protocol.model.DimensionDefinition;
 import net.raphimc.viabedrock.protocol.model.*;
 import net.raphimc.viabedrock.protocol.rewriter.BlockStateRewriter;
 import net.raphimc.viabedrock.protocol.rewriter.ItemRewriter;
@@ -116,6 +116,18 @@ public final class JoinPackets {
             ViaBedrock.getPlatform().getLogger().log(Level.WARNING, "Skipping reconfigure packet as it is not supported by the client. This may cause issues.");
         }
     };
+
+    static DimensionDefinition readDimensionDefinition(final PacketWrapper wrapper) {
+        final int minimumY = wrapper.read(BedrockTypes.VAR_INT);
+        final int heightRange = wrapper.read(BedrockTypes.VAR_INT);
+        wrapper.read(BedrockTypes.VAR_INT); // generator type
+        wrapper.read(BedrockTypes.VAR_INT); // dimension type
+        wrapper.read(BedrockTypes.UUID); // pack id
+        wrapper.read(BedrockTypes.STRING); // default biome
+        final int cloudHeight = wrapper.read(BedrockTypes.VAR_INT);
+        final boolean renderClouds = wrapper.read(Types.BOOLEAN);
+        return new DimensionDefinition(minimumY, heightRange, cloudHeight, renderClouds);
+    }
 
     public static void register(final BedrockProtocol protocol) {
         protocol.registerClientboundTransition(ClientboundBedrockPackets.PLAY_STATUS,
@@ -442,16 +454,9 @@ public final class JoinPackets {
                 final int count = wrapper.read(BedrockTypes.UNSIGNED_VAR_INT); // entry count
                 for (int i = 0; i < count; i++) {
                     final String dimensionIdentifier = wrapper.read(BedrockTypes.STRING); // dimension identifier
-                    final int minimumHeight = wrapper.read(BedrockTypes.VAR_INT); // minimum height
-                    final int maximumHeight = minimumHeight + wrapper.read(BedrockTypes.VAR_INT); // maximum height
-                    wrapper.read(BedrockTypes.VAR_INT); // generator type
-                    wrapper.read(BedrockTypes.VAR_INT); // dimension type
-                    wrapper.read(BedrockTypes.UUID); // pack id
-                    wrapper.read(BedrockTypes.STRING); // default biome
-                    wrapper.read(BedrockTypes.VAR_INT); // cloud height
-                    wrapper.read(Types.BOOLEAN); // render clouds
+                    final DimensionDefinition definition = readDimensionDefinition(wrapper);
                     if (dimensionIdentifier.equals(Dimension.OVERWORLD.getKey())) { // Bedrock client currently only supports overworld
-                        gameSession.putBedrockDimensionDefinition(dimensionIdentifier, new IntIntImmutablePair(minimumHeight, maximumHeight));
+                        gameSession.putBedrockDimensionDefinition(dimensionIdentifier, definition);
                     }
                 }
             }, State.PLAY, (PacketHandler) PacketWrapper::cancel // Bedrock client ignores dimension data after start game
