@@ -190,12 +190,19 @@ public final class WorldEffectPackets {
             }
 
             final ParticleTracker particles = wrapper.user().get(ParticleTracker.class);
-            final String mapped = ParticleTracker.nativeEffect(effectIdentifier);
-            if (!mapped.equals(effectIdentifier) && !particles.allowDecoration(System.nanoTime())) {
-                wrapper.cancel();
-                return;
+            final var mappings = BedrockProtocol.MAPPINGS.getBedrockToJavaParticles();
+            BedrockMappingData.JavaParticle javaParticle = mappings.get(effectIdentifier);
+            if (javaParticle == null) {
+                final ResourcePackStorage packs = wrapper.user().get(ResourcePackStorage.class);
+                final var definition = packs != null ? packs.getParticles().get(effectIdentifier) : null;
+                if (definition != null && definition.fallback() != null) {
+                    if (!particles.allowDecoration(System.nanoTime())) {
+                        wrapper.cancel();
+                        return;
+                    }
+                    javaParticle = mappings.get(definition.fallback());
+                }
             }
-            final BedrockMappingData.JavaParticle javaParticle = BedrockProtocol.MAPPINGS.getBedrockToJavaParticles().get(mapped);
             if (javaParticle == null) {
                 if (particles.firstUnknown(effectIdentifier)) {
                     ViaBedrock.getPlatform().getLogger().log(Level.WARNING, "Unknown bedrock particle: " + effectIdentifier);

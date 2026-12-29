@@ -29,6 +29,7 @@ import com.viaversion.viaversion.protocol.packet.PacketWrapperImpl;
 import com.viaversion.viaversion.protocols.v26_3to26_4.packet.ClientboundPackets26_4;
 import net.raphimc.viabedrock.api.model.entity.Entity;
 import net.raphimc.viabedrock.api.util.PacketFactory;
+import net.raphimc.viabedrock.api.resourcepack.definition.ParticleDefinitions;
 import net.raphimc.viabedrock.protocol.BedrockProtocol;
 import net.raphimc.viabedrock.protocol.data.enums.bedrock.ActorDataIds;
 import net.raphimc.viabedrock.protocol.data.enums.bedrock.ParticleType;
@@ -117,7 +118,8 @@ public final class VariantTest {
             checkEntityFlags(user);
             for (final String name : new String[]{"diamond_shine", "glimmer", "brand_hexagon", "trail.icicles", "trail_aurora",
                 "catpaw", "kill_effect.snowball_fight", "trophy_trail"}) {
-                check(mappings.getBedrockToJavaParticles().containsKey(ParticleTracker.nativeEffect("cubecraft:" + name)), name);
+                final var definition = new ParticleDefinitions.ParticleDefinition("example:" + name);
+                check(mappings.getBedrockToJavaParticles().containsKey(definition.fallback()), name);
             }
             check(mappings.getBedrockToJavaLevelEventParticles().get(ParticleType.SnowballPoof).count() == 1, "snowball");
             final var tracker = new ParticleTracker();

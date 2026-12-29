@@ -20,17 +20,6 @@ public final class ParticleTracker implements StorableObject {
     private long windowStart;
     private int decorations;
 
-    // These pack-specific emitters have no Java model. Reuse single vanilla sprites.
-    public static String nativeEffect(final String identifier) {
-        return switch (identifier) {
-            case "cubecraft:diamond_shine", "cubecraft:glimmer", "cubecraft:trophy_trail" -> "minecraft:endrod";
-            case "cubecraft:trail.icicles", "cubecraft:kill_effect.snowball_fight" -> "minecraft:snowflake_particle";
-            case "cubecraft:brand_hexagon", "cubecraft:trail_aurora" -> "minecraft:glow_particle";
-            case "cubecraft:catpaw" -> "minecraft:heart_particle";
-            default -> identifier;
-        };
-    }
-
     // Limit only decorative aliases. Preserve vanilla effects and gameplay cues.
     public boolean allowDecoration(final long now) {
         if (this.decorations == 0 || now - this.windowStart >= 50_000_000L) {

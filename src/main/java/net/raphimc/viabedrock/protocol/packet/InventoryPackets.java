@@ -712,8 +712,9 @@ public final class InventoryPackets {
             exitButtonAdditions.putBoolean("exit", true);
             final ActionButton exitButton = new ActionButton(new StringComponent(resourcePackStorage.getTexts().get("gui.close")), DIALOG_BUTTON_WIDTH, new CustomAllAction(responseIdentifier, exitButtonAdditions));
 
-            final boolean cubeCraftSelector = form instanceof ActionForm && FormText.isCubeCraftSelector(resourcePackStorage, form.getTitle());
-            final TextComponent title = TextUtil.stringToTextComponent(cubeCraftSelector ? FormText.selectorTitle(form.getTitle()) : form.getTitle());
+            final var forms = resourcePackStorage.getHud().forms();
+            final var layout = form instanceof ActionForm ? forms.forTitle(form.getTitle()) : null;
+            final TextComponent title = TextUtil.stringToTextComponent(layout != null ? layout.title(form.getTitle()) : form.getTitle());
             final Dialog dialog;
             if (form instanceof ModalForm modalForm) {
                 final MultiActionDialog actionDialog = new MultiActionDialog(title, true, false, AfterAction.CLOSE, new ArrayList<>(), new ArrayList<>(), new ArrayList<>(), exitButton, 1);
@@ -739,7 +740,7 @@ public final class InventoryPackets {
                         if (element instanceof ButtonFormElement button) {
                             final CompoundTag buttonAdditions = new CompoundTag();
                             buttonAdditions.putInt("button_id", buttonIndex);
-                            final String label = FormText.buttonLabel(cubeCraftSelector ? FormText.selectorButton(button.getText()) : button.getText());
+                            final String label = FormText.buttonLabel(forms.button(layout, button.getText()));
                             final TextComponent buttonText = TextUtil.stringToTextComponent(label);
                             actionDialog.getActions().add(new ActionButton(
                                 TextUtil.stringToTextComponent(label.replace("\n", " · ")), buttonText,

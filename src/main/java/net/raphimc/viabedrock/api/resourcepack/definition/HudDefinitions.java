@@ -41,6 +41,7 @@ public final class HudDefinitions {
     private static final Pattern EXCLUDED = Pattern.compile("not\\s*\\(\\s*#\\w+\\s*=\\s*'@([^']{1,64})'");
     private static final Pattern LABEL = Pattern.compile("(?i)([a-z][a-z0-9_]{0,30}?)(?:_list|_row|_label|_panel)?(?:@.*)?");
     private static final Pattern INTERNAL = Pattern.compile("(?i)(?:^|_)(?:id|xuid|uuid|head|skin|avatar|icon|image|server|flag|gap|key|internal|data)(?:_|$)");
+    private final FormDefinitions forms = new FormDefinitions();
     private final Map<String, Sidebar> sidebars = new LinkedHashMap<>();
     private final Set<String> hiddenPrefixes = new HashSet<>();
     private final Set<String> hiddenFragments = new HashSet<>();
@@ -50,7 +51,7 @@ public final class HudDefinitions {
 
     public HudDefinitions(final List<Content> stack) {
         final Map<String, JsonObject> controls = new LinkedHashMap<>();
-        final Set<String> paths = new LinkedHashSet<>(List.of("ui/hud_screen.json", "ui/scoreboards.json"));
+        final Set<String> paths = new LinkedHashSet<>(List.of("ui/hud_screen.json", "ui/scoreboards.json", "ui/server_form.json"));
         int remaining = 8 << 20;
         for (Content content : stack) {
             final JsonObject defs = read(content, "ui/_ui_defs.json", 128 << 10);
@@ -78,7 +79,7 @@ public final class HudDefinitions {
                 final JsonObject file = read(content, path, Math.min(remaining, 1 << 20));
                 if (file != null) {
                     remaining -= content.get(path).length;
-                    this.parse(file, controls);
+                    this.parse(file, controls, path.equals("ui/server_form.json"));
                 }
                 break; // A higher priority file shadows this path even if its syntax is unsupported.
             }
@@ -119,12 +120,13 @@ public final class HudDefinitions {
         }
     }
 
-    private static String string(final JsonObject obj, final String key) {
+    static String string(final JsonObject obj, final String key) {
         final JsonElement value = obj.get(key);
         return value != null && value.isJsonPrimitive() ? value.getAsString() : "";
     }
 
-    private void parse(final JsonObject file, final Map<String, JsonObject> controls) {
+    private void parse(final JsonObject file, final Map<String, JsonObject> controls, final boolean serverForm) {
+        final FormDefinitions.Layout layout = new FormDefinitions.Layout(serverForm);
         final Set<String> selectors = new LinkedHashSet<>();
         final Map<String, Field> fields = new LinkedHashMap<>();
         for (var entry : file.entrySet()) {
@@ -138,6 +140,7 @@ public final class HudDefinitions {
             }
             final List<JsonObject> nodes = new ArrayList<>();
             collect(control, nodes, 0);
+            layout.read(nodes);
             final Set<String> rowNames = aliases(nodes, "#player_name_sidebar");
             final Set<String> objectiveNames = aliases(nodes, "#objective_sidebar_name");
             final Set<String> titles = aliases(nodes, "#hud_title_text_string");
@@ -196,6 +199,7 @@ public final class HudDefinitions {
                 }
             }
         }
+        this.forms.register(layout);
         if (!fields.isEmpty()) {
             for (String selector : selectors) {
                 if (this.sidebars.size() < 128) {
@@ -224,7 +228,7 @@ public final class HudDefinitions {
         }
     }
 
-    private static Set<String> aliases(final List<JsonObject> nodes, final String binding) {
+    static Set<String> aliases(final List<JsonObject> nodes, final String binding) {
         final Set<String> names = new HashSet<>();
         for (JsonObject node : nodes) {
             if (binding.equals(string(node, "binding_name"))) {
@@ -233,6 +237,10 @@ public final class HudDefinitions {
             }
         }
         return names;
+    }
+
+    public FormDefinitions forms() {
+        return this.forms;
     }
 
     public Sidebar sidebar(final String slot, final String name) {

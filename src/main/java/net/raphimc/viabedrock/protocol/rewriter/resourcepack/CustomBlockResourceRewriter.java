@@ -486,7 +486,7 @@ public final class CustomBlockResourceRewriter extends ItemModelResourceRewriter
 
     private static JsonObject animation(final TextureDefinitions textures, final String alias, final String path, final byte[] png) {
         final var flipbook = textures.flipbook(alias);
-        // CubeCraft's static trim uses a separate strip with the same layout as the animated trim.
+        // A static texture can share the strip layout of its animated variant.
         final boolean firstFrame = flipbook == null && textures.isAnimatedTexture(path + "_animated");
         if (!firstFrame && (flipbook == null || !path.equals(flipbook.texture()))) {
             return null;

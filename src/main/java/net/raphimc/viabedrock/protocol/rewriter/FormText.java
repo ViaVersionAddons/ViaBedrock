@@ -28,16 +28,7 @@ import net.raphimc.viabedrock.protocol.storage.ResourcePackStorage;
 
 import java.util.Set;
 
-import java.util.regex.Matcher;
-import java.util.regex.Pattern;
-
 public final class FormText {
-
-    private static final String SELECTOR_LAYOUT = "ui/cubecraft/cubecraft_game_selector.json";
-    private static final String SELECTOR_TITLE_MARKER = "&game_selector";
-    private static final Pattern SELECTOR_MARKER = Pattern.compile(
-        "&selector_(?:favourite_empty|favourite_selected|featured|hub|passes|profile|settings)(?![a-zA-Z0-9_])");
-    private static final Pattern SELECTOR_PADDING = Pattern.compile("`{3,}");
 
     private static final Set<String> TEXT_FIELDS = Set.of("title", "content", "text", "button1", "button2", "label", "placeholder");
     private static final Set<String> ARRAY_TEXT_FIELDS = Set.of("options", "steps");
@@ -88,16 +79,6 @@ public final class FormText {
         return new JsonPrimitive(component.asString());
     }
 
-    public static boolean isCubeCraftSelector(final ResourcePackStorage packs, final String title) {
-        return (title.contains(SELECTOR_TITLE_MARKER) || title.strip().equals("Favourite"))
-            && packs.getPackStackTopToBottom().stream().anyMatch(pack -> pack.content().contains(SELECTOR_LAYOUT));
-    }
-
-    public static String selectorTitle(final String title) {
-        final String label = title.replace(SELECTOR_TITLE_MARKER, "").strip();
-        return label.isEmpty() ? "Game Selector" : label;
-    }
-
     /** Bedrock layouts pad fields with tabs. Java renders each one as a visible control glyph. */
     public static String buttonLabel(final String text) {
         if (text.indexOf('\t') < 0) {
@@ -119,32 +100,6 @@ public final class FormText {
             }
         }
         return label.toString().strip();
-    }
-
-    public static String selectorButton(final String text) {
-        final Matcher marker = SELECTOR_MARKER.matcher(text);
-        final String label = marker.replaceAll("");
-        final String[] fields = SELECTOR_PADDING.split(label);
-        final StringBuilder readable = new StringBuilder();
-        for (String field : fields) {
-            final String part = field.strip();
-            if (!part.isEmpty()) {
-                if (!readable.isEmpty()) {
-                    readable.append(" · ");
-                }
-                readable.append(part);
-            }
-        }
-        final String result = readable.toString().replace("`", "").strip();
-        if (result.isEmpty()) {
-            if (text.contains("&selector_favourite_selected")) {
-                return "Remove favourite";
-            }
-            if (text.contains("&selector_favourite_empty")) {
-                return "Add favourite";
-            }
-        }
-        return result;
     }
 
     private FormText() {
