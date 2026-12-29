@@ -179,6 +179,9 @@ public class Entity {
         }
         if (flagsToTranslate != null) {
             this.translateEntityData(flagsToTranslate, this.entityData.get(flagsToTranslate), javaEntityData);
+            if (this.controllingPassenger != null && !this.isClientPredictedVehicle()) {
+                this.clearRiderPrediction();
+            }
             // Bedrock includes the saddle in its flags, including on spawn. Java renders it from
             // equipment, and only lets a rider steer a saddled horse. Only mirror confirmed changes.
             if (wasSaddled != this.isSaddled()) {
@@ -260,7 +263,17 @@ public class Entity {
 
     /** True for vehicles which the Bedrock client moves itself and reports in its input. */
     public boolean isClientPredictedVehicle() {
-        return this.isBoat() || this.isRideableHorse() && this.isSaddled();
+        if (this.isBoat()) {
+            return true;
+        }
+        // Camels still display saddle equipment, but Bedrock moves them on the server.
+        if (this.javaType == null || !this.hasEntityFlag(ActorFlags.TAMED) || !this.hasEntityFlag(ActorFlags.SADDLED)) {
+            return false;
+        }
+        return switch (this.javaType) {
+            case HORSE, DONKEY, MULE, SKELETON_HORSE, ZOMBIE_HORSE -> true;
+            default -> false;
+        };
     }
 
     public float javaYaw(final float bedrockYaw) {
@@ -388,16 +401,28 @@ public class Entity {
         }
         this.passengers.remove(passengerUniqueId);
         this.passengers.add(controlling ? 0 : this.passengers.size(), passengerUniqueId);
-        if (controlling) {
-            this.controllingPassenger = passengerUniqueId;
-        } else if (this.isControlledBy(passengerUniqueId)) {
-            this.controllingPassenger = null;
+        if (controlling != this.isControlledBy(passengerUniqueId)) {
+            this.clearRiderPrediction();
+            this.controllingPassenger = controlling ? passengerUniqueId : null;
+        }
+    }
+
+    // The rider can lose and regain control between two Java ticks.
+    private void clearRiderPrediction() {
+        if (this.controllingPassenger == null || this.user == null) {
+            return;
+        }
+        final EntityTracker tracker = this.user.get(EntityTracker.class);
+        if (tracker != null && tracker.getEntityByUid(this.controllingPassenger) instanceof ClientPlayerEntity player
+            && player.mountEntityRuntimeId() == this.runtimeId) {
+            player.resetVehiclePrediction();
         }
     }
 
     public void removePassenger(final long passengerUniqueId) {
         this.passengers.remove(passengerUniqueId);
         if (this.isControlledBy(passengerUniqueId)) {
+            this.clearRiderPrediction();
             this.controllingPassenger = null;
         }
     }

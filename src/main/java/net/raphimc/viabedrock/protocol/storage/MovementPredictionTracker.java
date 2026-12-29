@@ -145,6 +145,34 @@ public final class MovementPredictionTracker {
         return latest.add(delta.x() * missing, delta.y() * missing, delta.z() * missing);
     }
 
+    public void expireVehiclePredictions(final long currentTick, final int rewindHistorySize) {
+        // Horse movement is sparse. Count elapsed ticks, including idle ones, rather than packets.
+        final long oldest = currentTick - rewindHistorySize;
+        while (!this.snapshots.isEmpty() && this.snapshots.firstKey() < oldest) {
+            this.snapshots.pollFirstEntry();
+        }
+    }
+
+    public Correction replayHorse(final long tick, final Position3f position, final boolean onGround,
+                                  final Position3f currentPosition, final boolean currentOnGround) {
+        final Snapshot corrected = this.snapshots.get(tick);
+        if (tick <= this.lastCorrectionTick || corrected == null || corrected.vehicleMotion() == null) {
+            return null;
+        }
+
+        // A stopped horse can have newer rider input. Apply the offset to later positions
+        // without interpreting zero velocity at the corrected tick as a blocked player axis.
+        this.lastCorrectionTick = tick;
+        final Position3f delta = position.subtract(corrected.position());
+        this.snapshots.tailMap(tick, true).replaceAll((snapshotTick, snapshot) -> new Snapshot(
+            snapshotTick == tick ? position : snapshot.position().add(delta), snapshot.movement(),
+            snapshotTick == tick ? onGround : snapshot.onGround(), snapshot.horizontalCollision(),
+            snapshot.continuousVerticalMovement(), snapshot.correctedX(), snapshot.correctedZ(), snapshot.vehicleMotion(), snapshot.glideVelocity()));
+        final boolean latest = this.snapshots.lastKey() == tick && currentPosition.equals(corrected.position());
+        return new Correction(latest ? position : currentPosition.add(delta), latest ? onGround : currentOnGround,
+            true, false, false, false);
+    }
+
     public void recordVehicle(final long tick, final Position3f position, final Position3f movement, final boolean onGround,
                               final int rewindHistorySize, final VehicleMotion motion) {
         this.record(tick, position, movement, onGround, false, false, rewindHistorySize, motion, null);

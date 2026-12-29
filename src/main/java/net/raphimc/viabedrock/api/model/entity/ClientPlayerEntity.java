@@ -64,6 +64,7 @@ import java.util.logging.Level;
 
 public class ClientPlayerEntity extends PlayerEntity {
 
+    private static final int MAX_HORSE_HISTORY_TICKS = 200;
     private static final EntityAttribute.Modifier SPRINT_BOOST = new EntityAttribute.Modifier(
             "d208fc00-42aa-4aad-9276-d5446530de43", "Sprinting speed boost", 0.3F,
             AttributeModifierOperation.OPERATION_MULTIPLY_TOTAL, AttributeOperands.OPERAND_CURRENT, false);
@@ -144,6 +145,14 @@ public class ClientPlayerEntity extends PlayerEntity {
         this.prevPosition = this.position;
         this.prevOnGround = this.onGround;
         this.earlierInputFlags = this.prevInputFlags;
+        if (this.mountRuntimeId != -1) {
+            final Entity vehicle = this.controlledVehicle();
+            if (vehicle == null) {
+                this.resetVehiclePrediction();
+            } else if (!vehicle.isBoat()) {
+                this.vehiclePredictions.expireVehiclePredictions(this.age, this.vehicleHistorySize(vehicle));
+            }
+        }
         this.steeringVehicle = this.movedVehicle;
         this.movedVehicle = false;
         this.prevInputFlags = this.inputFlags;
@@ -156,6 +165,7 @@ public class ClientPlayerEntity extends PlayerEntity {
 
         PlayerActionPacketFactory.sendBedrockDismount(this.user, this.mountRuntimeId);
         this.dismountRequestTick = this.age;
+        this.resetVehiclePrediction();
     }
 
     // The server can refuse a dismount without answering, so stop waiting after a second.
@@ -207,17 +217,15 @@ public class ClientPlayerEntity extends PlayerEntity {
 
     public void updateVehicleMovement(final Position3f javaPosition, final float javaYaw, final float javaPitch,
                                       final boolean onGround) {
-        // Java sends this every tick, but only for a vehicle it lets the player steer.
-        this.movedVehicle = true;
-        if (!this.steeringVehicle) {
-            this.steeringVehicle = true;
-            this.vehiclePredictions.reset(this.age);
-        }
-        final Entity vehicle = this.clientPredictedVehicle();
+        final Entity vehicle = this.controlledVehicle();
         if (vehicle == null) {
             return;
         }
-
+        if (vehicle.isBoat() && !this.steeringVehicle) {
+            this.vehiclePredictions.reset(this.age);
+        }
+        this.movedVehicle = true;
+        this.steeringVehicle = true;
         this.updateVehiclePrediction(vehicle, javaPosition.add(0F, vehicle.eyeOffset(), 0F),
             new Position2f(javaPitch, vehicle.bedrockYaw(javaYaw)), onGround);
     }
@@ -229,7 +237,7 @@ public class ClientPlayerEntity extends PlayerEntity {
         vehicle.setOnGround(onGround);
     }
 
-    public Entity clientPredictedVehicle() {
+    public Entity controlledVehicle() {
         final Entity vehicle = this.mountRuntimeId != -1 ? this.user.get(EntityTracker.class).getEntityByRid(this.mountRuntimeId) : null;
         if (vehicle == null || vehicle.position() == null || !vehicle.isControlledBy(this.uniqueId)) {
             return null;
@@ -239,8 +247,20 @@ public class ClientPlayerEntity extends PlayerEntity {
         if (this.isDismounting()) {
             return null;
         }
-        // Java can refuse to steer a horse which Bedrock considers ready. It would then never move.
-        return vehicle.isBoat() || this.steeringVehicle && vehicle.isClientPredictedVehicle() ? vehicle : null;
+        return vehicle.isClientPredictedVehicle() && this.initiallySpawned && !this.isDead() && this.dimensionChangeInfo == null ? vehicle : null;
+    }
+
+    public Entity clientPredictedVehicle() {
+        final Entity vehicle = this.controlledVehicle();
+        // Only advertise a horse on ticks Java actually steered it. An earlier tick can
+        // still receive a correction while the current one has no MOVE_VEHICLE.
+        return vehicle != null && (vehicle.isBoat() || this.steeringVehicle) ? vehicle : null;
+    }
+
+    void resetVehiclePrediction() {
+        this.steeringVehicle = false;
+        this.movedVehicle = false;
+        this.vehiclePredictions.reset(this.age);
     }
 
     public void syncVehiclePosition(final Entity vehicle, final Position3f position, final Position2f rotation, final boolean onGround) {
@@ -267,10 +287,8 @@ public class ClientPlayerEntity extends PlayerEntity {
             }
             this.paddlingLeft = false;
             this.paddlingRight = false;
-            this.steeringVehicle = false;
-            this.movedVehicle = false;
+            this.resetVehiclePrediction();
             this.movementPredictions.reset(this.age);
-            this.vehiclePredictions.reset(this.age);
         }
         super.setMountEntityRuntimeId(runtimeId);
     }
@@ -476,13 +494,18 @@ public class ClientPlayerEntity extends PlayerEntity {
         this.movementPredictions.recordTakeoff(this.age);
     }
 
+    private int vehicleHistorySize(final Entity vehicle) {
+        final int size = this.gameSession.getMovementRewindHistorySize();
+        return vehicle.isBoat() ? size : Math.max(0, Math.min(MAX_HORSE_HISTORY_TICKS, size));
+    }
+
     public Position3f recordVehiclePrediction(final Entity vehicle, final float[] velocitySnapshot) {
         final Position3f position = vehicle.position();
         final Position3f movement = this.vehiclePredictions.movementSinceLastSnapshot(position);
         final Position3f velocity = velocitySnapshot == null ? movement
             : new Position3f(velocitySnapshot[0], velocitySnapshot[1], velocitySnapshot[2]);
         this.vehiclePredictions.recordVehicle(this.age, position, movement, vehicle.isOnGround(),
-            this.gameSession.getMovementRewindHistorySize(), new MovementPredictionTracker.VehicleMotion(
+            this.vehicleHistorySize(vehicle), new MovementPredictionTracker.VehicleMotion(
                 velocity, new Position2f(vehicle.rotation().x(), vehicle.rotation().y())));
         return velocity;
     }
@@ -495,8 +518,11 @@ public class ClientPlayerEntity extends PlayerEntity {
     public MovementPredictionTracker.Correction replayVehicleCorrection(final Entity vehicle, final long tick,
                                                                          final Position3f position, final Position3f velocity,
                                                                          final boolean onGround) {
-        if (!this.vehiclePredictions.acceptsCorrection(tick, this.age, this.gameSession.getMovementRewindHistorySize())) {
+        if (!this.vehiclePredictions.acceptsCorrection(tick, this.age, this.vehicleHistorySize(vehicle))) {
             return null;
+        }
+        if (!vehicle.isBoat()) {
+            return this.vehiclePredictions.replayHorse(tick, position, onGround, vehicle.position(), vehicle.isOnGround());
         }
         return this.vehiclePredictions.replay(tick, position, velocity, onGround, this.age, vehicle.position(),
             vehicle.isOnGround(), false, false, false);
@@ -695,6 +721,7 @@ public class ClientPlayerEntity extends PlayerEntity {
         if (health > 0F) {
             this.awaitingRespawn = false;
         } else {
+            this.resetVehiclePrediction();
             this.endCredits = EndCredits.IDLE;
         }
     }
@@ -746,6 +773,7 @@ public class ClientPlayerEntity extends PlayerEntity {
 
     public void setDimensionChangeInfo(final DimensionChangeInfo dimensionChangeInfo) {
         if (dimensionChangeInfo != null) {
+            this.resetVehiclePrediction();
             this.endCredits = EndCredits.IDLE;
         }
         this.dimensionChangeInfo = dimensionChangeInfo;

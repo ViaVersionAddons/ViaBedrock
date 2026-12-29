@@ -337,7 +337,7 @@ public final class ClientPlayerPackets {
                     clientPlayer.writeMovementCorrectionPacketToClient(wrapper, relatives, correctedVelocity);
                 }
                 case Vehicle -> {
-                    final Entity vehicle = clientPlayer.clientPredictedVehicle();
+                    final Entity vehicle = clientPlayer.controlledVehicle();
                     if (vehicle == null) {
                         wrapper.cancel();
                         return;
