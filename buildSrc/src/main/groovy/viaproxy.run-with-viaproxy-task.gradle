@@ -7,12 +7,12 @@ def prepareTask = tasks.register("prepareViaProxyFiles", Copy) {
 
     def projectName = project.name
     from(tasks.jar.archiveFile)
-    into(file("run/jars"))
+    into(file("run/plugins"))
     rename { "${projectName}.jar" }
 }
 
 def cleanupTask = tasks.register("cleanupViaProxyFiles", Delete) {
-    delete(file("run/jars/${project.name}.jar"))
+    delete(file("run/plugins/${project.name}.jar"))
     delete(file("run/logs"))
 }
 
@@ -20,13 +20,8 @@ tasks.register("runViaProxy", JavaExec) {
     dependsOn(prepareTask)
     finalizedBy(cleanupTask)
 
-    def viaProxyConfiguration = configurations.create("viaProxy")
-    viaProxyConfiguration.dependencies.add(dependencies.create("net.raphimc:ViaProxy:3.5.0-SNAPSHOT") {
-        transitive = false
-    })
-
     mainClass = "net.raphimc.viaproxy.ViaProxy"
-    classpath = viaProxyConfiguration
+    classpath = sourceSets.main.compileClasspath
     workingDir = file("run")
     jvmArgs = ["-DskipUpdateCheck"]
 }

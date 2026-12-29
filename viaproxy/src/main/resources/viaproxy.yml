@@ -1,0 +1,5 @@
+name: "ViaBedrock"
+version: "${version}"
+author: "RK_01"
+main: "net.raphimc.viabedrock.viaproxy.ViaBedrockPlugin"
+min-version: "3.5.2"

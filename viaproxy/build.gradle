@@ -1,0 +1,57 @@
+plugins {
+    id "viaproxy.plugin-conventions"
+}
+
+base.archivesName = project.maven_name
+
+repositories {
+    maven {
+        name = "OpenCollab Snapshots"
+        url = "https://repo.opencollab.dev/maven-snapshots"
+
+        content {
+            includeGroupByRegex "org\\.cloudburstmc\\..+"
+            includeGroup "dev.opencollab"
+        }
+    }
+    maven {
+        name = "Jitpack"
+        url = "https://jitpack.io"
+
+        content {
+            includeGroupByRegex "com\\.github\\..+"
+        }
+    }
+}
+
+configurations {
+    viaProxy
+    implementation.extendsFrom(viaProxy)
+
+    includeInJar {
+        exclude group: "org.slf4j"
+        exclude group: "com.google.code.gson"
+    }
+}
+
+dependencies {
+    viaProxy("net.raphimc:ViaProxy:3.5.2-SNAPSHOT") {
+        transitive = false
+    }
+
+    includeInJar(project(":")) {
+        exclude group: "io.netty"
+        exclude group: "com.mojang"
+        exclude group: "com.vdurmont"
+    }
+    includeInJar("org.cloudburstmc.netty:netty-transport-nethernet:2.0.0.CR6-20261203.181844-28") {
+        exclude group: "io.netty"
+        exclude group: "org.bouncycastle"
+    }
+    includeInJar "dev.opencollab:libdatachannel-java-arch-detect:0.24.6.0-20261201.112142-16"
+}
+
+runViaProxy {
+    // Load ViaBedrock and its bundled dependencies through ViaProxy's plugin loader.
+    classpath = configurations.viaProxy
+}

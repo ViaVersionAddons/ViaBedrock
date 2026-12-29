@@ -4,7 +4,7 @@ plugins {
     id "viabedrock.checkstyle"
     id "base.fill-build-constants"
     id "viabedrock.publishing-conventions"
-    id "via.run-with-viaproxy-task"
+    id "base.exclude-run-folder"
     id "net.raphimc.class-token-replacer" version "1.1.7"
 }
 

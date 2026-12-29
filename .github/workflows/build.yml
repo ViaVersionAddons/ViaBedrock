@@ -25,9 +25,15 @@ jobs:
           check-latest: true
       - name: "Build with Gradle"
         run: "./gradlew build --stacktrace"
-      - name: "Upload artifacts to GitHub"
+      - name: "Upload ViaBedrock library artifacts to GitHub"
         uses: "actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9" # v7.0.2
         with:
-          name: "Artifacts"
+          name: "ViaBedrock library"
           path: "build/libs/"
+          if-no-files-found: "error"
+      - name: "Upload ViaProxy plugin artifacts to GitHub"
+        uses: "actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9" # v7.0.2
+        with:
+          name: "ViaBedrock ViaProxy"
+          path: "viaproxy/build/libs/"
           if-no-files-found: "error"

@@ -10,3 +10,5 @@ plugins {
 }
 
 rootProject.name = "ViaBedrock"
+
+include("viaproxy")

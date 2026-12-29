@@ -12,10 +12,15 @@ ViaBedrock aims to be as compatible and accurate as possible with the Minecraft:
 
 If you want to talk about ViaBedrock or learn more about it you can join my [Discord](https://raphimc.net/discord).
 
-### Standalone proxy (Serverside / Clientside)
+### ViaProxy plugin
 
-To use ViaBedrock independently of any server or client software, you can download the latest [ViaProxy dev build](https://build.lenni0451.net/job/ViaProxy/) (Click on the **ViaProxy-x.x.x.jar**
-file).
+1. Install the latest [ViaProxy dev build](https://ci.viaversion.com/view/Platforms/job/ViaProxy/).
+2. Download the ViaBedrock plugin from [nightly.link](https://nightly.link/RaphiMC/ViaBedrock/workflows/build.yml/main/ViaBedrock%20ViaProxy.zip) or select **ViaBedrock ViaProxy** from a successful [GitHub Actions build](https://github.com/RaphiMC/ViaBedrock/actions/workflows/build.yml). Extract `ViaBedrock-ViaProxy-<version>.jar` into ViaProxy's `plugins` directory and restart ViaProxy.
+3. For authenticated play, click **Bedrock Account** in the **Accounts** tab and follow the Microsoft sign-in prompt. Select the account and choose account authentication in **General**. If you use the CLI, run `bedrocklogin`, then `account list` and `account select <index>`.
+   Use `bedrocklogin cancel` to cancel a pending sign-in.
+4. In **General**, select the Bedrock version, enter the server address, start the proxy and connect your Java client to its listening address. For Realms, select a Bedrock account and use the **Bedrock Realms** tab to join a world.
+
+**Update both ViaProxy and the ViaBedrock plugin regularly** to get the latest bug fixes and support for new Minecraft versions.
 
 ### Fabric mod (Clientside)
 
