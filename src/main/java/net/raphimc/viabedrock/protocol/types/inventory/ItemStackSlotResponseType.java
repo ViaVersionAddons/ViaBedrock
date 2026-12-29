@@ -50,7 +50,7 @@ public class ItemStackSlotResponseType extends Type<ItemStackResponseSlotInfo> {
         buffer.writeBoolean(true);
         BedrockTypes.VAR_INT.write(buffer, value.itemNetId());
         BedrockTypes.STRING.write(buffer, value.customName());
-        BedrockTypes.STRING.write(buffer, value.filteredCustomName());
+        BedrockTypes.OPTIONAL_STRING.write(buffer, value.filteredCustomName());
         BedrockTypes.VAR_INT.write(buffer, value.durability());
     }
 
