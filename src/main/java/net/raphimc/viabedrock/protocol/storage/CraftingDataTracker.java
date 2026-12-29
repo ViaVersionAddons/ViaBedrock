@@ -26,7 +26,10 @@ import com.viaversion.viaversion.api.type.types.version.VersionedTypes;
 import com.viaversion.viaversion.protocols.v26_3to26_4.packet.ClientboundPackets26_4;
 import net.raphimc.viabedrock.ViaBedrock;
 import net.raphimc.viabedrock.api.model.container.Container;
+import net.raphimc.viabedrock.api.model.container.player.HudContainer;
+import net.raphimc.viabedrock.api.model.container.player.InventoryContainer;
 import net.raphimc.viabedrock.protocol.BedrockProtocol;
+import net.raphimc.viabedrock.protocol.data.enums.bedrock.generated.ContainerType;
 import net.raphimc.viabedrock.protocol.model.BedrockItem;
 import net.raphimc.viabedrock.protocol.model.recipe.ItemDescriptor;
 import net.raphimc.viabedrock.protocol.model.recipe.ShapedRecipe;
@@ -53,8 +56,14 @@ public class CraftingDataTracker extends StoredObject {
         this.craftingDataList = craftingDataList;
     }
 
-    // TODO: Allow matching in 2x2 grid
     public CraftingDataStorage getRecipeData(Container container, String tag) {
+        final boolean inventoryCrafting = container instanceof InventoryContainer || container.type() == ContainerType.HUD;
+        final int gridSize = inventoryCrafting ? 2 : 3;
+        final BedrockItem[] inputs = new BedrockItem[gridSize * gridSize];
+        for (int slot = 0; slot < inputs.length; slot++) {
+            inputs[slot] = this.getInputItem(container, slot, inventoryCrafting);
+        }
+
         for (CraftingDataStorage craftingData : this.getCraftingDataList()) {
             if (craftingData.recipe() == null || !craftingData.recipe().getRecipeTag().equals(tag)) {
                 continue;
@@ -62,12 +71,12 @@ public class CraftingDataTracker extends StoredObject {
 
             switch (craftingData.type()) {
                 case SHAPELESS -> {
-                    if (matchShapelessRecipe(container, (ShapelessRecipe) craftingData.recipe())) {
+                    if (matchShapelessRecipe(inputs, (ShapelessRecipe) craftingData.recipe())) {
                         return craftingData;
                     }
                 }
                 case SHAPED -> {
-                    if (matchShapedRecipe(container, (ShapedRecipe) craftingData.recipe())) {
+                    if (matchShapedRecipe(inputs, (ShapedRecipe) craftingData.recipe(), gridSize)) {
                         return craftingData;
                     }
                 }
@@ -91,23 +100,70 @@ public class CraftingDataTracker extends StoredObject {
         return null;
     }
 
-    private boolean matchShapelessRecipe(Container container, ShapelessRecipe recipe) {
-        boolean[] used = new boolean[9];
-        for (ItemDescriptor descriptor : recipe.getIngredients()) {
-            if (!findMatchingSlot(container, descriptor, used)) {
-                return false;
-            }
+    private BedrockItem getInputItem(Container container, int slot, boolean inventoryCrafting) {
+        if (inventoryCrafting) {
+            Container hudContainer = container instanceof InventoryContainer
+                ? this.user().get(InventoryTracker.class).getHudContainer()
+                : container;
+            // The 2x2 player crafting grid occupies Bedrock HUD slots 28-31.
+            return hudContainer.getItem(HudContainer.CRAFTING_GRID_START_SLOT + slot);
         }
-        return noExtraItems(container, used);
+        return container.getItem(container.bedrockSlot(slot + 1));
     }
 
-    private boolean matchShapedRecipe(Container container, ShapedRecipe recipe) {
+    private boolean matchShapelessRecipe(BedrockItem[] inputs, ShapelessRecipe recipe) {
+        if (recipe.getIngredients().size() > inputs.length) {
+            return false;
+        }
+        return matchShapelessIngredients(recipe.getIngredients(), inputs, new boolean[inputs.length], 0);
+    }
+
+    private boolean matchShapelessIngredients(List<ItemDescriptor> ingredients, BedrockItem[] inputs, boolean[] used, int index) {
+        if (index == ingredients.size()) {
+            for (int slot = 0; slot < inputs.length; slot++) {
+                if (!used[slot] && !inputs[slot].isEmpty()) {
+                    return false;
+                }
+            }
+            return true;
+        }
+
+        ItemDescriptor descriptor = ingredients.get(index);
+        if (descriptor.amount() <= 0) {
+            return false;
+        }
+        for (int slot = 0; slot < inputs.length; slot++) {
+            if (used[slot] || inputs[slot].isEmpty()) {
+                continue;
+            }
+            if (inputs[slot].amount() < descriptor.amount() || !descriptor.matchesItem(this.user(), inputs[slot])) {
+                continue;
+            }
+            used[slot] = true;
+            if (matchShapelessIngredients(ingredients, inputs, used, index + 1)) {
+                return true;
+            }
+            used[slot] = false;
+        }
+        return false;
+    }
+
+    private boolean matchShapedRecipe(BedrockItem[] inputs, ShapedRecipe recipe, int gridSize) {
         int height = recipe.getPattern().length;
         int width = recipe.getPattern()[0].length;
+        if (height == 0 || width == 0 || height > gridSize || width > gridSize) {
+            return false;
+        }
 
-        for (int startY = 0; startY <= 3 - height; startY++) {
-            for (int startX = 0; startX <= 3 - width; startX++) {
-                if (checkPattern(container, recipe, startX, startY) && noExtraItemsOutsidePattern(container, startX, startY, width, height)) {
+        for (int startY = 0; startY <= gridSize - height; startY++) {
+            for (int startX = 0; startX <= gridSize - width; startX++) {
+                if (!noExtraItemsOutsidePattern(inputs, startX, startY, width, height, gridSize)) {
+                    continue;
+                }
+                if (checkPattern(inputs, recipe, startX, startY, gridSize, false)) {
+                    return true;
+                }
+                if (recipe.isMirrored() && checkPattern(inputs, recipe, startX, startY, gridSize, true)) {
                     return true;
                 }
             }
@@ -115,37 +171,14 @@ public class CraftingDataTracker extends StoredObject {
         return false;
     }
 
-    private boolean findMatchingSlot(Container container, ItemDescriptor descriptor, boolean[] used) {
-        for (int slot = 0; slot < 9; slot++) {
-            if (used[slot]) continue;
-            int inputSlot = container.bedrockSlot(slot + 1);
-            BedrockItem item = container.getItem(inputSlot);
-            if (descriptor.matchesItem(this.user(), item)) {
-                used[slot] = true;
-                return true;
-            }
-        }
-        return false;
-    }
-
-    private boolean noExtraItems(Container container, boolean[] used) {
-        for (int slot = 0; slot < 9; slot++) {
-            int inputSlot = container.bedrockSlot(slot + 1);
-            if (!used[slot] && !container.getItem(inputSlot).isEmpty()) {
-                return false;
-            }
-        }
-        return true;
-    }
-
-    private boolean checkPattern(Container container, ShapedRecipe recipe, int startX, int startY) {
+    private boolean checkPattern(BedrockItem[] inputs, ShapedRecipe recipe, int startX, int startY, int gridSize, boolean mirror) {
         int height = recipe.getPattern().length;
         int width = recipe.getPattern()[0].length;
 
         for (int y = 0; y < height; y++) {
             for (int x = 0; x < width; x++) {
-                ItemDescriptor descriptor = recipe.getPattern()[y][x];
-                BedrockItem item = container.getItem(container.bedrockSlot((startY + y) * 3 + (startX + x) + 1));
+                ItemDescriptor descriptor = recipe.getPattern()[y][mirror ? width - 1 - x : x];
+                BedrockItem item = inputs[(startY + y) * gridSize + (startX + x)];
                 if (!descriptor.matchesItem(this.user(), item)) {
                     return false;
                 }
@@ -154,13 +187,13 @@ public class CraftingDataTracker extends StoredObject {
         return true;
     }
 
-    private boolean noExtraItemsOutsidePattern(Container container, int startX, int startY, int width, int height) {
-        for (int gx = 0; gx < 3; gx++) {
-            for (int gy = 0; gy < 3; gy++) {
+    private boolean noExtraItemsOutsidePattern(BedrockItem[] inputs, int startX, int startY, int width, int height, int gridSize) {
+        for (int gy = 0; gy < gridSize; gy++) {
+            for (int gx = 0; gx < gridSize; gx++) {
                 if (gx >= startX && gx < startX + width && gy >= startY && gy < startY + height) {
                     continue;
                 }
-                if (!container.getItem(container.bedrockSlot(gy * 3 + gx + 1)).isEmpty()) {
+                if (!inputs[gy * gridSize + gx].isEmpty()) {
                     return false;
                 }
             }
