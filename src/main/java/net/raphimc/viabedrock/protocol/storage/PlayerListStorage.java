@@ -35,12 +35,21 @@ public class PlayerListStorage implements StorableObject {
     private final Map<UUID, PlayerGameType> gameTypes = new HashMap<>();
 
     public Pair<Long, String> addPlayer(final UUID uuid, final long entityUniqueId, final String name) {
-        final Pair<Long, String> previous = this.playerList.put(uuid, new Pair<>(entityUniqueId, name));
+        final Pair<Long, String> previous = this.addPlayerForRefresh(uuid, entityUniqueId, name);
+        this.clearMismatchedGameType(uuid);
+        return previous;
+    }
+
+    public Pair<Long, String> addPlayerForRefresh(final UUID uuid, final long entityUniqueId, final String name) {
+        return this.playerList.put(uuid, new Pair<>(entityUniqueId, name));
+    }
+
+    public void clearMismatchedGameType(final UUID uuid) {
+        final Pair<Long, String> player = this.playerList.get(uuid);
         final PlayerGameType gameType = this.gameTypes.get(uuid);
-        if (gameType != null && gameType.entityUniqueId != entityUniqueId) {
+        if (player != null && gameType != null && gameType.entityUniqueId != player.key()) {
             this.gameTypes.remove(uuid);
         }
-        return previous;
     }
 
     public Pair<Long, String> removePlayerForRefresh(final UUID uuid, final EntityTracker tracker) {
