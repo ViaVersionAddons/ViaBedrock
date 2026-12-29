@@ -65,7 +65,7 @@ public class BlockStateRewriter implements StorableObject {
     private final Int2ObjectMap<String> blockStateTags = new Int2ObjectOpenHashMap<>(); // Bedrock
     private final BlockStateSanitizer blockStateSanitizer;
 
-    // Unlike the static string traits, each part has an integer index. The wire
+    // The number of integer part indices depends on the block. The wire
     // descriptor uses part_count, even though packs declare the property as parts.
     public static void addMultiBlockTrait(final CompoundTag trait, final Map<String, Set<Tag>> properties) {
         final int parts = Math.max(2, Math.min(4, trait.getInt("part_count", 2)));
@@ -141,7 +141,7 @@ public class BlockStateRewriter implements StorableObject {
                             addMultiBlockTrait(trait, propertiesMap);
                             continue;
                         }
-                        final Map<String, Map<String, Set<String>>> traitStateProperties = BedrockProtocol.MAPPINGS.getBedrockBlockTraits().get(name);
+                        final Map<String, Map<String, Set<Tag>>> traitStateProperties = BedrockProtocol.MAPPINGS.getBedrockBlockTraits().get(name);
                         if (traitStateProperties == null) {
                             throw new RuntimeException("Missing block trait state properties for " + name);
                         }
@@ -151,17 +151,11 @@ public class BlockStateRewriter implements StorableObject {
                                 final String key = Key.namespaced(tag.getKey());
                                 final boolean enabled = tag.getValue() instanceof ByteTag && ((ByteTag) tag.getValue()).asByte() != 0;
                                 if (enabled) {
-                                    if (traitStateProperties.containsKey(key)) {
-                                        for (Map.Entry<String, Set<String>> propertiesEntry : traitStateProperties.get(key).entrySet()) {
-                                            final Set<Tag> values = new LinkedHashSet<>();
-                                            for (String value : propertiesEntry.getValue()) {
-                                                values.add(new StringTag(value));
-                                            }
-                                            propertiesMap.put(propertiesEntry.getKey(), values);
-                                        }
-                                    } else {
+                                    final Map<String, Set<Tag>> stateProperties = traitStateProperties.get(key);
+                                    if (stateProperties == null) {
                                         throw new RuntimeException("Missing block trait state properties for trait " + name + " and enabled state " + key);
                                     }
+                                    propertiesMap.putAll(stateProperties);
                                 }
                             }
                         } else {

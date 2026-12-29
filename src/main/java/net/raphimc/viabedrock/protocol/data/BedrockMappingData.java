@@ -26,7 +26,9 @@ import com.viaversion.nbt.limiter.TagLimiter;
 import com.viaversion.nbt.stringified.SNBT;
 import com.viaversion.nbt.tag.CompoundTag;
 import com.viaversion.nbt.tag.IntArrayTag;
+import com.viaversion.nbt.tag.IntTag;
 import com.viaversion.nbt.tag.ListTag;
+import com.viaversion.nbt.tag.StringTag;
 import com.viaversion.nbt.tag.Tag;
 import com.viaversion.viaversion.api.Via;
 import com.viaversion.viaversion.api.data.MappingDataBase;
@@ -95,7 +97,7 @@ public class BedrockMappingData extends MappingDataBase {
     private Set<BedrockBlockState> bedrockBlockStates;
     private Map<BlockState, BlockState> bedrockToJavaBlockStates;
     private Map<String, String> bedrockCustomBlockTags;
-    private Map<String, Map<String, Map<String, Set<String>>>> bedrockBlockTraits;
+    private Map<String, Map<String, Map<String, Set<Tag>>>> bedrockBlockTraits;
     private BiMap<String, Integer> bedrockLegacyBlocks;
     private Int2ObjectMap<BedrockBlockState> bedrockLegacyBlockStates;
     private IntSet javaPreWaterloggedBlockStates;
@@ -276,37 +278,7 @@ public class BedrockMappingData extends MappingDataBase {
                 }
             }
 
-            final JsonObject bedrockBlockTraitsJson = this.readJson("bedrock/block_traits.json");
-            this.bedrockBlockTraits = new HashMap<>(bedrockBlockTraitsJson.size());
-            for (Map.Entry<String, JsonElement> entry : bedrockBlockTraitsJson.entrySet()) {
-                final String traitName = entry.getKey();
-                final JsonObject enabledStatesJson = entry.getValue().getAsJsonObject();
-                final Map<String, Map<String, Set<String>>> traitStateProperties = new HashMap<>(enabledStatesJson.size());
-                for (Map.Entry<String, JsonElement> enabledStatesEntry : enabledStatesJson.entrySet()) {
-                    final String enabledStateName = enabledStatesEntry.getKey();
-                    final JsonObject propertiesJson = enabledStatesEntry.getValue().getAsJsonObject();
-                    final Map<String, Set<String>> properties = new HashMap<>(propertiesJson.size());
-                    for (Map.Entry<String, JsonElement> propertiesEntry : propertiesJson.entrySet()) {
-                        final String propertyName = propertiesEntry.getKey();
-                        final JsonArray valuesJson = propertiesEntry.getValue().getAsJsonArray();
-                        final Set<String> values = new LinkedHashSet<>(valuesJson.size());
-                        for (JsonElement valueJson : valuesJson) {
-                            if (!values.add(valueJson.getAsString())) {
-                                throw new RuntimeException("Duplicate value for property " + propertyName + " in enabled state " + enabledStateName + " of trait " + traitName);
-                            }
-                        }
-                        if (properties.put(propertyName, values) != null) {
-                            throw new RuntimeException("Duplicate property " + propertyName + " in enabled state " + enabledStateName + " of trait " + traitName);
-                        }
-                    }
-                    if (traitStateProperties.put(enabledStateName, properties) != null) {
-                        throw new RuntimeException("Duplicate enabled state " + enabledStateName + " for trait " + traitName);
-                    }
-                }
-                if (this.bedrockBlockTraits.put(traitName, traitStateProperties) != null) {
-                    throw new RuntimeException("Duplicate bedrock block trait " + traitName);
-                }
-            }
+            this.bedrockBlockTraits = parseBlockTraits(this.readJson("bedrock/block_traits.json"));
 
             final JsonObject bedrockLegacyBlocksJson = this.readJson("bedrock/block_legacy_id_map.json");
             this.bedrockLegacyBlocks = HashBiMap.create(bedrockLegacyBlocksJson.size());
@@ -1050,6 +1022,51 @@ public class BedrockMappingData extends MappingDataBase {
         DataValues.validate();
     }
 
+    public static Map<String, Map<String, Map<String, Set<Tag>>>> parseBlockTraits(final JsonObject bedrockBlockTraitsJson) {
+        final Map<String, Map<String, Map<String, Set<Tag>>>> traits = new HashMap<>(bedrockBlockTraitsJson.size());
+        for (Map.Entry<String, JsonElement> entry : bedrockBlockTraitsJson.entrySet()) {
+            final String traitName = entry.getKey();
+            final JsonObject enabledStatesJson = entry.getValue().getAsJsonObject();
+            final Map<String, Map<String, Set<Tag>>> traitStateProperties = new HashMap<>(enabledStatesJson.size());
+            for (Map.Entry<String, JsonElement> enabledStatesEntry : enabledStatesJson.entrySet()) {
+                final String enabledStateName = enabledStatesEntry.getKey();
+                final JsonObject propertiesJson = enabledStatesEntry.getValue().getAsJsonObject();
+                final Map<String, Set<Tag>> properties = new HashMap<>(propertiesJson.size());
+                for (Map.Entry<String, JsonElement> propertiesEntry : propertiesJson.entrySet()) {
+                    final String propertyName = propertiesEntry.getKey();
+                    final JsonArray valuesJson = propertiesEntry.getValue().getAsJsonArray();
+                    final Set<Tag> values = new LinkedHashSet<>(valuesJson.size());
+                    for (JsonElement valueJson : valuesJson) {
+                        // The NBT type is part of the Bedrock runtime ID. Keep numeric states
+                        // as integers and preserve quoted values as strings.
+                        final JsonPrimitive value = valueJson.getAsJsonPrimitive();
+                        final Tag state;
+                        if (value.isNumber()) {
+                            state = new IntTag(value.getAsBigDecimal().intValueExact());
+                        } else if (value.isString()) {
+                            state = new StringTag(value.getAsString());
+                        } else {
+                            throw new IllegalArgumentException("Unsupported block trait value " + value + " for " + propertyName);
+                        }
+                        if (!values.add(state)) {
+                            throw new RuntimeException("Duplicate value for property " + propertyName + " in enabled state " + enabledStateName + " of trait " + traitName);
+                        }
+                    }
+                    if (properties.put(propertyName, values) != null) {
+                        throw new RuntimeException("Duplicate property " + propertyName + " in enabled state " + enabledStateName + " of trait " + traitName);
+                    }
+                }
+                if (traitStateProperties.put(enabledStateName, properties) != null) {
+                    throw new RuntimeException("Duplicate enabled state " + enabledStateName + " for trait " + traitName);
+                }
+            }
+            if (traits.put(traitName, traitStateProperties) != null) {
+                throw new RuntimeException("Duplicate bedrock block trait " + traitName);
+            }
+        }
+        return traits;
+    }
+
     private void loadBlockLightProperties() {
         final JsonObject lightPropertiesJson = this.readJson("java/block_light_properties.json");
 
@@ -1232,7 +1249,7 @@ public class BedrockMappingData extends MappingDataBase {
         return this.bedrockCustomBlockTags;
     }
 
-    public Map<String, Map<String, Map<String, Set<String>>>> getBedrockBlockTraits() {
+    public Map<String, Map<String, Map<String, Set<Tag>>>> getBedrockBlockTraits() {
         return this.bedrockBlockTraits;
     }
 
