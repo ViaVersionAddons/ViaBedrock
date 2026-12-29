@@ -63,7 +63,9 @@ public class EntityTracker extends StoredObject {
     public Entity addEntity(final long uniqueId, final long runtimeId, final String type, final EntityTypes26_4 javaType) {
         final UUID javaUuid = UUID.randomUUID();
         final int javaId = javaType == EntityTypes26_4.ENDER_DRAGON ? this.idCounter.getAndAdd(1 + DRAGON_PART_COUNT) : this.getNextJavaEntityId();
-        if (javaType.isOrHasParent(EntityTypes26_4.ABSTRACT_HORSE)) {
+        if (javaType.is(EntityTypes26_4.ARMADILLO)) {
+            return this.addEntity(new ArmadilloEntity(this.user(), uniqueId, runtimeId, type, javaId, javaUuid));
+        } else if (javaType.isOrHasParent(EntityTypes26_4.ABSTRACT_HORSE)) {
             return this.addEntity(new AbstractHorseEntity(this.user(), uniqueId, runtimeId, type, javaId, javaUuid, javaType));
         } else if (javaType.isOrHasParent(EntityTypes26_4.MOB)) {
             return this.addEntity(new MobEntity(this.user(), uniqueId, runtimeId, type, javaId, javaUuid, javaType));

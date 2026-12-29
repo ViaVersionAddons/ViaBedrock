@@ -28,6 +28,7 @@ import com.viaversion.viaversion.api.minecraft.entitydata.EntityDataType;
 import com.viaversion.viaversion.api.type.types.version.VersionedTypes;
 import com.viaversion.viaversion.util.Key;
 import net.raphimc.viabedrock.ViaBedrock;
+import net.raphimc.viabedrock.api.model.entity.ArmadilloEntity;
 import net.raphimc.viabedrock.api.model.entity.ClientPlayerEntity;
 import net.raphimc.viabedrock.api.model.entity.Entity;
 import net.raphimc.viabedrock.api.model.entity.LivingEntity;
@@ -47,7 +48,6 @@ import net.raphimc.viabedrock.protocol.storage.EntityTracker;
 import net.raphimc.viabedrock.protocol.storage.GameSessionStorage;
 import net.raphimc.viabedrock.protocol.types.entitydata.EntityDataTypesBedrock;
 
-import java.util.Iterator;
 import java.util.List;
 import java.util.Set;
 import java.util.logging.Level;
@@ -130,12 +130,11 @@ public final class EntityMetadataRewriter {
                 }
 
                 if (entity.javaType().is(EntityTypes26_4.BEE)) {
-                    byte beeBitMask = 0;
-                    if (bedrockFlags.contains(ActorFlags.ANGRY)) {
-                        beeBitMask |= 0x02;
-                    }
-
-                    javaEntityData.add(new EntityData(entity.getJavaEntityDataIndex(EntityDataFields.FLAGS), VersionedTypes.V26_4.entityDataTypes().byteType, beeBitMask));
+                    // Bedrock signals both edges of anger without sending an expiry tick.
+                    final long angerEnd = bedrockFlags.contains(ActorFlags.ANGRY) ? Long.MAX_VALUE : 0L;
+                    final int index = entity.getJavaEntityDataIndex(EntityDataFields.ANGER_END_TIME);
+                    javaEntityData.removeIf(data -> data.id() == index);
+                    javaEntityData.add(new EntityData(index, VersionedTypes.V26_4.entityDataTypes().longType, angerEnd));
                 }
 
                 if (entity.javaType().is(EntityTypes26_4.OCELOT)) {
@@ -889,10 +888,15 @@ public final class EntityMetadataRewriter {
             return;
         }
 
-        final Iterator<EntityProperty> intIterator = expectedProperties.intProperties().iterator();
-
-        for (int i : properties.intProperties().values()) {
-            final EntityProperty property = intIterator.next();
+        final List<EntityProperty> definitions = epTracker.getDefinitions(entity.type());
+        final List<EntityProperty> integers = definitions != null ? definitions : expectedProperties.intProperties();
+        for (final var entry : properties.intProperties().int2IntEntrySet()) {
+            final int index = entry.getIntKey();
+            if (index < 0 || index >= integers.size()) {
+                continue;
+            }
+            final EntityProperty property = integers.get(index);
+            final int i = entry.getIntValue();
 
             if (property instanceof EntityProperty.BooleanProperty booleanProperty) {
                 final boolean value = i != 0;
@@ -907,9 +911,8 @@ public final class EntityMetadataRewriter {
                     }
                     case "minecraft:has_nectar" -> {
                         if (entity.javaType().is(EntityTypes26_4.BEE)) {
-                            final byte bitmask = value ? (byte) 0x08 : 0; // TODO
-
-                            javaEntityData.add(new EntityData(entity.getJavaEntityDataIndex(EntityDataFields.FLAGS), VersionedTypes.V26_4.entityDataTypes().byteType, bitmask));
+                            final byte flags = (byte) (value ? 0x08 : 0);
+                            javaEntityData.add(new EntityData(entity.getJavaEntityDataIndex(EntityDataFields.FLAGS), VersionedTypes.V26_4.entityDataTypes().byteType, flags));
                         } else {
                             ViaBedrock.getPlatform().getLogger().warning("Received has_nectar property for non-BEE entity " + entity.type());
                         }
@@ -928,6 +931,10 @@ public final class EntityMetadataRewriter {
 
                 ViaBedrock.getPlatform().getLogger().warning("Received int property " + integerProperty.identifier() + " for entity " + entity.type() + " with value " + value);
             } else if (property instanceof EntityProperty.EnumProperty enumProperty) {
+                if (i < 0 || i >= enumProperty.possibleValues().length) {
+                    ViaBedrock.getPlatform().getLogger().warning("Received invalid enum value " + i + " for property " + enumProperty.identifier() + " on entity " + entity.type());
+                    continue;
+                }
                 final String value = enumProperty.possibleValues()[i];
 
                 switch (enumProperty.identifier()) {
@@ -952,14 +959,7 @@ public final class EntityMetadataRewriter {
 
                         if (registryName != null && variantType != null) {
                             final CompoundTag variantRegistry = registries.getCompoundTag(registryName);
-                            // TODO: Could be cleaned up
-                            int javaVariant = -1;
-                            for (String key : variantRegistry.keySet()) {
-                                javaVariant++;
-                                if (key.equals(namespacedVariant)) {
-                                    break;
-                                }
-                            }
+                            final int javaVariant = registryIndex(variantRegistry, namespacedVariant);
 
                             if (javaVariant != -1) {
                                 javaEntityData.add(new EntityData(entity.getJavaEntityDataIndex(EntityDataFields.VARIANT), variantType, javaVariant));
@@ -993,20 +993,20 @@ public final class EntityMetadataRewriter {
 
                         if (registryName != null && variantType != null) {
                             final CompoundTag variantRegistry = registries.getCompoundTag(registryName);
-                            // TODO: Could be cleaned up
-                            int javaVariant = -1;
-                            for (String key : variantRegistry.keySet()) {
-                                javaVariant++;
-                                if (key.equals(namespacedVariant)) {
-                                    break;
-                                }
-                            }
+                            final int javaVariant = registryIndex(variantRegistry, namespacedVariant);
 
                             if (javaVariant != -1) {
                                 javaEntityData.add(new EntityData(entity.getJavaEntityDataIndex(EntityDataFields.SOUND_VARIANT), variantType, javaVariant));
                             } else {
                                 ViaBedrock.getPlatform().getLogger().warning("Failed to find sound variant " + namespacedVariant + " in registry " + registryName + " for entity " + entity.type());
                             }
+                        }
+                    }
+                    case "minecraft:armadillo_state" -> {
+                        if (entity instanceof ArmadilloEntity armadillo) {
+                            armadillo.translateState(value, javaEntityData);
+                        } else {
+                            ViaBedrock.getPlatform().getLogger().warning("Received armadillo_state for non-ARMADILLO entity " + entity.type());
                         }
                     }
                     case "minecraft:chest_interaction" -> {
@@ -1053,13 +1053,30 @@ public final class EntityMetadataRewriter {
             }
         }
 
-        final Iterator<EntityProperty.FloatProperty> floatIterator = expectedProperties.floatProperties().iterator();
-
-        for (float value : properties.floatProperties().values()) {
-            final EntityProperty.FloatProperty property = floatIterator.next();
-
+        final List<? extends EntityProperty> floats = definitions != null ? definitions : expectedProperties.floatProperties();
+        for (final var entry : properties.floatProperties().int2ObjectEntrySet()) {
+            final int index = entry.getIntKey();
+            if (index < 0 || index >= floats.size() || !(floats.get(index) instanceof EntityProperty.FloatProperty property)) {
+                continue;
+            }
+            final float value = entry.getValue();
             ViaBedrock.getPlatform().getLogger().warning("Received float property " + property.identifier() + " for entity " + entity.type() + " with value " + value);
         }
+    }
+
+    private static int registryIndex(final CompoundTag registry, final String name) {
+        if (registry == null) {
+            return -1;
+        }
+
+        int index = 0;
+        for (String key : registry.keySet()) {
+            if (key.equals(name)) {
+                return index;
+            }
+            index++;
+        }
+        return -1;
     }
 
     private static Number readNumber(final EntityData data) {

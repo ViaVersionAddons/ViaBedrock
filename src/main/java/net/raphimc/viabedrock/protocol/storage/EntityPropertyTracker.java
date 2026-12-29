@@ -20,18 +20,44 @@ package net.raphimc.viabedrock.protocol.storage;
 import com.viaversion.viaversion.api.connection.StoredObject;
 import com.viaversion.viaversion.api.connection.UserConnection;
 import com.viaversion.viaversion.libs.fastutil.objects.Object2ObjectOpenHashMap;
+import net.raphimc.viabedrock.api.model.entity.properties.EntityProperty;
 import net.raphimc.viabedrock.api.model.entity.properties.EntityPropertyList;
+
+import java.util.ArrayList;
+import java.util.List;
 
 public class EntityPropertyTracker extends StoredObject {
 
     Object2ObjectOpenHashMap<String, EntityPropertyList> entities = new Object2ObjectOpenHashMap<>();
+
+    private final Object2ObjectOpenHashMap<String, List<EntityProperty>> definitions = new Object2ObjectOpenHashMap<>();
 
     public EntityPropertyTracker(final UserConnection user) {
         super(user);
     }
 
     public void addEntity(final String entityId, final EntityPropertyList properties) {
+        this.definitions.remove(entityId);
         this.entities.put(entityId, properties);
+    }
+
+    public void setDefinitions(final String entityId, final List<EntityProperty> definitions) {
+        // Keep the existing typed lists for API callers. Packet indices refer to the full list.
+        final List<EntityProperty> integers = new ArrayList<>();
+        final List<EntityProperty.FloatProperty> floats = new ArrayList<>();
+        for (EntityProperty property : definitions) {
+            if (property instanceof EntityProperty.FloatProperty floatProperty) {
+                floats.add(floatProperty);
+            } else if (property != null) {
+                integers.add(property);
+            }
+        }
+        this.entities.put(entityId, new EntityPropertyList(integers, floats));
+        this.definitions.put(entityId, definitions);
+    }
+
+    public List<EntityProperty> getDefinitions(final String entityId) {
+        return this.definitions.get(entityId);
     }
 
     public EntityPropertyList getEntityProperties(final String entityId) {
