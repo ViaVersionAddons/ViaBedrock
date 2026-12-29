@@ -43,8 +43,13 @@ public class PlayerListStorage implements StorableObject {
     }
 
     public Pair<Long, String> removePlayer(final UUID uuid) {
-        this.gameTypes.remove(uuid);
-        return this.playerList.remove(uuid);
+        final Pair<Long, String> previous = this.playerList.remove(uuid);
+        // ADD_PLAYER may already have supplied the replacement actor's mode.
+        final PlayerGameType gameType = this.gameTypes.get(uuid);
+        if (previous == null || gameType != null && gameType.entityUniqueId == previous.key()) {
+            this.gameTypes.remove(uuid);
+        }
+        return previous;
     }
 
     public void setGameType(final UUID uuid, final long entityUniqueId, final GameType gameType) {

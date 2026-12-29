@@ -50,7 +50,11 @@ import net.raphimc.viabedrock.protocol.storage.*;
 import net.raphimc.viabedrock.protocol.types.BedrockTypes;
 
 import java.util.ArrayList;
+import java.util.LinkedHashMap;
+import java.util.LinkedHashSet;
 import java.util.List;
+import java.util.Map;
+import java.util.Set;
 import java.util.UUID;
 import java.util.function.Function;
 import java.util.logging.Level;
@@ -66,10 +70,9 @@ public final class HudPackets {
 
             final int size = wrapper.read(BedrockTypes.UNSIGNED_VAR_INT); // size
 
-            final List<GameProfile> profiles = new ArrayList<>();
-
-            final List<UUID> uuidsToRemove = new ArrayList<>();
-            final List<UUID> uuidsToRemoveSafe = new ArrayList<>();
+            final Map<UUID, GameProfile> profiles = new LinkedHashMap<>();
+            final Set<UUID> uuidsToRemove = new LinkedHashSet<>();
+            final List<String> removeNames = new ArrayList<>();
 
             for (int i = 0; i < size; i++) {
                 final PlayerListPacketType action = wrapper.read(BedrockTypes.UNSIGNED_VAR_INT) == 1 ? PlayerListPacketType.Add : PlayerListPacketType.Remove; // action
@@ -90,7 +93,7 @@ public final class HudPackets {
                         final boolean isSubClient = wrapper.read(Types.BOOLEAN); // is sub client
                         wrapper.read(BedrockTypes.INT_LE); // color (argb)
 
-                        profiles.add(new GameProfile(name, uuid, new GameProfile.Property[]{
+                        profiles.put(uuid, new GameProfile(name, uuid, new GameProfile.Property[]{
                             new GameProfile.Property("xuid", xuid),
                             new GameProfile.Property("playfab_id", playFabId),
                             new GameProfile.Property("platform_online_id", platformOnlineId),
@@ -104,7 +107,7 @@ public final class HudPackets {
 
                         final Pair<Long, String> entry = playerListStorage.addPlayer(uuid, entityUniqueId, name);
                         if (entry != null) {
-                            uuidsToRemoveSafe.add(uuid);
+                            uuidsToRemove.add(uuid);
                         }
 
                         final Pair<ScoreboardObjective, ScoreboardEntry> scoreboardEntry = scoreboardTracker.getEntryForPlayer(entityUniqueId);
@@ -114,21 +117,8 @@ public final class HudPackets {
                     }
                     case Remove -> {
                         final UUID uuid = wrapper.read(BedrockTypes.UUID); // uuid
+                        profiles.remove(uuid);
                         uuidsToRemove.add(uuid);
-                    }
-                    default -> throw new IllegalStateException("Unhandled PlayerListPacketType: " + action);
-                }
-            }
-
-            uuidsToRemoveSafe.addAll(uuidsToRemove); // TODO: This might be a little jank
-            if (!uuidsToRemoveSafe.isEmpty()) {
-                final PacketWrapper infoRemovePacket = PacketWrapper.create(ClientboundPackets26_4.PLAYER_INFO_REMOVE, wrapper.user());
-                infoRemovePacket.write(Types.UUID_ARRAY, uuidsToRemoveSafe.toArray(new UUID[0])); // uuids
-                infoRemovePacket.send(BedrockProtocol.class);
-
-                if (!uuidsToRemove.isEmpty()) {
-                    final List<String> removeNames = new ArrayList<>();
-                    for (UUID uuid : uuidsToRemove) {
                         final Pair<Long, String> entry = playerListStorage.removePlayer(uuid);
                         if (entry != null) {
                             removeNames.add(entry.value());
@@ -138,7 +128,16 @@ public final class HudPackets {
                             }
                         }
                     }
+                    default -> throw new IllegalStateException("Unhandled PlayerListPacketType: " + action);
+                }
+            }
 
+            if (!uuidsToRemove.isEmpty()) {
+                final PacketWrapper infoRemovePacket = PacketWrapper.create(ClientboundPackets26_4.PLAYER_INFO_REMOVE, wrapper.user());
+                infoRemovePacket.write(Types.UUID_ARRAY, uuidsToRemove.toArray(new UUID[0])); // uuids
+                infoRemovePacket.send(BedrockProtocol.class);
+
+                if (!removeNames.isEmpty()) {
                     PacketFactory.sendJavaCustomChatCompletions(wrapper.user(), CustomChatCompletionsAction.REMOVE, removeNames.toArray(new String[0]));
                 }
             }
@@ -149,7 +148,7 @@ public final class HudPackets {
                 final PacketWrapper infoAddPacket = PacketWrapper.create(ClientboundPackets26_4.PLAYER_INFO_UPDATE, wrapper.user());
                 infoAddPacket.write(Types.PROFILE_ACTIONS_ENUM1_21_4, BitSets.create(8, PlayerInfoUpdateAction.ADD_PLAYER, PlayerInfoUpdateAction.UPDATE_GAME_MODE, PlayerInfoUpdateAction.UPDATE_LISTED, PlayerInfoUpdateAction.UPDATE_DISPLAY_NAME)); // actions
                 infoAddPacket.write(Types.VAR_INT, profiles.size()); // length
-                for (GameProfile profile : profiles) {
+                for (GameProfile profile : profiles.values()) {
                     infoAddPacket.write(Types.UUID, profile.id()); // uuid
                     infoAddPacket.write(Types.STRING, StringUtil.encodeUuid(profile.id())); // username
                     infoAddPacket.write(Types.PROFILE_PROPERTY_ARRAY, profile.properties()); // properties
@@ -161,7 +160,7 @@ public final class HudPackets {
                 infoAddPacket.send(BedrockProtocol.class);
 
                 final List<String> names = new ArrayList<>();
-                for (GameProfile profile : profiles) {
+                for (GameProfile profile : profiles.values()) {
                     names.add(profile.name());
                 }
 
