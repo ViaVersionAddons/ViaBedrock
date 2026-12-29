@@ -28,6 +28,7 @@ import com.viaversion.viaversion.protocols.base.ServerboundLoginPackets;
 import io.jsonwebtoken.Claims;
 import io.jsonwebtoken.Jws;
 import io.jsonwebtoken.JwtException;
+import io.jsonwebtoken.JwtParserBuilder;
 import io.jsonwebtoken.Jwts;
 import net.raphimc.viabedrock.ViaBedrock;
 import net.raphimc.viabedrock.api.util.CryptUtil;
@@ -61,6 +62,14 @@ public final class LoginPackets {
 
     private static final int CLOCK_SKEW = 60;
 
+    static JwtParserBuilder loginParser() {
+        return Jwts.parser()
+            .clockSkewSeconds(CLOCK_SKEW)
+            .zip().clear().and()
+            .enc().clear().and()
+            .key().clear().and();
+    }
+
     public static void register(final BedrockProtocol protocol) {
         protocol.registerClientbound(ClientboundBedrockPackets.NETWORK_SETTINGS, null, wrapper -> {
             wrapper.cancel();
@@ -74,7 +83,7 @@ public final class LoginPackets {
 
             boolean isSelfSigned;
             try {
-                Jwts.parser().clockSkewSeconds(CLOCK_SKEW).verifyWith(authData.getSessionKeyPair().getPublic()).build().parseSignedClaims(authData.getMultiplayerToken());
+                loginParser().verifyWith(authData.getSessionKeyPair().getPublic()).build().parseSignedClaims(authData.getMultiplayerToken());
                 isSelfSigned = true;
             } catch (final JwtException e) {
                 isSelfSigned = false;
@@ -96,7 +105,7 @@ public final class LoginPackets {
         protocol.registerClientbound(ClientboundBedrockPackets.SERVER_TO_CLIENT_HANDSHAKE, null, wrapper -> {
             wrapper.cancel();
             final KeyPair sessionKeyPair = wrapper.user().get(AuthData.class).getSessionKeyPair();
-            final Jws<Claims> jwt = Jwts.parser().clockSkewSeconds(CLOCK_SKEW).keyLocator(CryptUtil.X5U_KEY_LOCATOR).build().parseSignedClaims(wrapper.read(BedrockTypes.STRING)); // jwt
+            final Jws<Claims> jwt = loginParser().keyLocator(CryptUtil.X5U_KEY_LOCATOR).build().parseSignedClaims(wrapper.read(BedrockTypes.STRING)); // jwt
             final byte[] salt = Base64.getDecoder().decode(jwt.getPayload().get("salt", String.class));
             final SecretKey secretKey = ecdhKeyExchange(sessionKeyPair.getPrivate(), CryptUtil.X5U_KEY_LOCATOR.locate(jwt.getHeader()), salt);
             Via.getManager().getProviders().get(NettyPipelineProvider.class).enableEncryption(wrapper.user(), secretKey);
