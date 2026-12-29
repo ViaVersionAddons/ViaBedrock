@@ -21,14 +21,14 @@ import com.viaversion.viaversion.api.minecraft.item.data.ItemModel;
 import com.viaversion.viaversion.libs.gson.JsonArray;
 import com.viaversion.viaversion.libs.gson.JsonObject;
 import com.viaversion.viaversion.util.Key;
+import net.pistonmaster.cubeconverter.converter.ItemExportOptions;
+import net.pistonmaster.cubeconverter.model.impl.bedrock.BedrockGeometryModel;
+import net.pistonmaster.cubeconverter.model.impl.java.JavaItemModel;
 import net.raphimc.viabedrock.api.resourcepack.ResourcePack;
 import net.raphimc.viabedrock.api.resourcepack.content.Content;
 import net.raphimc.viabedrock.api.resourcepack.definition.AttachableDefinitions;
 import net.raphimc.viabedrock.api.util.StringUtil;
 import net.raphimc.viabedrock.protocol.storage.ResourcePackStorage;
-import org.cube.converter.converter.enums.RotationType;
-import org.cube.converter.model.impl.bedrock.BedrockGeometryModel;
-import org.cube.converter.model.impl.java.JavaItemModel;
 
 import java.util.Map;
 import java.util.function.Consumer;
@@ -55,7 +55,8 @@ public class CustomAttachableResourceRewriter extends ItemModelResourceRewriter 
 
     private Content handleAttachableDefinition(final ResourcePackStorage resourcePackStorage, final AttachableDefinitions.AttachableDefinition attachableDefinition) {
         final ItemModelContent javaContent = new ItemModelContent(attachableDefinition.identifier());
-        for (String bedrockPath : attachableDefinition.attachableData().getTextures().values()) {
+        final var resources = attachableDefinition.attachableData().resources();
+        for (String bedrockPath : resources.textures().values()) {
             for (ResourcePack pack : resourcePackStorage.getPackStackTopToBottom()) {
                 final Content.LazyImage texture = pack.content().getShortnameImage(bedrockPath);
                 if (texture != null) {
@@ -64,24 +65,24 @@ public class CustomAttachableResourceRewriter extends ItemModelResourceRewriter 
                 }
             }
         }
-        for (Map.Entry<String, String> modelEntry : attachableDefinition.attachableData().getGeometries().entrySet()) {
-            final BedrockGeometryModel bedrockGeometry = resourcePackStorage.getModels().entityModels().get(modelEntry.getValue());
+        for (Map.Entry<String, String> modelEntry : resources.geometries().entrySet()) {
+            final BedrockGeometryModel bedrockGeometry = resourcePackStorage.getModels().getEntityModel(modelEntry.getValue());
             if (bedrockGeometry == null) {
                 continue;
             }
-            if (!attachableDefinition.attachableData().getTextures().containsKey(modelEntry.getKey())) {
+            if (!resources.textures().containsKey(modelEntry.getKey())) {
                 continue;
             }
 
-            final String javaTexturePath = this.getJavaTexturePath(attachableDefinition.attachableData().getTextures().get(modelEntry.getKey()));
-            final JavaItemModel itemModelData = bedrockGeometry.toJavaItemModel("viabedrock:" + javaTexturePath, RotationType.POST_1_21_11);
-            final JsonObject itemModel = itemModelData.compile();
+            final String javaTexturePath = this.getJavaTexturePath(resources.textures().get(modelEntry.getKey()));
+            final JavaItemModel itemModelData = bedrockGeometry.toJavaItemModel("viabedrock:" + javaTexturePath, ItemExportOptions.MODERN);
+            final JsonObject itemModel = itemModelData.toJson();
 
             final JsonObject display = new JsonObject();
             final JsonArray scaling = new JsonArray();
-            scaling.add(itemModelData.getScale());
-            scaling.add(itemModelData.getScale());
-            scaling.add(itemModelData.getScale());
+            scaling.add(itemModelData.scale());
+            scaling.add(itemModelData.scale());
+            scaling.add(itemModelData.scale());
 
             final JsonObject value = new JsonObject();
             value.add("scale", scaling);

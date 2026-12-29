@@ -20,8 +20,6 @@ package net.raphimc.viabedrock.protocol.rewriter;
 import com.google.common.collect.BiMap;
 import com.google.common.collect.HashBiMap;
 import com.viaversion.nbt.tag.CompoundTag;
-import com.viaversion.nbt.tag.IntTag;
-import com.viaversion.nbt.tag.StringTag;
 import com.viaversion.nbt.tag.Tag;
 import com.viaversion.viaversion.api.Via;
 import com.viaversion.viaversion.api.connection.StoredObject;
@@ -29,6 +27,7 @@ import com.viaversion.viaversion.api.connection.UserConnection;
 import com.viaversion.viaversion.api.minecraft.data.StructuredDataContainer;
 import com.viaversion.viaversion.api.minecraft.data.StructuredDataKey;
 import com.viaversion.viaversion.api.minecraft.item.Item;
+import com.viaversion.viaversion.api.minecraft.item.data.DyedColor;
 import com.viaversion.viaversion.api.minecraft.item.StructuredItem;
 import com.viaversion.viaversion.api.type.OptionalType;
 import com.viaversion.viaversion.api.type.Type;
@@ -64,6 +63,7 @@ import java.util.logging.Level;
 
 public class ItemRewriter extends StoredObject {
 
+    private static final Set<String> LEATHER_ARMOR = Set.of("minecraft:leather_helmet", "minecraft:leather_chestplate", "minecraft:leather_leggings", "minecraft:leather_boots");
     private static final Map<String, NbtRewriter> ITEM_NBT_REWRITERS = new HashMap<>();
 
     private final BiMap<String, Integer> items;
@@ -213,6 +213,10 @@ public class ItemRewriter extends StoredObject {
 
         final CompoundTag bedrockTag = bedrockItem.tag();
         if (bedrockTag != null) {
+            final var color = bedrockTag.getIntTag("customColor");
+            if (color != null && LEATHER_ARMOR.contains(identifier)) {
+                javaItem.dataContainer().set(StructuredDataKey.DYED_COLOR1_21_5, new DyedColor(color.asInt() & 0xFFFFFF));
+            }
             if (bedrockTag.get("display") instanceof CompoundTag display) {
                 if (display.contains("Name")) { // Bedrock client defaults to empty string if the type is wrong
                     javaItem.dataContainer().set(StructuredDataKey.CUSTOM_NAME, TextUtil.stringToNbt(display.getString("Name", "")));
@@ -231,8 +235,6 @@ public class ItemRewriter extends StoredObject {
     }
 
     public CompoundTag javaItem(final CompoundTag bedrockTag) {
-        final CompoundTag javaTag = new CompoundTag();
-
         if (bedrockTag == null) {
             return null;
         }
@@ -258,17 +260,7 @@ public class ItemRewriter extends StoredObject {
             return null;
         }
 
-        final Item javaItem = this.javaItem(item);
-
-        final String javaId = BedrockProtocol.MAPPINGS.getJavaItems().inverse().get(javaItem.identifier());
-        javaTag.put("id", new StringTag(javaId));
-
-        javaTag.put("count", new IntTag(javaItem.amount()));
-        if (javaItem.tag() != null) {
-            javaTag.put("components", javaItem.tag());
-        }
-
-        return javaTag;
+        return JavaItemRegistry.serialize(this.user(), this.javaItem(item));
     }
 
     public Item[] javaItems(final BedrockItem[] bedrockItems) {

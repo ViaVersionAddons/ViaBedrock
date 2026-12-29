@@ -18,11 +18,11 @@
 package net.raphimc.viabedrock.api.resourcepack.definition;
 
 import com.viaversion.viaversion.util.Key;
+import net.pistonmaster.cubeconverter.data.bedrock.BedrockAttachableData;
+import net.pistonmaster.cubeconverter.parser.bedrock.data.impl.BedrockAttachableParser;
 import net.raphimc.viabedrock.ViaBedrock;
 import net.raphimc.viabedrock.api.resourcepack.ResourcePack;
 import net.raphimc.viabedrock.protocol.storage.ResourcePackStorage;
-import org.cube.converter.data.bedrock.BedrockAttachableData;
-import org.cube.converter.parser.bedrock.data.impl.BedrockAttachableParser;
 
 import java.util.Collections;
 import java.util.HashMap;
@@ -39,7 +39,7 @@ public class AttachableDefinitions {
             for (String attachablePath : pack.content().getFilesDeep("attachables/", ".json")) {
                 try {
                     final BedrockAttachableData attachableData = BedrockAttachableParser.parse(pack.content().getString(attachablePath));
-                    final String identifier = Key.namespaced(attachableData.getIdentifier());
+                    final String identifier = Key.namespaced(attachableData.identifier());
                     this.attachables.put(identifier, new AttachableDefinition(identifier, attachableData));
                 } catch (final Throwable e) {
                     ViaBedrock.getPlatform().getLogger().log(Level.WARNING, "Failed to parse attachable definition " + attachablePath + " in pack " + pack.key(), e);
