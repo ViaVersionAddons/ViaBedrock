@@ -953,14 +953,7 @@ public final class EntityMetadataRewriter {
 
                         if (registryName != null && variantType != null) {
                             final CompoundTag variantRegistry = registries.getCompoundTag(registryName);
-                            // TODO: Could be cleaned up
-                            int javaVariant = -1;
-                            for (String key : variantRegistry.keySet()) {
-                                javaVariant++;
-                                if (key.equals(namespacedVariant)) {
-                                    break;
-                                }
-                            }
+                            final int javaVariant = registryIndex(variantRegistry, namespacedVariant);
 
                             if (javaVariant != -1) {
                                 javaEntityData.add(new EntityData(entity.getJavaEntityDataIndex(EntityDataFields.VARIANT), variantType, javaVariant));
@@ -994,14 +987,7 @@ public final class EntityMetadataRewriter {
 
                         if (registryName != null && variantType != null) {
                             final CompoundTag variantRegistry = registries.getCompoundTag(registryName);
-                            // TODO: Could be cleaned up
-                            int javaVariant = -1;
-                            for (String key : variantRegistry.keySet()) {
-                                javaVariant++;
-                                if (key.equals(namespacedVariant)) {
-                                    break;
-                                }
-                            }
+                            final int javaVariant = registryIndex(variantRegistry, namespacedVariant);
 
                             if (javaVariant != -1) {
                                 javaEntityData.add(new EntityData(entity.getJavaEntityDataIndex(EntityDataFields.SOUND_VARIANT), variantType, javaVariant));
@@ -1070,6 +1056,21 @@ public final class EntityMetadataRewriter {
             final float value = entry.getValue();
             ViaBedrock.getPlatform().getLogger().warning("Received float property " + property.identifier() + " for entity " + entity.type() + " with value " + value);
         }
+    }
+
+    private static int registryIndex(final CompoundTag registry, final String name) {
+        if (registry == null) {
+            return -1;
+        }
+
+        int index = 0;
+        for (String key : registry.keySet()) {
+            if (key.equals(name)) {
+                return index;
+            }
+            index++;
+        }
+        return -1;
     }
 
     private static Number readNumber(final EntityData data) {
