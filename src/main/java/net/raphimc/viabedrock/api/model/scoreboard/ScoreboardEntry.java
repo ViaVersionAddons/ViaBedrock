@@ -35,6 +35,11 @@ public class ScoreboardEntry {
 
     private int score;
     private String javaName;
+    private long scoreboardId;
+
+    void setScoreboardId(final long scoreboardId) {
+        this.scoreboardId = scoreboardId;
+    }
 
     public ScoreboardEntry(final int score, final IdentityDefinition_Type type, final Long entityUniqueId, final String fakePlayerName) {
         this.updateTarget(type, entityUniqueId, fakePlayerName);
@@ -80,6 +85,10 @@ public class ScoreboardEntry {
     }
 
     public void updateJavaName(final UserConnection user) {
+        this.updateJavaName(user, false);
+    }
+
+    void updateJavaName(final UserConnection user, final boolean customSidebar) {
         switch (this.type) {
             case Player -> {
                 final PlayerListStorage playerList = user.get(PlayerListStorage.class);
@@ -91,7 +100,9 @@ public class ScoreboardEntry {
                 }
             }
             case Entity -> this.javaName = String.valueOf(this.entityUniqueId);
-            case FakePlayer -> this.javaName = this.fakePlayerName;
+            // Render custom rows using an explicit Java display component. The key
+            // must stay stable even if two rows have identical rendered text.
+            case FakePlayer -> this.javaName = customSidebar ? "hud_" + this.scoreboardId : this.fakePlayerName;
         }
     }
 

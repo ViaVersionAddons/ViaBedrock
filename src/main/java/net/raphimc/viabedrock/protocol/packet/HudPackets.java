@@ -30,7 +30,7 @@ import net.lenni0451.mcstructs_bedrock.text.serializer.BedrockComponentSerialize
 import net.lenni0451.mcstructs_bedrock.text.utils.BedrockTranslator;
 import net.raphimc.viabedrock.ViaBedrock;
 import net.raphimc.viabedrock.api.model.entity.Entity;
-import net.raphimc.viabedrock.api.model.scoreboard.MinevilleHud;
+import net.raphimc.viabedrock.api.resourcepack.definition.HudDefinitions;
 import net.raphimc.viabedrock.api.model.scoreboard.ScoreboardEntry;
 import net.raphimc.viabedrock.api.model.scoreboard.ScoreboardObjective;
 import net.raphimc.viabedrock.api.util.*;
@@ -220,11 +220,16 @@ public final class HudPackets {
                     text = rootComponent.asString();
                 }
 
-                if (text.startsWith("mv;") && wrapper.user().get(ResourcePackStorage.class).getPackStackTopToBottom()
-                        .stream().anyMatch(pack -> pack.content().contains("ui/mineville/hud.json"))) {
-                    text = MinevilleHud.title(text);
-                    if (text == null) {
+                if (type == SetTitlePacket_TitleType.Title || type == SetTitlePacket_TitleType.TitleTextObject) {
+                    final HudDefinitions.Title title = wrapper.user().get(ResourcePackStorage.class).getHud().title(text);
+                    if (title == null) {
                         wrapper.cancel();
+                        return;
+                    }
+                    text = title.text();
+                    if (title.actionBar()) {
+                        wrapper.setPacketType(ClientboundPackets26_4.SET_ACTION_BAR_TEXT);
+                        wrapper.write(Types.TAG, TextUtil.stringToNbt(text));
                         return;
                     }
                 }
@@ -239,6 +244,10 @@ public final class HudPackets {
                         wrapper.write(Types.TAG, TextUtil.stringToNbt(text)); // text
                     }
                     case Subtitle, SubtitleTextObject -> {
+                        if (wrapper.user().get(ResourcePackStorage.class).getHud().isSubtitleData(text)) {
+                            wrapper.cancel();
+                            return;
+                        }
                         wrapper.setPacketType(ClientboundPackets26_4.SET_SUBTITLE_TEXT);
                         wrapper.write(Types.TAG, TextUtil.stringToNbt(text)); // text
                     }
@@ -284,18 +293,20 @@ public final class HudPackets {
                 return;
             }
 
-            if (!scoreboardTracker.hasObjective(objectiveName)) {
-                final boolean earth = MinevilleHud.isEarthSidebar(displaySlot, displayName);
-                scoreboardTracker.addObjective(objectiveName, new ScoreboardObjective(objectiveName, sortOrder, earth));
+            final ScoreboardObjective existing = scoreboardTracker.getObjective(objectiveName);
+            final HudDefinitions.Sidebar sidebar = wrapper.user().get(ResourcePackStorage.class).getHud().sidebar(displaySlot, displayName);
+            if (existing == null || ("sidebar".equals(displaySlot) && existing.sidebar() != sidebar)) {
+                if (existing == null) scoreboardTracker.addObjective(objectiveName, new ScoreboardObjective(objectiveName, sortOrder, sidebar));
 
                 final PacketWrapper scoreboardObjective = PacketWrapper.create(ClientboundPackets26_4.SET_OBJECTIVE, wrapper.user());
                 scoreboardObjective.write(Types.STRING, objectiveName); // objective name
-                scoreboardObjective.write(Types.BYTE, (byte) ObjectiveAction.ADD.ordinal()); // mode
-                scoreboardObjective.write(Types.TAG, TextUtil.stringToNbt(earth ? "§aMineville Earth" : wrapper.user().get(ResourcePackStorage.class).getTexts().translate(displayName))); // display name
+                scoreboardObjective.write(Types.BYTE, (byte) (existing == null ? ObjectiveAction.ADD : ObjectiveAction.CHANGE).ordinal()); // mode
+                scoreboardObjective.write(Types.TAG, TextUtil.stringToNbt(sidebar != null ? sidebar.heading() : wrapper.user().get(ResourcePackStorage.class).getTexts().translate(displayName))); // display name
                 scoreboardObjective.write(Types.VAR_INT, ObjectiveCriteriaRenderType.INTEGER.ordinal()); // display mode
-                scoreboardObjective.write(Types.BOOLEAN, earth); // has number format
-                if (earth) scoreboardObjective.write(Types.VAR_INT, 0); // blank: scores only order HUD rows
+                scoreboardObjective.write(Types.BOOLEAN, sidebar != null); // has number format
+                if (sidebar != null) scoreboardObjective.write(Types.VAR_INT, 0); // blank: scores only order HUD rows
                 scoreboardObjective.send(BedrockProtocol.class);
+                if (existing != null) existing.changeSidebar(wrapper.user(), sidebar);
             }
         });
         protocol.registerClientbound(ClientboundBedrockPackets.SET_SCORE, null, wrapper -> {

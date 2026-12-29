@@ -40,6 +40,7 @@ public class ResourcePackStorage implements StorableObject {
     private final AtomicBoolean bedrockStackFinishedSent = new AtomicBoolean();
     private final Map<String, Object> converterData = new ConcurrentHashMap<>();
 
+    private final HudDefinitions hud;
     private final TextDefinitions texts;
     private final BlockDefinitions blocks;
     private final ItemDefinitions items;
@@ -67,6 +68,7 @@ public class ResourcePackStorage implements StorableObject {
             }
         }
 
+        this.hud = new HudDefinitions(resourcePacksTopToBottom.stream().map(ResourcePack::content).toList());
         this.texts = new TextDefinitions(this);
         this.blocks = new BlockDefinitions(this);
         this.items = new ItemDefinitions(this);
@@ -143,6 +145,10 @@ public class ResourcePackStorage implements StorableObject {
 
     public Map<String, Object> getConverterData() {
         return this.converterData;
+    }
+
+    public HudDefinitions getHud() {
+        return this.hud;
     }
 
     public TextDefinitions getTexts() {

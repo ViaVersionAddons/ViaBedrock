@@ -23,6 +23,8 @@ import com.viaversion.viaversion.api.type.Types;
 import com.viaversion.viaversion.libs.fastutil.longs.Long2ObjectMap;
 import com.viaversion.viaversion.libs.fastutil.longs.Long2ObjectOpenHashMap;
 import com.viaversion.viaversion.protocols.v26_3to26_4.packet.ClientboundPackets26_4;
+import net.raphimc.viabedrock.api.resourcepack.definition.HudDefinitions;
+import net.raphimc.viabedrock.api.util.TextUtil;
 import net.raphimc.viabedrock.protocol.BedrockProtocol;
 import net.raphimc.viabedrock.protocol.data.enums.bedrock.IdentityDefinition_Type;
 import net.raphimc.viabedrock.protocol.data.enums.bedrock.generated.ObjectiveSortOrder;
@@ -31,17 +33,39 @@ public class ScoreboardObjective {
 
     private final String name;
     private final ObjectiveSortOrder sortOrder;
-    private final boolean minevilleEarth;
+    private HudDefinitions.Sidebar sidebar;
     private final Long2ObjectMap<ScoreboardEntry> entries = new Long2ObjectOpenHashMap<>();
 
     public ScoreboardObjective(final String name, final ObjectiveSortOrder sortOrder) {
-        this(name, sortOrder, false);
+        this(name, sortOrder, null);
     }
 
-    public ScoreboardObjective(final String name, final ObjectiveSortOrder sortOrder, final boolean minevilleEarth) {
-        this.minevilleEarth = minevilleEarth;
+    public ScoreboardObjective(final String name, final ObjectiveSortOrder sortOrder, final HudDefinitions.Sidebar sidebar) {
+        this.sidebar = sidebar;
         this.name = name;
         this.sortOrder = sortOrder;
+    }
+
+    public HudDefinitions.Sidebar sidebar() {
+        return this.sidebar;
+    }
+
+    public void changeSidebar(final UserConnection user, final HudDefinitions.Sidebar sidebar) {
+        final boolean leavingHud = this.sidebar != null && sidebar == null;
+        this.sidebar = sidebar;
+        final var iterator = this.entries.values().iterator();
+        while (iterator.hasNext()) {
+            final ScoreboardEntry entry = iterator.next();
+            if (entry.type() != IdentityDefinition_Type.FakePlayer) continue;
+            this.removeEntry0(user, entry);
+            if (leavingHud) {
+                // Wait for fresh scores instead of exposing the old control data.
+                iterator.remove();
+            } else {
+                entry.updateJavaName(user, true);
+                this.updateEntry0(user, entry);
+            }
+        }
     }
 
     public ScoreboardEntry getEntry(final long scoreboardId) {
@@ -70,13 +94,14 @@ public class ScoreboardObjective {
 
     public void addEntry(final UserConnection user, final long scoreboardId, final ScoreboardEntry entry) {
         this.entries.put(scoreboardId, entry);
-        entry.updateJavaName(user);
+        entry.setScoreboardId(scoreboardId);
+        entry.updateJavaName(user, this.sidebar != null);
         this.updateEntry0(user, entry);
     }
 
     public void updateEntry(final UserConnection user, final ScoreboardEntry entry) {
         this.removeEntry0(user, entry);
-        entry.updateJavaName(user);
+        entry.updateJavaName(user, this.sidebar != null);
         this.updateEntry0(user, entry);
     }
 
@@ -88,28 +113,25 @@ public class ScoreboardObjective {
         this.removeEntry0(user, this.entries.remove(scoreboardId));
     }
 
-    private String visibleName(final ScoreboardEntry entry) {
-        return this.minevilleEarth && entry.type() == IdentityDefinition_Type.FakePlayer
-                ? MinevilleHud.sidebarLine(entry.javaName()) : entry.javaName();
-    }
-
     private void updateEntry0(final UserConnection user, final ScoreboardEntry entry) {
-        final String name = this.visibleName(entry);
-        if (name == null) return;
+        String display = null;
+        if (this.sidebar != null && entry.type() == IdentityDefinition_Type.FakePlayer) {
+            display = this.sidebar.line(entry.fakePlayerName());
+            if (display == null) return;
+        }
         final PacketWrapper setScore = PacketWrapper.create(ClientboundPackets26_4.SET_SCORE, user);
-        setScore.write(Types.STRING, name); // player name
+        setScore.write(Types.STRING, entry.javaName()); // player name
         setScore.write(Types.STRING, this.name); // objective name
         setScore.write(Types.VAR_INT, this.sortOrder == ObjectiveSortOrder.Ascending ? -entry.score() : entry.score()); // score
-        setScore.write(Types.OPTIONAL_TAG, null); // display name
+        setScore.write(Types.OPTIONAL_TAG, display == null ? null : TextUtil.stringToNbt(display)); // display name
         setScore.write(Types.BOOLEAN, false); // has number format
         setScore.send(BedrockProtocol.class);
     }
 
     private void removeEntry0(final UserConnection user, final ScoreboardEntry entry) {
-        final String name = this.visibleName(entry);
-        if (name == null) return;
+        if (entry == null) return;
         final PacketWrapper resetScore = PacketWrapper.create(ClientboundPackets26_4.RESET_SCORE, user);
-        resetScore.write(Types.STRING, name); // player name
+        resetScore.write(Types.STRING, entry.javaName()); // player name
         resetScore.write(Types.OPTIONAL_STRING, this.name); // objective name
         resetScore.send(BedrockProtocol.class);
     }
