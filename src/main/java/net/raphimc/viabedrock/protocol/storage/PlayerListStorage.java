@@ -19,6 +19,7 @@ package net.raphimc.viabedrock.protocol.storage;
 
 import com.viaversion.viaversion.api.connection.StorableObject;
 import com.viaversion.viaversion.util.Pair;
+import net.raphimc.viabedrock.api.model.entity.PlayerEntity;
 import net.raphimc.viabedrock.protocol.data.enums.bedrock.generated.GameType;
 import net.raphimc.viabedrock.protocol.data.enums.java.generated.GameMode;
 import net.raphimc.viabedrock.protocol.rewriter.GameTypeRewriter;
@@ -40,6 +41,21 @@ public class PlayerListStorage implements StorableObject {
             this.gameTypes.remove(uuid);
         }
         return previous;
+    }
+
+    public Pair<Long, String> removePlayerForRefresh(final UUID uuid, final EntityTracker tracker) {
+        final Pair<Long, String> previous = this.playerList.get(uuid);
+        if (previous != null && tracker.getEntityByUid(previous.key()) instanceof PlayerEntity player && uuid.equals(player.javaUuid())) {
+            // Keep the loaded actor's mode until the packet's final roster is known.
+            return this.playerList.remove(uuid);
+        }
+        return this.removePlayer(uuid);
+    }
+
+    public void clearUnlistedGameType(final UUID uuid) {
+        if (!this.playerList.containsKey(uuid)) {
+            this.gameTypes.remove(uuid);
+        }
     }
 
     public Pair<Long, String> removePlayer(final UUID uuid) {

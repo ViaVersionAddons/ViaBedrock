@@ -119,7 +119,7 @@ public final class HudPackets {
                         final UUID uuid = wrapper.read(BedrockTypes.UUID); // uuid
                         profiles.remove(uuid);
                         uuidsToRemove.add(uuid);
-                        final Pair<Long, String> entry = playerListStorage.removePlayer(uuid);
+                        final Pair<Long, String> entry = playerListStorage.removePlayerForRefresh(uuid, wrapper.user().get(EntityTracker.class));
                         if (entry != null) {
                             removeNames.add(entry.value());
                             final Pair<ScoreboardObjective, ScoreboardEntry> scoreboardEntry = scoreboardTracker.getEntryForPlayer(entry.key());
@@ -133,6 +133,7 @@ public final class HudPackets {
             }
 
             if (!uuidsToRemove.isEmpty()) {
+                uuidsToRemove.forEach(playerListStorage::clearUnlistedGameType);
                 final PacketWrapper infoRemovePacket = PacketWrapper.create(ClientboundPackets26_4.PLAYER_INFO_REMOVE, wrapper.user());
                 infoRemovePacket.write(Types.UUID_ARRAY, uuidsToRemove.toArray(new UUID[0])); // uuids
                 infoRemovePacket.send(BedrockProtocol.class);
