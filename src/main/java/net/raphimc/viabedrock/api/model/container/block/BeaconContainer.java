@@ -143,6 +143,10 @@ public class BeaconContainer extends Container {
         final int bedrockIdSecondary = bedrockIdentifierSecondary == null ? 0 : BedrockProtocol.MAPPINGS.getBedrockEffects().get(bedrockIdentifierSecondary);
 
         final BedrockItem paymentItem = this.getItem(27);
+        if (paymentItem.isEmpty() || paymentItem.netId() == null || bedrockIdPrimary == 0) {
+            PacketFactory.sendJavaContainerSetContent(this.user, this);
+            return;
+        }
 
         final ItemStackRequestInfo requestInfo = new ItemStackRequestInfo(
             inventoryRequestTracker.nextRequestId(),
