@@ -47,6 +47,7 @@
   },
   "IconCrack": "minecraft:item",
   "SnowballPoof": {
+    "speed": 0.1,
     "particle": "minecraft:item",
     "count": 1,
     "arguments": [
@@ -309,6 +310,7 @@
   "ResetMobGrowth": "minecraft:reset_mob_growth",
   "SulfurCube": "minecraft:sulfur_cube_goo",
   "IceBallBreak": {
+    "speed": 0.1,
     "particle": "minecraft:item",
     "count": 1,
     "arguments": [
