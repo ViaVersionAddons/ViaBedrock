@@ -267,7 +267,6 @@ public final class InventoryPackets {
                 );
                 recipes.add(recipe);
             }
-            ViaBedrock.getPlatform().getLogger().warning("Starting to read smithing trim recipes");
             final int smithingTrimRecipeSize = wrapper.read(BedrockTypes.UNSIGNED_VAR_INT);
             for (int i = 0; i < smithingTrimRecipeSize; i++) {
                 final String recipeId = wrapper.read(BedrockTypes.STRING);

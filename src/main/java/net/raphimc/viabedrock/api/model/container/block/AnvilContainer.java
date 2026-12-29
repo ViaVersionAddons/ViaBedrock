@@ -163,9 +163,11 @@ public class AnvilContainer extends Container {
 
             inventoryRequestTracker.addRequest(new InventoryRequestStorage(request, revision, prevCursorContainer, prevContainers)); // Store the request to track it later
             PacketFactory.sendBedrockInventoryRequest(user, new ItemStackRequestInfo[]{request});
-        } else {
+
+            return true;
+        } /*else {
             return false;
-        }
+        }*/
 
         return super.handleClick(revision, javaSlot, button, action);
     }
@@ -179,6 +181,3 @@ public class AnvilContainer extends Container {
     }
 
 }
-
-//[13:36:45:931] [SERVER BOUND] - ItemStackRequestPacket(requests=[ItemStackRequest(requestId=-57, actions=[CraftRecipeOptionalAction(recipeNetworkId=0, filteredStringIndex=0), ConsumeAction(count=1, source=ItemStackRequestSlotData(container=ANVIL_MATERIAL, slot=2, stackNetworkId=83, containerName=FullContainerName(container=ANVIL_MATERIAL, dynamicId=null))), ConsumeAction(count=1, source=ItemStackRequestSlotData(container=ANVIL_INPUT, slot=1, stackNetworkId=79, containerName=FullContainerName(container=ANVIL_INPUT, dynamicId=null))), PlaceAction(count=1, source=ItemStackRequestSlotData(container=CREATED_OUTPUT, slot=50, stackNetworkId=-57, containerName=FullContainerName(container=CREATED_OUTPUT, dynamicId=null)), destination=ItemStackRequestSlotData(container=HOTBAR_AND_INVENTORY, slot=1, stackNetworkId=0, containerName=FullContainerName(container=HOTBAR_AND_INVENTORY, dynamicId=null)))], filterStrings=[Diamond Swordaaaa], textProcessingEventOrigin=ANVIL_TEXT)])
-//[13:36:45:985] [CLIENT BOUND] - ItemStackResponsePacket(entries=[ItemStackResponse(result=OK, requestId=-57, containers=[ItemStackResponseContainer(container=ANVIL_MATERIAL, items=[ItemStackResponseSlot(slot=2, hotbarSlot=2, count=0, stackNetworkId=0, customName=, durabilityCorrection=0, filteredCustomName=)], containerName=FullContainerName(container=ANVIL_MATERIAL, dynamicId=null)), ItemStackResponseContainer(container=ANVIL_INPUT, items=[ItemStackResponseSlot(slot=1, hotbarSlot=1, count=0, stackNetworkId=0, customName=, durabilityCorrection=0, filteredCustomName=)], containerName=FullContainerName(container=ANVIL_INPUT, dynamicId=null)), ItemStackResponseContainer(container=HOTBAR_AND_INVENTORY, items=[ItemStackResponseSlot(slot=1, hotbarSlot=1, count=1, stackNetworkId=84, customName=Diamond Swordaaaa, durabilityCorrection=0, filteredCustomName=)], containerName=FullContainerName(container=HOTBAR_AND_INVENTORY, dynamicId=null))])])
