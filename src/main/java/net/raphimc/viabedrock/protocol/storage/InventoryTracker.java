@@ -121,8 +121,13 @@ public class InventoryTracker extends StoredObject {
         if (containerName.name() == ContainerEnumName.DynamicContainer) {
             return this.dynamicContainerRegistry.get(containerName);
         }
-        if (this.currentContainer != null && containerName.equals(this.currentContainer.getFullContainerName(slot))) {
-            return this.currentContainer;
+        if (this.currentContainer != null) {
+            final int javaSlot = this.currentContainer.javaSlot(slot);
+            if (javaSlot >= 0 && javaSlot < this.currentContainer.size()
+                && this.currentContainer.bedrockSlot(javaSlot) == slot
+                && containerName.equals(this.currentContainer.getFullContainerName(slot))) {
+                return this.currentContainer;
+            }
         }
         return null;
     }
