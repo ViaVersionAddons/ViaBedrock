@@ -81,6 +81,14 @@ public final class PacketFactory {
         containerSetContent.send(BedrockProtocol.class);
     }
 
+    public static void sendJavaContainerProperties(final UserConnection user, final Container container, final short property, final short value) {
+        final PacketWrapper containerSetProperty = PacketWrapper.create(ClientboundPackets26_4.CONTAINER_SET_DATA, user);
+        containerSetProperty.write(Types.VAR_INT, (int) container.javaContainerId()); // container id
+        containerSetProperty.write(Types.SHORT, property); // property id
+        containerSetProperty.write(Types.SHORT, value); // property value
+        containerSetProperty.send(BedrockProtocol.class);
+    }
+
     public static void sendJavaGameEvent(final UserConnection user, final GameEventType event, final float value) {
         final PacketWrapper gameEvent = PacketWrapper.create(ClientboundPackets26_4.GAME_EVENT, user);
         gameEvent.write(Types.UNSIGNED_BYTE, (short) event.ordinal()); // event id

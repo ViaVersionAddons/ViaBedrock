@@ -347,15 +347,18 @@ public final class InventoryPackets {
                 }
                 case MINECART_CHEST -> container = new ChestContainer(wrapper.user(), containerId, new TranslationComponent("container.chest"));
                 case HOPPER -> container = new HopperContainer(wrapper.user(), containerId, title, position);
+                case WORKBENCH -> container = new CraftingTableContainer(wrapper.user(), containerId, title, position);
                 case FURNACE -> container = new FurnaceContainer(wrapper.user(), containerId, title, position);
                 case BLAST_FURNACE -> container = new BlastFurnaceContainer(wrapper.user(), containerId, title, position);
                 case SMOKER -> container = new SmokerContainer(wrapper.user(), containerId, title, position);
                 case ANVIL -> container = new AnvilContainer(wrapper.user(), containerId, title, position);
                 case BREWING_STAND -> container = new BrewingStandContainer(wrapper.user(), containerId, title, position);
+                case ENCHANTMENT -> container = new EnchantmentContainer(wrapper.user(), containerId, title, position);
                 case DISPENSER, DROPPER -> container = new Generic3x3Container(wrapper.user(), containerId, type, title, position);
                 case CRAFTER -> container = new CrafterContainer(wrapper.user(), containerId, title, position);
                 case BEACON -> container = new BeaconContainer(wrapper.user(), containerId, title, position);
                 case GRINDSTONE -> container = new GrindstoneContainer(wrapper.user(), containerId, title, position);
+                case SMITHING_TABLE -> container = new SmithingContainer(wrapper.user(), containerId, title, position);
                 case COMPOUND_CREATOR, ELEMENT_CONSTRUCTOR, MATERIAL_REDUCER, LAB_TABLE -> { // Education Edition features, no java equivalent
                     wrapper.cancel();
                     return;
