@@ -130,7 +130,11 @@ public final class EntityMetadataRewriter {
                 }
 
                 if (entity.javaType().is(EntityTypes26_4.BEE)) {
-                    rewriteBeeFlags(entity, bedrockFlags, javaEntityData);
+                    // Bedrock signals both edges of anger without sending an expiry tick.
+                    final long angerEnd = bedrockFlags.contains(ActorFlags.ANGRY) ? Long.MAX_VALUE : 0L;
+                    final int index = entity.getJavaEntityDataIndex(EntityDataFields.ANGER_END_TIME);
+                    javaEntityData.removeIf(data -> data.id() == index);
+                    javaEntityData.add(new EntityData(index, VersionedTypes.V26_4.entityDataTypes().longType, angerEnd));
                 }
 
                 if (entity.javaType().is(EntityTypes26_4.OCELOT)) {
@@ -875,19 +879,6 @@ public final class EntityMetadataRewriter {
         return data != null ? data.<Integer>value() : 0;
     }
 
-    private static void rewriteBeeFlags(final Entity entity, final Set<ActorFlags> flags, final List<EntityData> javaEntityData) {
-        byte mask = 0;
-        if (flags.contains(ActorFlags.ANGRY)) {
-            mask |= 0x02;
-        }
-        if (entity.hasNectar()) {
-            mask |= 0x08;
-        }
-        final int index = entity.getJavaEntityDataIndex(EntityDataFields.FLAGS);
-        javaEntityData.removeIf(data -> data.id() == index);
-        javaEntityData.add(new EntityData(index, VersionedTypes.V26_4.entityDataTypes().byteType, mask));
-    }
-
     public static void rewriteProperties(final UserConnection user, final Entity entity, final EntityProperties properties, final List<EntityData> javaEntityData) {
         final EntityPropertyTracker epTracker = user.get(EntityPropertyTracker.class);
         final CompoundTag registries = BedrockProtocol.MAPPINGS.getJavaRegistries();
@@ -920,8 +911,8 @@ public final class EntityMetadataRewriter {
                     }
                     case "minecraft:has_nectar" -> {
                         if (entity.javaType().is(EntityTypes26_4.BEE)) {
-                            entity.setHasNectar(value);
-                            rewriteBeeFlags(entity, entity.entityFlags(), javaEntityData);
+                            final byte flags = (byte) (value ? 0x08 : 0);
+                            javaEntityData.add(new EntityData(entity.getJavaEntityDataIndex(EntityDataFields.FLAGS), VersionedTypes.V26_4.entityDataTypes().byteType, flags));
                         } else {
                             ViaBedrock.getPlatform().getLogger().warning("Received has_nectar property for non-BEE entity " + entity.type());
                         }
