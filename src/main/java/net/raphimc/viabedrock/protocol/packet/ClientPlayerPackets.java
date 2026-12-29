@@ -312,6 +312,14 @@ public final class ClientPlayerPackets {
                     if (reconcileVerticalVelocity) {
                         relatives.remove(Relative.DELTA_Y);
                     }
+                    if (!externalMotion && groundSupport == null && !onGround && !clientPlayer.isOnGround() && !clientPlayer.isRiding()
+                        && !correction.stopX() && !correction.stopZ() && !correction.preserveVertical() && clientPlayer.isGliding()) {
+                        final Position3f glidingVelocity = clientPlayer.replayGlideVelocity(tick, velocity);
+                        if (glidingVelocity != null) {
+                            relatives.removeAll(Relative.VELOCITY);
+                            correctedVelocity = glidingVelocity;
+                        }
+                    }
                     if (externalMotion) {
                         // The host is already airborne, even when the latest Java input still
                         // reports ground contact because the impulse arrived between ticks.
@@ -787,8 +795,12 @@ public final class ClientPlayerPackets {
             final Entity vehicle = clientPlayer.clientPredictedVehicle();
             final float[] vehicleVelocity = wrapper.user().getChannel().attr(PlayerFluidInput.VEHICLE_VELOCITY).getAndSet(null);
             final Position3f vehicleMovement = vehicle != null ? clientPlayer.recordVehiclePrediction(vehicle, vehicleVelocity) : null;
+            // Elytra travel already includes gravity and drag. Keep the same momentum
+            // for the outgoing input and for any later correction of this tick.
+            final Position3f glideVelocity = clientPlayer.isGliding() && !clientPlayer.isRiding() && !clientPlayer.hasContinuousVerticalMovement()
+                ? (fluid != null ? fluid.velocity() : positionDelta) : null;
             if (vehicle == null) {
-                clientPlayer.recordMovementPrediction(positionDelta);
+                clientPlayer.recordMovementPrediction(positionDelta, glideVelocity);
             }
 
             // Java moves a ridden horse with the keys from the previous tick. Report the keys which
@@ -859,6 +871,8 @@ public final class ClientPlayerPackets {
                 velocity = vehicleMovement;
             } else if (clientPlayer.dimensionChangeInfo() != null) {
                 velocity = positionDelta;
+            } else if (glideVelocity != null) {
+                velocity = glideVelocity;
             } else if (clientPlayer.abilities().getBooleanValue(AbilitiesIndex.Flying)) {
                 // Flight braking changes the next tick's momentum after the player moves.
                 // Standalone Java clients only provide the distance travelled.

@@ -453,14 +453,22 @@ public class ClientPlayerEntity extends PlayerEntity {
         return this.prevOnGround;
     }
 
+    public Position3f replayGlideVelocity(final long tick, final Position3f velocity) {
+        return this.movementPredictions.replayGlideVelocity(tick, velocity);
+    }
+
     public void recordMovementPrediction(final Position3f movement) {
+        this.recordMovementPrediction(movement, null);
+    }
+
+    public void recordMovementPrediction(final Position3f movement, final Position3f glideVelocity) {
         if (this.isOnClimbable() && movement.y() > 0F) {
             this.movementPredictions.recordClimbing(this.age);
         }
         this.movementPredictions.record(
             this.age, this.authInputPosition(), movement, this.onGround, this.horizontalCollision,
             this.hasContinuousVerticalMovement(),
-            this.gameSession.getMovementRewindHistorySize()
+            this.gameSession.getMovementRewindHistorySize(), glideVelocity
         );
     }
 

@@ -101,23 +101,64 @@ public final class MovementPredictionTracker {
     public void record(final long tick, final Position3f position, final Position3f movement, final boolean onGround,
                        final boolean horizontalCollision, final boolean continuousVerticalMovement,
                        final int rewindHistorySize) {
-        this.record(tick, position, movement, onGround, horizontalCollision, continuousVerticalMovement, rewindHistorySize, null);
+        this.record(tick, position, movement, onGround, horizontalCollision, continuousVerticalMovement, rewindHistorySize, null, null);
+    }
+
+    public void record(final long tick, final Position3f position, final Position3f movement, final boolean onGround,
+                       final boolean horizontalCollision, final boolean continuousVerticalMovement,
+                       final int rewindHistorySize, final Position3f glideVelocity) {
+        this.record(tick, position, movement, onGround, horizontalCollision, continuousVerticalMovement, rewindHistorySize, null, glideVelocity);
+    }
+
+    // The position rewind alone leaves the pre-correction speed in place for the
+    // rest of a glide. Replay velocity only within one uninterrupted airborne span.
+    public Position3f replayGlideVelocity(final long tick, final Position3f authoritative) {
+        final Snapshot corrected = this.snapshots.get(tick);
+        if (corrected == null || corrected.glideVelocity() == null) {
+            return null;
+        }
+        final var flight = this.snapshots.tailMap(tick, true);
+        long expected = tick;
+        for (final var entry : flight.entrySet()) {
+            final Snapshot snapshot = entry.getValue();
+            if (entry.getKey() != expected++ || snapshot.glideVelocity() == null || snapshot.onGround()
+                || snapshot.horizontalCollision() || snapshot.continuousVerticalMovement()) {
+                return null;
+            }
+        }
+        final Position3f delta = authoritative.subtract(corrected.glideVelocity());
+        flight.replaceAll((snapshotTick, snapshot) -> snapshot.withGlideVelocity(snapshotTick == tick ? authoritative
+            : reconcileGlide(snapshot.glideVelocity(), corrected.glideVelocity(), delta)));
+        return flight.lastEntry().getValue().glideVelocity();
+    }
+
+    private static Position3f reconcileGlide(final Position3f latest, final Position3f predicted, final Position3f delta) {
+        final Position3f later = latest.subtract(predicted);
+        final float squared = delta.x() * delta.x() + delta.y() * delta.y() + delta.z() * delta.z();
+        if (squared == 0F) {
+            return latest;
+        }
+        // A rocket can attach locally before its earlier correction arrives.
+        // Subtract the part already gained along the impulse, keeping later steering.
+        final float overlap = later.x() * delta.x() + later.y() * delta.y() + later.z() * delta.z();
+        final float missing = 1F - MathUtil.clamp(overlap / squared, 0F, 1F);
+        return latest.add(delta.x() * missing, delta.y() * missing, delta.z() * missing);
     }
 
     public void recordVehicle(final long tick, final Position3f position, final Position3f movement, final boolean onGround,
                               final int rewindHistorySize, final VehicleMotion motion) {
-        this.record(tick, position, movement, onGround, false, false, rewindHistorySize, motion);
+        this.record(tick, position, movement, onGround, false, false, rewindHistorySize, motion, null);
     }
 
     private void record(final long tick, final Position3f position, final Position3f movement, final boolean onGround,
                         final boolean horizontalCollision, final boolean continuousVerticalMovement,
-                        final int rewindHistorySize, final VehicleMotion motion) {
+                        final int rewindHistorySize, final VehicleMotion motion, final Position3f glideVelocity) {
         final var previous = this.snapshots.lowerEntry(tick);
         if (previous != null && previous.getValue().onGround() && !onGround && movement.y() > CORRECTION_EPSILON) {
             this.lastTakeoffTick = tick;
         }
         this.snapshots.put(tick, new Snapshot(
-            position, movement, onGround, horizontalCollision, continuousVerticalMovement, false, false, motion
+            position, movement, onGround, horizontalCollision, continuousVerticalMovement, false, false, motion, glideVelocity
         ));
 
         // A rewind size of N permits the current tick and N earlier ticks.
@@ -269,7 +310,7 @@ public final class MovementPredictionTracker {
             return new Snapshot(replayed, snapshot.movement(),
                 snapshotTick == tick ? authoritativeOnGround : snapshot.onGround(),
                 snapshot.horizontalCollision(), snapshot.continuousVerticalMovement(),
-                snapshot.correctedX() || correctedX, snapshot.correctedZ() || correctedZ, snapshot.vehicleMotion());
+                snapshot.correctedX() || correctedX, snapshot.correctedZ() || correctedZ, snapshot.vehicleMotion(), snapshot.glideVelocity());
         });
 
         final Position3f replayedPosition = new Position3f(
@@ -359,11 +400,17 @@ public final class MovementPredictionTracker {
     }
 
     private record Snapshot(Position3f position, Position3f movement, boolean onGround, boolean horizontalCollision,
-                            boolean continuousVerticalMovement, boolean correctedX, boolean correctedZ, VehicleMotion vehicleMotion) {
+                            boolean continuousVerticalMovement, boolean correctedX, boolean correctedZ,
+                            VehicleMotion vehicleMotion, Position3f glideVelocity) {
+
+        private Snapshot withGlideVelocity(final Position3f velocity) {
+            return new Snapshot(this.position, this.movement, this.onGround, this.horizontalCollision,
+                this.continuousVerticalMovement, this.correctedX, this.correctedZ, this.vehicleMotion, velocity);
+        }
 
         private Snapshot withVehicleMotion(final VehicleMotion motion) {
             return new Snapshot(this.position, this.movement, this.onGround, this.horizontalCollision,
-                this.continuousVerticalMovement, this.correctedX, this.correctedZ, motion);
+                this.continuousVerticalMovement, this.correctedX, this.correctedZ, motion, this.glideVelocity);
         }
     }
 
