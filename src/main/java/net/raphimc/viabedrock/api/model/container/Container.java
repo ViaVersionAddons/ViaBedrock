@@ -138,7 +138,7 @@ public abstract class Container {
             clickContext.prevContainers.add(container.copy()); // Store previous state of the inventory container
         }
 
-        if (container instanceof InventoryContainer) {
+        if (this instanceof InventoryContainer) {
             if (javaSlot >= 0 && javaSlot < 5) {
                 final Container hudContainer = clickContext.inventoryTracker.getHudContainer();
                 final int hudSlot = hudContainer.bedrockSlot(javaSlot);
