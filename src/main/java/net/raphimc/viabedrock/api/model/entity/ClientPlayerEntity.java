@@ -19,7 +19,6 @@ package net.raphimc.viabedrock.api.model.entity;
 
 import com.viaversion.viaversion.api.connection.UserConnection;
 import com.viaversion.viaversion.api.minecraft.BlockPosition;
-import com.viaversion.viaversion.api.minecraft.entities.EntityTypes26_4;
 import com.viaversion.viaversion.api.minecraft.entitydata.EntityData;
 import com.viaversion.viaversion.api.protocol.packet.PacketWrapper;
 import com.viaversion.viaversion.api.type.Types;
@@ -478,11 +477,17 @@ public class ClientPlayerEntity extends PlayerEntity {
             return null;
         }
         final Entity vehicle = this.user.get(EntityTracker.class).getEntityByRid(this.mountRuntimeId);
-        if (vehicle instanceof AbstractHorseEntity horse && horse.position() != null && horse.isControlledBy(this.uniqueId)
-                && !horse.javaType().isOrHasParent(EntityTypes26_4.LLAMA) && horse.entityFlags().contains(ActorFlags.SADDLED)) {
-            return horse;
+        if (!(vehicle instanceof AbstractHorseEntity horse) || horse.position() == null || !horse.isControlledBy(this.uniqueId)) {
+            return null;
         }
-        return null;
+        final Set<ActorFlags> flags = horse.entityFlags();
+        if (!flags.contains(ActorFlags.TAMED) || !flags.contains(ActorFlags.SADDLED)) {
+            return null;
+        }
+        return switch (horse.javaType()) {
+            case HORSE, DONKEY, MULE, SKELETON_HORSE, ZOMBIE_HORSE -> horse;
+            default -> null;
+        };
     }
 
     public void setHorseMovement(final HorseMovement movement) {
@@ -492,20 +497,25 @@ public class ClientPlayerEntity extends PlayerEntity {
     public HorseMovement consumeHorseMovement() {
         final HorseMovement movement = this.horseMovement;
         this.horseMovement = null;
-        if (movement == null || movement.horse() != this.controlledHorse() || !this.initiallySpawned || this.isDead() || this.dimensionChangeInfo != null) {
+        final AbstractHorseEntity horse = this.controlledHorse();
+        if (horse == null || !this.initiallySpawned || this.isDead() || this.dimensionChangeInfo != null) {
             this.horsePositions.clear();
             return null;
         }
 
-        final AbstractHorseEntity horse = movement.horse();
+        // A tick without MOVE_VEHICLE still counts toward the server's rewind window.
+        final int historySize = Math.max(0, Math.min(MAX_HORSE_HISTORY_TICKS, this.gameSession.getMovementRewindHistorySize()));
+        this.horsePositions.remove((long) this.age - historySize - 1);
+        if (movement == null || movement.horse() != horse) {
+            return null;
+        }
+
         horse.setPosition(movement.position());
         horse.setRotation(movement.rotation());
         horse.setOnGround(movement.onGround());
         // Java only sends the rider's rotation while mounted. Keep the dismount position near the horse.
         this.setPosition(horse.position().add(0F, this.eyeOffset(), 0F));
         this.horsePositions.put((long) this.age, horse.position());
-        final int historySize = Math.max(0, Math.min(MAX_HORSE_HISTORY_TICKS, this.gameSession.getMovementRewindHistorySize()));
-        this.horsePositions.remove((long) this.age - historySize - 1);
         return movement;
     }
 
