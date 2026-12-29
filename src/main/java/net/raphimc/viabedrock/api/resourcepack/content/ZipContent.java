@@ -38,10 +38,12 @@ public class ZipContent extends InMemoryContent {
                     this.content.put(entry.getName(), input.readAllBytes());
                 }
             }
-        } catch (ZipException e) {
+        } catch (final ZipException e) {
             // A streaming ZIP writer can put the size of a STORED entry after its
             // payload. ZipInputStream cannot find that boundary without the directory.
-            if (!"only DEFLATED entries can have EXT descriptor".equals(e.getMessage())) throw e;
+            if (!"only DEFLATED entries can have EXT descriptor".equals(e.getMessage())) {
+                throw e;
+            }
             this.content.clear();
             this.readFromDirectory(zipData);
         }
@@ -55,7 +57,9 @@ public class ZipContent extends InMemoryContent {
                 final var entries = zip.entries();
                 while (entries.hasMoreElements()) {
                     final ZipEntry entry = entries.nextElement();
-                    if (entry.isDirectory()) continue;
+                    if (entry.isDirectory()) {
+                        continue;
+                    }
                     try (InputStream input = zip.getInputStream(entry)) {
                         final byte[] bytes = input.readAllBytes();
                         // ZipFile does not check the CRC when reading an entry.

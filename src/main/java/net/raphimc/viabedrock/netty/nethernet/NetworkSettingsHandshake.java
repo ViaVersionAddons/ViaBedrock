@@ -35,12 +35,6 @@ import java.util.concurrent.TimeUnit;
  */
 public final class NetworkSettingsHandshake extends ChannelDuplexHandler {
 
-    public static final class EarlyClose extends ConnectException {
-        private EarlyClose() {
-            super("NetherNet closed before replying to RequestNetworkSettings");
-        }
-    }
-
     private static final int SETTINGS_TIMEOUT_MS = 5000;
     private static final int ACTIVE_CHECK_MS = 50;
     private static final ByteBuf REQUEST = Unpooled.unreleasableBuffer(Unpooled.wrappedBuffer(request())).asReadOnly();
@@ -71,41 +65,48 @@ public final class NetworkSettingsHandshake extends ChannelDuplexHandler {
     public void connect(final ChannelHandlerContext ctx, final SocketAddress remote, final SocketAddress local, final ChannelPromise promise) {
         this.connecting = promise;
         promise.addListener(f -> {
-            if (f.isCancelled()) ctx.close();
+            if (f.isCancelled()) {
+                ctx.close();
+            }
         });
         ctx.connect(remote, local).addListener((ChannelFutureListener) transport -> {
             if (!transport.isSuccess()) {
                 promise.tryFailure(transport.cause());
                 return;
             }
-            if (promise.isDone()) return;
+            if (promise.isDone()) {
+                return;
+            }
             this.opened = true;
             // A channel which already lost its reliable stream may never fire channelInactive.
             ctx.channel().closeFuture().addListener(f -> promise.tryFailure(new EarlyClose()));
             if (!ctx.channel().isActive()) {
-                earlyClose(ctx);
+                this.earlyClose(ctx);
                 return;
             }
             ctx.writeAndFlush(REQUEST.copy()).addListener(f -> {
-                if (!f.isSuccess() && !ctx.channel().isActive()) earlyClose(ctx);
-                else if (!f.isSuccess()) {
+                if (!f.isSuccess() && !ctx.channel().isActive()) {
+                    this.earlyClose(ctx);
+                } else if (!f.isSuccess()) {
                     promise.tryFailure(f.cause());
                     ctx.close();
                 }
             });
-            checkActive(ctx, SETTINGS_TIMEOUT_MS / ACTIVE_CHECK_MS);
+            this.checkActive(ctx, SETTINGS_TIMEOUT_MS / ACTIVE_CHECK_MS);
         });
     }
 
     private void checkActive(final ChannelHandlerContext ctx, final int remaining) {
-        if (this.connecting.isDone()) return;
+        if (this.connecting.isDone()) {
+            return;
+        }
         if (!ctx.channel().isActive()) {
-            earlyClose(ctx);
+            this.earlyClose(ctx);
         } else if (remaining == 0) {
             this.connecting.tryFailure(new ConnectException("Timed out waiting for Bedrock network settings"));
             ctx.close();
         } else {
-            ctx.executor().schedule(() -> checkActive(ctx, remaining - 1), ACTIVE_CHECK_MS, TimeUnit.MILLISECONDS);
+            ctx.executor().schedule(() -> this.checkActive(ctx, remaining - 1), ACTIVE_CHECK_MS, TimeUnit.MILLISECONDS);
         }
     }
 
@@ -116,14 +117,19 @@ public final class NetworkSettingsHandshake extends ChannelDuplexHandler {
 
     @Override
     public void channelInactive(final ChannelHandlerContext ctx) {
-        if (this.opened) this.connecting.tryFailure(new EarlyClose());
+        if (this.opened) {
+            this.connecting.tryFailure(new EarlyClose());
+        }
         ctx.fireChannelInactive();
     }
 
     @Override
     public void exceptionCaught(final ChannelHandlerContext ctx, final Throwable cause) {
-        if (this.connecting == null || !this.connecting.tryFailure(cause)) ctx.fireExceptionCaught(cause);
-        else ctx.close();
+        if (this.connecting == null || !this.connecting.tryFailure(cause)) {
+            ctx.fireExceptionCaught(cause);
+        } else {
+            ctx.close();
+        }
     }
 
     @Override
@@ -132,7 +138,7 @@ public final class NetworkSettingsHandshake extends ChannelDuplexHandler {
         if (msg instanceof ByteBuf buffer && this.opened && (!this.connecting.isDone() || !this.replies.isEmpty())) {
             if (this.replies.size() >= 8 || buffer.readableBytes() > 65536) {
                 buffer.release();
-                exceptionCaught(ctx, new IllegalStateException("Too much data before Bedrock login"));
+                this.exceptionCaught(ctx, new IllegalStateException("Too much data before Bedrock login"));
                 ctx.close();
                 return;
             }
@@ -160,7 +166,9 @@ public final class NetworkSettingsHandshake extends ChannelDuplexHandler {
         // Dispatch after the outbound login transition has finished. Retain ordering
         // if a disconnect arrives behind the first reply in the same event-loop turn.
         ctx.executor().execute(() -> {
-            if (ctx.isRemoved()) return;
+            if (ctx.isRemoved()) {
+                return;
+            }
             final var pending = new ArrayDeque<>(this.replies);
             this.replies.clear();
             ctx.pipeline().remove(this);
@@ -174,4 +182,11 @@ public final class NetworkSettingsHandshake extends ChannelDuplexHandler {
         this.replies.forEach(ByteBuf::release);
         this.replies.clear();
     }
+
+    public static final class EarlyClose extends ConnectException {
+        private EarlyClose() {
+            super("NetherNet closed before replying to RequestNetworkSettings");
+        }
+    }
+
 }

@@ -296,7 +296,9 @@ public final class HudPackets {
             final ScoreboardObjective existing = scoreboardTracker.getObjective(objectiveName);
             final HudDefinitions.Sidebar sidebar = wrapper.user().get(ResourcePackStorage.class).getHud().sidebar(displaySlot, displayName);
             if (existing == null || ("sidebar".equals(displaySlot) && existing.sidebar() != sidebar)) {
-                if (existing == null) scoreboardTracker.addObjective(objectiveName, new ScoreboardObjective(objectiveName, sortOrder, sidebar));
+                if (existing == null) {
+                    scoreboardTracker.addObjective(objectiveName, new ScoreboardObjective(objectiveName, sortOrder, sidebar));
+                }
 
                 final PacketWrapper scoreboardObjective = PacketWrapper.create(ClientboundPackets26_4.SET_OBJECTIVE, wrapper.user());
                 scoreboardObjective.write(Types.STRING, objectiveName); // objective name
@@ -304,9 +306,13 @@ public final class HudPackets {
                 scoreboardObjective.write(Types.TAG, TextUtil.stringToNbt(sidebar != null ? sidebar.heading() : wrapper.user().get(ResourcePackStorage.class).getTexts().translate(displayName))); // display name
                 scoreboardObjective.write(Types.VAR_INT, ObjectiveCriteriaRenderType.INTEGER.ordinal()); // display mode
                 scoreboardObjective.write(Types.BOOLEAN, sidebar != null); // has number format
-                if (sidebar != null) scoreboardObjective.write(Types.VAR_INT, 0); // blank: scores only order HUD rows
+                if (sidebar != null) {
+                    scoreboardObjective.write(Types.VAR_INT, 0); // blank: scores only order HUD rows
+                }
                 scoreboardObjective.send(BedrockProtocol.class);
-                if (existing != null) existing.changeSidebar(wrapper.user(), sidebar);
+                if (existing != null) {
+                    existing.changeSidebar(wrapper.user(), sidebar);
+                }
             }
         });
         protocol.registerClientbound(ClientboundBedrockPackets.SET_SCORE, null, wrapper -> {

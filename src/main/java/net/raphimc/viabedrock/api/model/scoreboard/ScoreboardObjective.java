@@ -56,7 +56,9 @@ public class ScoreboardObjective {
         final var iterator = this.entries.values().iterator();
         while (iterator.hasNext()) {
             final ScoreboardEntry entry = iterator.next();
-            if (entry.type() != IdentityDefinition_Type.FakePlayer) continue;
+            if (entry.type() != IdentityDefinition_Type.FakePlayer) {
+                continue;
+            }
             this.removeEntry0(user, entry);
             if (leavingHud) {
                 // Wait for fresh scores instead of exposing the old control data.
@@ -117,7 +119,9 @@ public class ScoreboardObjective {
         String display = null;
         if (this.sidebar != null && entry.type() == IdentityDefinition_Type.FakePlayer) {
             display = this.sidebar.line(entry.fakePlayerName());
-            if (display == null) return;
+            if (display == null) {
+                return;
+            }
         }
         final PacketWrapper setScore = PacketWrapper.create(ClientboundPackets26_4.SET_SCORE, user);
         setScore.write(Types.STRING, entry.javaName()); // player name
@@ -129,7 +133,9 @@ public class ScoreboardObjective {
     }
 
     private void removeEntry0(final UserConnection user, final ScoreboardEntry entry) {
-        if (entry == null) return;
+        if (entry == null) {
+            return;
+        }
         final PacketWrapper resetScore = PacketWrapper.create(ClientboundPackets26_4.RESET_SCORE, user);
         resetScore.write(Types.STRING, entry.javaName()); // player name
         resetScore.write(Types.OPTIONAL_STRING, this.name); // objective name
