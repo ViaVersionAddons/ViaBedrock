@@ -19,18 +19,57 @@ package net.raphimc.viabedrock.api.resourcepack.content;
 
 import java.io.ByteArrayInputStream;
 import java.io.IOException;
+import java.io.InputStream;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.util.zip.CRC32;
 import java.util.zip.ZipEntry;
+import java.util.zip.ZipException;
+import java.util.zip.ZipFile;
 import java.util.zip.ZipInputStream;
 
 public class ZipContent extends InMemoryContent {
 
     public ZipContent(final byte[] zipData) throws IOException {
-        final ZipInputStream zipInputStream = new ZipInputStream(new ByteArrayInputStream(zipData));
-        ZipEntry zipEntry;
-        while ((zipEntry = zipInputStream.getNextEntry()) != null) {
-            if (!zipEntry.isDirectory()) {
-                this.content.put(zipEntry.getName(), zipInputStream.readAllBytes());
+        try (ZipInputStream input = new ZipInputStream(new ByteArrayInputStream(zipData))) {
+            ZipEntry entry;
+            while ((entry = input.getNextEntry()) != null) {
+                if (!entry.isDirectory()) {
+                    this.content.put(entry.getName(), input.readAllBytes());
+                }
             }
+        } catch (ZipException e) {
+            // A streaming ZIP writer can put the size of a STORED entry after its
+            // payload. ZipInputStream cannot find that boundary without the directory.
+            if (!"only DEFLATED entries can have EXT descriptor".equals(e.getMessage())) throw e;
+            this.content.clear();
+            this.readFromDirectory(zipData);
+        }
+    }
+
+    private void readFromDirectory(final byte[] zipData) throws IOException {
+        final Path archive = Files.createTempFile("viabedrock-pack-", ".zip");
+        try {
+            Files.write(archive, zipData);
+            try (ZipFile zip = new ZipFile(archive.toFile())) {
+                final var entries = zip.entries();
+                while (entries.hasMoreElements()) {
+                    final ZipEntry entry = entries.nextElement();
+                    if (entry.isDirectory()) continue;
+                    try (InputStream input = zip.getInputStream(entry)) {
+                        final byte[] bytes = input.readAllBytes();
+                        // ZipFile does not check the CRC when reading an entry.
+                        final CRC32 crc = new CRC32();
+                        crc.update(bytes);
+                        if (bytes.length != entry.getSize() || crc.getValue() != entry.getCrc()) {
+                            throw new ZipException("Invalid resource pack entry size or CRC");
+                        }
+                        this.content.put(entry.getName(), bytes);
+                    }
+                }
+            }
+        } finally {
+            Files.deleteIfExists(archive);
         }
     }
 
