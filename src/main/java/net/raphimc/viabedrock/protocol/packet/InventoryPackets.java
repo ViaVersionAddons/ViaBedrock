@@ -130,14 +130,22 @@ public final class InventoryPackets {
             }
             final int shapelessRecipeSize = wrapper.read(BedrockTypes.UNSIGNED_VAR_INT);
             for (int i = 0; i < shapelessRecipeSize; i++) {
-                wrapper.read(BedrockTypes.STRING); // recipe id
-                wrapper.read(itemRewriter.itemDescriptorsType()); // ingredients
-                wrapper.read(itemRewriter.itemArrayType()); // results
-                wrapper.read(BedrockTypes.UUID); // recipe UUID
-                wrapper.read(BedrockTypes.STRING); // recipe tag
-                wrapper.read(BedrockTypes.VAR_INT); // priority
+                final String recipeId = wrapper.read(BedrockTypes.STRING);
+                final List<ItemDescriptor> ingredients = List.of(wrapper.read(itemRewriter.itemDescriptorsType()));
+                final List<BedrockItem> results = List.of(wrapper.read(itemRewriter.itemArrayType()));
+                final UUID recipeUuid = wrapper.read(BedrockTypes.UUID);
+                final String recipeTag = wrapper.read(BedrockTypes.STRING);
+                final int priority = wrapper.read(BedrockTypes.VAR_INT);
                 skipRecipeUnlockingContext(wrapper, itemRewriter);
-                wrapper.read(BedrockTypes.UNSIGNED_VAR_INT); // network id
+                final int netId = wrapper.read(BedrockTypes.UNSIGNED_VAR_INT);
+                if (ingredients.isEmpty() || results.isEmpty()) {
+                    continue;
+                }
+                if ("stonecutter".equals(recipeTag) && !(ingredients.get(0) instanceof ItemDescriptor.DefaultDescriptor)) {
+                    continue;
+                }
+                recipes.add(new CraftingDataStorage(RecipeType.SHAPELESS, netId,
+                    new ShapelessRecipe(recipeId, recipeUuid, recipeTag, priority, ingredients, results)));
             }
             final int multiRecipeSize = wrapper.read(BedrockTypes.UNSIGNED_VAR_INT);
             for (int i = 0; i < multiRecipeSize; i++) {
