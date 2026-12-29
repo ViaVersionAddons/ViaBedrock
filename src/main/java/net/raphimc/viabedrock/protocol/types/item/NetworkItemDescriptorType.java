@@ -19,7 +19,6 @@ package net.raphimc.viabedrock.protocol.types.item;
 
 import com.viaversion.viaversion.api.type.Type;
 import io.netty.buffer.ByteBuf;
-import net.raphimc.viabedrock.ViaBedrock;
 import net.raphimc.viabedrock.protocol.data.enums.bedrock.generated.ItemDescriptorType;
 import net.raphimc.viabedrock.protocol.model.recipe.ItemDescriptor;
 import net.raphimc.viabedrock.protocol.rewriter.ItemRewriter;
@@ -39,12 +38,12 @@ public class NetworkItemDescriptorType extends Type<ItemDescriptor> {
 
     @Override
     public ItemDescriptor read(final ByteBuf buffer) {
-        int typeValue = BedrockTypes.UNSIGNED_VAR_INT.read(buffer);
+        final int typeValue = BedrockTypes.UNSIGNED_VAR_INT.read(buffer);
         ItemDescriptorType type = ItemDescriptorType.getByValue(typeValue);
-        ItemDescriptor descriptor;
+        final ItemDescriptor descriptor;
 
         if (type != ItemDescriptorType.Empty) {
-            String desc = BedrockTypes.STRING.read(buffer);
+            final String desc = BedrockTypes.STRING.read(buffer);
             switch (desc) {
                 case "empty" -> type = ItemDescriptorType.Empty;
                 case "name" -> type = ItemDescriptorType.ItemName;
@@ -62,24 +61,24 @@ public class NetworkItemDescriptorType extends Type<ItemDescriptor> {
             case ItemName -> {
                 String id = BedrockTypes.STRING.read(buffer);
                 id = AUX_SUFFIX.matcher(id).replaceFirst("");
-                int aux = BedrockTypes.VAR_INT.read(buffer);
-                int bedrockId = itemRewriter.getItems().get(id);
+                final int aux = BedrockTypes.VAR_INT.read(buffer);
+                final int bedrockId = this.itemRewriter.getItems().get(id);
                 descriptor = new ItemDescriptor.DefaultDescriptor(bedrockId, aux);
             }
             case Molang -> {
-                String molang = BedrockTypes.STRING.read(buffer);
-                int molangVersion = BedrockTypes.SHORT_LE.read(buffer);
+                final String molang = BedrockTypes.STRING.read(buffer);
+                final int molangVersion = BedrockTypes.SHORT_LE.read(buffer);
                 descriptor = new ItemDescriptor.MolangDescriptor(molang, molangVersion);
             }
             case ItemTag -> {
-                String tag = BedrockTypes.STRING.read(buffer);
+                final String tag = BedrockTypes.STRING.read(buffer);
                 BedrockTypes.VAR_INT.read(buffer); // aux
                 descriptor = new ItemDescriptor.ItemTagDescriptor(tag);
             }
             default -> throw new IllegalStateException("Invalid item descriptor type");
         }
 
-        int amount = BedrockTypes.VAR_INT.read(buffer);
+        final int amount = BedrockTypes.VAR_INT.read(buffer);
         return descriptor.withAmount(amount);
     }
 
@@ -87,4 +86,5 @@ public class NetworkItemDescriptorType extends Type<ItemDescriptor> {
     public void write(final ByteBuf buffer, final ItemDescriptor value) {
 
     }
+
 }

@@ -36,14 +36,14 @@ import net.raphimc.viabedrock.protocol.storage.ChunkTracker;
 
 public class CrafterContainer extends Container {
 
-    public CrafterContainer(UserConnection user, byte containerId, TextComponent title, BlockPosition position) {
+    public CrafterContainer(final UserConnection user, final byte containerId, final TextComponent title, final BlockPosition position) {
         super(user, containerId, ContainerType.CRAFTER, title, position, 9, CustomBlockTags.CRAFTER);
 
-        boolean[] disabledSlots = getCrafterMetadata();
+        final boolean[] disabledSlots = this.getCrafterMetadata();
         for (short i = 0; i < 9; i++) {
-            boolean disabled = disabledSlots[i];
+            final boolean disabled = disabledSlots[i];
 
-            PacketWrapper setData = PacketWrapper.create(ClientboundPackets26_4.CONTAINER_SET_DATA, user);
+            final PacketWrapper setData = PacketWrapper.create(ClientboundPackets26_4.CONTAINER_SET_DATA, user);
             setData.write(Types.VAR_INT, (int) this.javaContainerId());
             setData.write(Types.SHORT, i);
             setData.write(Types.SHORT, (short) (disabled ? 1 : 0));
@@ -52,7 +52,7 @@ public class CrafterContainer extends Container {
     }
 
     @Override
-    public FullContainerName getFullContainerName(int slot) {
+    public FullContainerName getFullContainerName(final int slot) {
         return new FullContainerName(ContainerEnumName.AnvilInputContainer, null); // Bedrock moment, from testing they send AnvilInput
     }
 
@@ -60,21 +60,7 @@ public class CrafterContainer extends Container {
     public boolean handleClick(final int revision, final short javaSlot, final byte button, final ContainerInput action) {
         if (javaSlot >= 0 && javaSlot <= 8) {
 
-            // TODO: Minecraft wiki says it gets handled here but java currently sends a CONTAINER_SLOT_STATE_CHANGED packet which we can use instead
-
-            /*boolean[] disabledSlots = getCrafterMetadata();
-            boolean disabled = disabledSlots[javaSlot];
-            disabled = !disabled;
-
-            PacketWrapper wrapper = PacketWrapper.create(ServerboundBedrockPackets.TOGGLE_CRAFTER_SLOT_REQUEST, this.user);
-            wrapper.write(BedrockTypes.INT_LE, this.position.x());
-            wrapper.write(BedrockTypes.INT_LE, this.position.y());
-            wrapper.write(BedrockTypes.INT_LE, this.position.z());
-            wrapper.write(Types.UNSIGNED_BYTE, javaSlot);
-            wrapper.write(Types.BOOLEAN, disabled);
-            wrapper.sendToServer(BedrockProtocol.class);
-            */
-
+            // Java sends CONTAINER_SLOT_STATE_CHANGED for crafter slot toggles, handled in InventoryPackets.
             return true;
         } else if (javaSlot == 45) {
             return true;
@@ -83,13 +69,15 @@ public class CrafterContainer extends Container {
     }
 
     private boolean[] getCrafterMetadata() {
-        ChunkTracker ct = this.user.get(ChunkTracker.class);
+        final ChunkTracker ct = this.user.get(ChunkTracker.class);
 
-        CompoundTag tag = ct.getBlockEntity(position).tag();
-        if (tag == null || !tag.contains("disabled_slots")) return new boolean[9];
+        final CompoundTag tag = ct.getBlockEntity(position).tag();
+        if (tag == null || !tag.contains("disabled_slots")) {
+            return new boolean[9];
+        }
 
-        boolean[] disabledSlots = new boolean[9];
-        int mask = ((ShortTag) tag.get("disabled_slots")).asInt();
+        final boolean[] disabledSlots = new boolean[9];
+        final int mask = ((ShortTag) tag.get("disabled_slots")).asInt();
         for (int i = 0; i < 9; i++) {
             disabledSlots[i] = (mask & (1 << i)) != 0;
         }

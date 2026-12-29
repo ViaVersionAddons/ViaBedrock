@@ -117,17 +117,11 @@ public final class InventoryPackets {
                 final int priority = wrapper.read(BedrockTypes.VAR_INT);
                 final boolean assumeSymmetric = wrapper.read(Types.BOOLEAN);
 
-                RecipeUnlockingContext unlockingContext = RecipeUnlockingContext.None;
-                if (wrapper.read(Types.BOOLEAN)) {
-                    unlockingContext = RecipeUnlockingContext.getByValue(wrapper.read(BedrockTypes.VAR_INT));
-                    if (wrapper.read(Types.BOOLEAN)) {
-                        wrapper.read(itemRewriter.itemDescriptorsType());
-                    }
-                }
+                skipRecipeUnlockingContext(wrapper, itemRewriter);
 
-                int netId = wrapper.read(BedrockTypes.UNSIGNED_VAR_INT);
+                final int netId = wrapper.read(BedrockTypes.UNSIGNED_VAR_INT);
 
-                CraftingDataStorage recipe = new CraftingDataStorage(
+                final CraftingDataStorage recipe = new CraftingDataStorage(
                     RecipeType.SHAPED,
                     netId,
                     new ShapedRecipe(recipeId, recipeUuid, recipeTag, priority, ingredients, results, assumeSymmetric)
@@ -136,83 +130,41 @@ public final class InventoryPackets {
             }
             final int shapelessRecipeSize = wrapper.read(BedrockTypes.UNSIGNED_VAR_INT);
             for (int i = 0; i < shapelessRecipeSize; i++) {
-                String recipeId = wrapper.read(BedrockTypes.STRING);
-                List<ItemDescriptor> ingredients = List.of(wrapper.read(itemRewriter.itemDescriptorsType()));
-                List<BedrockItem> results = List.of(wrapper.read(itemRewriter.itemArrayType()));
-                UUID recipeUuid = wrapper.read(BedrockTypes.UUID);
-                String recipeTag = wrapper.read(BedrockTypes.STRING);
-                int priority = wrapper.read(BedrockTypes.VAR_INT);
-
-                RecipeUnlockingContext unlockingContext = RecipeUnlockingContext.None;
-                if (wrapper.read(Types.BOOLEAN)) {
-                    unlockingContext = RecipeUnlockingContext.getByValue(wrapper.read(BedrockTypes.VAR_INT));
-                    if (wrapper.read(Types.BOOLEAN)) {
-                        wrapper.read(itemRewriter.itemDescriptorsType());
-                    }
-                }
-
-                int netId = wrapper.read(BedrockTypes.UNSIGNED_VAR_INT);
-
-                CraftingDataStorage recipe = new CraftingDataStorage(
-                    RecipeType.SHAPELESS,
-                    netId,
-                    new ShapelessRecipe(recipeId, recipeUuid, recipeTag, priority, ingredients, results)
-                );
+                wrapper.read(BedrockTypes.STRING); // recipe id
+                wrapper.read(itemRewriter.itemDescriptorsType()); // ingredients
+                wrapper.read(itemRewriter.itemArrayType()); // results
+                wrapper.read(BedrockTypes.UUID); // recipe UUID
+                wrapper.read(BedrockTypes.STRING); // recipe tag
+                wrapper.read(BedrockTypes.VAR_INT); // priority
+                skipRecipeUnlockingContext(wrapper, itemRewriter);
+                wrapper.read(BedrockTypes.UNSIGNED_VAR_INT); // network id
             }
             final int multiRecipeSize = wrapper.read(BedrockTypes.UNSIGNED_VAR_INT);
             for (int i = 0; i < multiRecipeSize; i++) {
-                final UUID recipeUuid = wrapper.read(BedrockTypes.UUID);
-                final int netId = wrapper.read(BedrockTypes.UNSIGNED_VAR_INT);
+                wrapper.read(BedrockTypes.UUID); // recipe UUID
+                wrapper.read(BedrockTypes.UNSIGNED_VAR_INT); // network id
             }
             final int shapelessUserDataRecipeSize = wrapper.read(BedrockTypes.UNSIGNED_VAR_INT);
             for (int i = 0; i < shapelessUserDataRecipeSize; i++) {
-                String recipeId = wrapper.read(BedrockTypes.STRING);
-                List<ItemDescriptor> ingredients = List.of(wrapper.read(itemRewriter.itemDescriptorsType()));
-                List<BedrockItem> results = List.of(wrapper.read(itemRewriter.itemArrayType()));
-                UUID recipeUuid = wrapper.read(BedrockTypes.UUID);
-                String recipeTag = wrapper.read(BedrockTypes.STRING);
-                int priority = wrapper.read(BedrockTypes.VAR_INT);
-
-                RecipeUnlockingContext unlockingContext = RecipeUnlockingContext.None;
-                if (wrapper.read(Types.BOOLEAN)) {
-                    unlockingContext = RecipeUnlockingContext.getByValue(wrapper.read(BedrockTypes.VAR_INT));
-                    if (wrapper.read(Types.BOOLEAN)) {
-                        wrapper.read(itemRewriter.itemDescriptorsType());
-                    }
-                }
-
-                int netId = wrapper.read(BedrockTypes.UNSIGNED_VAR_INT);
-
-                CraftingDataStorage recipe = new CraftingDataStorage(
-                    RecipeType.USER_DATA_SHAPELESS,
-                    netId,
-                    new ShapelessRecipe(recipeId, recipeUuid, recipeTag, priority, ingredients, results)
-                );
+                wrapper.read(BedrockTypes.STRING); // recipe id
+                wrapper.read(itemRewriter.itemDescriptorsType()); // ingredients
+                wrapper.read(itemRewriter.itemArrayType()); // results
+                wrapper.read(BedrockTypes.UUID); // recipe UUID
+                wrapper.read(BedrockTypes.STRING); // recipe tag
+                wrapper.read(BedrockTypes.VAR_INT); // priority
+                skipRecipeUnlockingContext(wrapper, itemRewriter);
+                wrapper.read(BedrockTypes.UNSIGNED_VAR_INT); // network id
             }
             final int shapelessChemistryRecipeSize = wrapper.read(BedrockTypes.UNSIGNED_VAR_INT);
             for (int i = 0; i < shapelessChemistryRecipeSize; i++) {
-                String recipeId = wrapper.read(BedrockTypes.STRING);
-                List<ItemDescriptor> ingredients = List.of(wrapper.read(itemRewriter.itemDescriptorsType()));
-                List<BedrockItem> results = List.of(wrapper.read(itemRewriter.itemArrayType()));
-                UUID recipeUuid = wrapper.read(BedrockTypes.UUID);
-                String recipeTag = wrapper.read(BedrockTypes.STRING);
-                int priority = wrapper.read(BedrockTypes.VAR_INT);
-
-                RecipeUnlockingContext unlockingContext = RecipeUnlockingContext.None;
-                if (wrapper.read(Types.BOOLEAN)) {
-                    unlockingContext = RecipeUnlockingContext.getByValue(wrapper.read(BedrockTypes.VAR_INT));
-                    if (wrapper.read(Types.BOOLEAN)) {
-                        wrapper.read(itemRewriter.itemDescriptorsType());
-                    }
-                }
-
-                int netId = wrapper.read(BedrockTypes.UNSIGNED_VAR_INT);
-
-                CraftingDataStorage recipe = new CraftingDataStorage(
-                    RecipeType.SHAPELESS_CHEMISTRY,
-                    netId,
-                    new ShapelessRecipe(recipeId, recipeUuid, recipeTag, priority, ingredients, results)
-                );
+                wrapper.read(BedrockTypes.STRING); // recipe id
+                wrapper.read(itemRewriter.itemDescriptorsType()); // ingredients
+                wrapper.read(itemRewriter.itemArrayType()); // results
+                wrapper.read(BedrockTypes.UUID); // recipe UUID
+                wrapper.read(BedrockTypes.STRING); // recipe tag
+                wrapper.read(BedrockTypes.VAR_INT); // priority
+                skipRecipeUnlockingContext(wrapper, itemRewriter);
+                wrapper.read(BedrockTypes.UNSIGNED_VAR_INT); // network id
             }
             final int shapedChemistryRecipeSize = wrapper.read(BedrockTypes.UNSIGNED_VAR_INT);
             for (int i = 0; i < shapedChemistryRecipeSize; i++) {
@@ -232,17 +184,11 @@ public final class InventoryPackets {
                 final int priority = wrapper.read(BedrockTypes.VAR_INT);
                 final boolean assumeSymmetric = wrapper.read(Types.BOOLEAN);
 
-                RecipeUnlockingContext unlockingContext = RecipeUnlockingContext.None;
-                if (wrapper.read(Types.BOOLEAN)) {
-                    unlockingContext = RecipeUnlockingContext.getByValue(wrapper.read(BedrockTypes.VAR_INT));
-                    if (wrapper.read(Types.BOOLEAN)) {
-                        wrapper.read(itemRewriter.itemDescriptorsType());
-                    }
-                }
+                skipRecipeUnlockingContext(wrapper, itemRewriter);
 
-                int netId = wrapper.read(BedrockTypes.UNSIGNED_VAR_INT);
+                final int netId = wrapper.read(BedrockTypes.UNSIGNED_VAR_INT);
 
-                CraftingDataStorage recipe = new CraftingDataStorage(
+                final CraftingDataStorage recipe = new CraftingDataStorage(
                     RecipeType.SHAPED_CHEMISTRY,
                     netId,
                     new ShapedRecipe(recipeId, recipeUuid, recipeTag, priority, ingredients, results, assumeSymmetric)
@@ -260,7 +206,7 @@ public final class InventoryPackets {
                 final String recipeTag = ""; //wrapper.read(BedrockTypes.STRING); // TODO: ????????
                 final int netId = wrapper.read(BedrockTypes.UNSIGNED_VAR_INT);
 
-                CraftingDataStorage recipe = new CraftingDataStorage(
+                final CraftingDataStorage recipe = new CraftingDataStorage(
                     RecipeType.SMITHING_TRANSFORM,
                     netId,
                     new SmithingRecipe(recipeId, recipeUuid, recipeTag, 0, template, base, addition, result)
@@ -277,7 +223,7 @@ public final class InventoryPackets {
                 final String recipeTag = wrapper.read(BedrockTypes.STRING);
                 final int netId = wrapper.read(BedrockTypes.UNSIGNED_VAR_INT);
 
-                CraftingDataStorage recipe = new CraftingDataStorage(
+                final CraftingDataStorage recipe = new CraftingDataStorage(
                     RecipeType.SMITHING_TRIM,
                     netId,
                     new SmithingRecipe(recipeId, recipeUuid, recipeTag, 0, template, base, addition, BedrockItem.empty())
@@ -288,7 +234,6 @@ public final class InventoryPackets {
             craftingDataTracker.updateCraftingDataList(recipes);
 
             craftingDataTracker.sendJavaUpdateRecipes(wrapper.user());
-            //craftingDataTracker.sendJavaRecipeBook(wrapper.user()); //TODO: Broken: 26.1
 
             wrapper.clearPacket();
 
@@ -837,12 +782,12 @@ public final class InventoryPackets {
             }
         });
         protocol.registerServerbound(ServerboundPackets26_3.CONTAINER_SLOT_STATE_CHANGED, ServerboundBedrockPackets.TOGGLE_CRAFTER_SLOT_REQUEST, wrapper -> {
-            int slotId = wrapper.read(Types.VAR_INT);
-            int windowId = wrapper.read(Types.VAR_INT);
-            boolean state = wrapper.read(Types.BOOLEAN);
+            final int slotId = wrapper.read(Types.VAR_INT);
+            final int windowId = wrapper.read(Types.VAR_INT);
+            final boolean state = wrapper.read(Types.BOOLEAN);
 
-            InventoryTracker inventoryTracker = wrapper.user().get(InventoryTracker.class);
-            Container container = inventoryTracker.getContainerServerbound((byte) windowId);
+            final InventoryTracker inventoryTracker = wrapper.user().get(InventoryTracker.class);
+            final Container container = inventoryTracker.getContainerServerbound((byte) windowId);
             if (!(container instanceof CrafterContainer)) {
                 wrapper.cancel();
                 return;
@@ -956,6 +901,15 @@ public final class InventoryPackets {
             wrapper.write(Types.UNSIGNED_BYTE, (short) 9); // number of empty hotbar slots (vanilla client always sends 9)
             wrapper.write(Types.BOOLEAN, includeData); // include data
         });
+    }
+
+    private static void skipRecipeUnlockingContext(final PacketWrapper wrapper, final ItemRewriter itemRewriter) {
+        if (wrapper.read(Types.BOOLEAN)) {
+            wrapper.read(BedrockTypes.VAR_INT);
+            if (wrapper.read(Types.BOOLEAN)) {
+                wrapper.read(itemRewriter.itemDescriptorsType());
+            }
+        }
     }
 
     private static void addTextToDialog(final UserConnection userConnection, final Dialog dialog, final String text) {

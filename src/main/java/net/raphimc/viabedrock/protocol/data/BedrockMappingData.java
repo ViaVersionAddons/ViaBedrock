@@ -748,8 +748,8 @@ public class BedrockMappingData extends MappingDataBase {
                 }
             }
 
-            Map<String, String> inverse = new java.util.HashMap<>(bedrockToJavaEffects.size());
-            bedrockToJavaEffects.forEach((k, v) -> inverse.put(v, k));
+            final Map<String, String> inverse = new java.util.HashMap<>(this.bedrockToJavaEffects.size());
+            this.bedrockToJavaEffects.forEach((k, v) -> inverse.put(v, k));
             this.javaToBedrockEffects = inverse;
         }
 
@@ -1185,7 +1185,6 @@ public class BedrockMappingData extends MappingDataBase {
         }
         return javaSlotDisplayId;
     }
-
 
     public BiMap<String, Integer> getBedrockEntities() {
         return this.bedrockEntities;

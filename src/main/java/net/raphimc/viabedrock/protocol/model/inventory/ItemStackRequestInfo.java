@@ -22,13 +22,15 @@ import net.raphimc.viabedrock.protocol.data.enums.bedrock.generated.TextProcessi
 import java.util.List;
 
 public record ItemStackRequestInfo(int requestId, List<ItemStackRequestAction> actions, List<String> toFilter, TextProcessingEventOrigin origin) {
+
     @Override
     public String toString() {
-        return "ItemStackRequestInfo{" +
-                "requestId=" + requestId +
-                ", actions=" + actions +
-                ", toFilter=" + toFilter +
-                ", origin=" + origin +
-                '}';
+        return "ItemStackRequestInfo{"
+            + "requestId=" + this.requestId
+            + ", actions=" + this.actions
+            + ", toFilter=" + this.toFilter
+            + ", origin=" + this.origin
+            + '}';
     }
+
 }

@@ -22,12 +22,14 @@ import net.raphimc.viabedrock.protocol.model.recipe.RecipeType;
 import org.jspecify.annotations.NonNull;
 
 public record CraftingDataStorage(RecipeType type, int networkId, Recipe recipe) {
+
     @Override
     public @NonNull String toString() {
-        return "CraftingDataStorage{" +
-            "type=" + type +
-            ", networkId=" + networkId +
-            ", recipe=" + recipe.toString() +
-            '}';
+        return "CraftingDataStorage{"
+            + "type=" + this.type
+            + ", networkId=" + this.networkId
+            + ", recipe=" + this.recipe.toString()
+            + '}';
     }
+
 }

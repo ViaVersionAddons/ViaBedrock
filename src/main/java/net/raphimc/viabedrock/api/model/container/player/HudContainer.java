@@ -122,8 +122,8 @@ public class HudContainer extends InventoryRedirectContainer {
             result = super.handleClick(revision, javaSlot, button, action);
         }
 
-        ItemRewriter itemRewriter = user.get(ItemRewriter.class);
-        CraftingDataTracker tracker = user.get(CraftingDataTracker.class);
+        final ItemRewriter itemRewriter = user.get(ItemRewriter.class);
+        final CraftingDataTracker tracker = user.get(CraftingDataTracker.class);
         final CraftingDataStorage craftingDataStorage = tracker.getRecipeData(this, "crafting_table");
         BedrockItem resultItem = BedrockItem.empty();
         if (craftingDataStorage != null) {
@@ -136,7 +136,7 @@ public class HudContainer extends InventoryRedirectContainer {
         }
 
         this.setItem(OUTPUT_SLOT, resultItem);
-        PacketWrapper containerSlot = PacketWrapper.create(ClientboundPackets26_4.CONTAINER_SET_SLOT, user);
+        final PacketWrapper containerSlot = PacketWrapper.create(ClientboundPackets26_4.CONTAINER_SET_SLOT, user);
         containerSlot.write(Types.VAR_INT, (int) this.javaContainerId());
         containerSlot.write(Types.VAR_INT, revision);
         containerSlot.write(Types.SHORT, (short) 0); // Output slot
@@ -153,27 +153,27 @@ public class HudContainer extends InventoryRedirectContainer {
             return result;
         }
 
-        InventoryTracker inventoryTracker = user.get(InventoryTracker.class);
-        InventoryRequestTracker inventoryRequestTracker = user.get(InventoryRequestTracker.class);
+        final InventoryTracker inventoryTracker = user.get(InventoryTracker.class);
+        final InventoryRequestTracker inventoryRequestTracker = user.get(InventoryRequestTracker.class);
 
-        List<Container> prevContainers = new ArrayList<>();
+        final List<Container> prevContainers = new ArrayList<>();
         prevContainers.add(this.copy());
         prevContainers.add(inventoryTracker.getInventoryContainer().copy());
-        Container prevCursorContainer = inventoryTracker.getHudContainer().copy();
+        final Container prevCursorContainer = inventoryTracker.getHudContainer().copy();
 
-        int craftableAmount = 1;
+        final int craftableAmount = 1;
 
-        int bedrockSlot = this.bedrockSlot(javaSlot);
+        final int bedrockSlot = this.bedrockSlot(javaSlot);
         // TODO: shift click = max to inventory
 
-        List<ItemStackRequestAction> actions = new ArrayList<>();
+        final List<ItemStackRequestAction> actions = new ArrayList<>();
         actions.add(new ItemStackRequestAction.CraftRecipeAction(craftingDataStorage.networkId(), craftableAmount));
 
         for (int i = 1; i <= 4; i++) {
-            int inputSlot = this.bedrockSlot(i);
-            BedrockItem item = this.getItem(inputSlot);
+            final int inputSlot = this.bedrockSlot(i);
+            final BedrockItem item = this.getItem(inputSlot);
             if (!item.isEmpty() && item.amount() > 0) {
-                int toConsume = Math.min(item.amount(), craftableAmount);
+                final int toConsume = Math.min(item.amount(), craftableAmount);
                 actions.add(new ItemStackRequestAction.ConsumeAction(
                     toConsume,
                     new ItemStackRequestSlotInfo(
@@ -185,7 +185,7 @@ public class HudContainer extends InventoryRedirectContainer {
             }
         }
 
-        int nextRequestId = inventoryRequestTracker.nextRequestId();
+        final int nextRequestId = inventoryRequestTracker.nextRequestId();
         actions.add(
             new ItemStackRequestAction.TakeAction(
                 craftableAmount * resultItem.amount(), // Total amount to take
@@ -202,7 +202,7 @@ public class HudContainer extends InventoryRedirectContainer {
             )
         );
 
-        ItemStackRequestInfo request = new ItemStackRequestInfo(
+        final ItemStackRequestInfo request = new ItemStackRequestInfo(
             nextRequestId,
             actions,
             List.of(),
@@ -214,10 +214,10 @@ public class HudContainer extends InventoryRedirectContainer {
 
         inventoryTracker.getHudContainer().setItem(0, resultItem); // Update cursor to the crafted item
         for (int i = 1; i <= 4; i++) {
-            int inputSlot = this.bedrockSlot(i);
+            final int inputSlot = this.bedrockSlot(i);
             BedrockItem item = this.getItem(inputSlot);
             if (!item.isEmpty() && item.amount() > 0) {
-                int toConsume = Math.min(item.amount(), craftableAmount);
+                final int toConsume = Math.min(item.amount(), craftableAmount);
                 item = item.copy();
                 item.setAmount(item.amount() - toConsume);
                 if (item.amount() > 0) {
