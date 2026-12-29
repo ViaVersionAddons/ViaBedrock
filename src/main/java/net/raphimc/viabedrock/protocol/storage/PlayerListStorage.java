@@ -52,8 +52,9 @@ public class PlayerListStorage implements StorableObject {
         return this.removePlayer(uuid);
     }
 
-    public void clearUnlistedGameType(final UUID uuid) {
-        if (!this.playerList.containsKey(uuid)) {
+    public void clearUnlistedGameType(final UUID uuid, final long removedActorId) {
+        final PlayerGameType gameType = this.gameTypes.get(uuid);
+        if (gameType != null && gameType.entityUniqueId == removedActorId && !this.playerList.containsKey(uuid)) {
             this.gameTypes.remove(uuid);
         }
     }
