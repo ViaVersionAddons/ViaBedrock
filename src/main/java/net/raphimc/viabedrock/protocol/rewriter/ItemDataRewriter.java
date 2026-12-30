@@ -108,6 +108,15 @@ public final class ItemDataRewriter {
         }
     }
 
+    /**
+     * @return the network id of the enchantment on the Java side or -1 if it has none
+     */
+    public static int javaEnchantmentId(final Enchant_Type type) {
+        final CompoundTag registry = (CompoundTag) BedrockProtocol.MAPPINGS.getJavaRegistries().get("minecraft:enchantment");
+        final String identifier = BedrockProtocol.MAPPINGS.getBedrockToJavaEnchantments().get(type);
+        return identifier != null && registry.get(identifier) instanceof CompoundTag entry ? RegistryUtil.getRegistryIndex(registry, entry) : -1;
+    }
+
     private ItemDataRewriter() {
     }
 

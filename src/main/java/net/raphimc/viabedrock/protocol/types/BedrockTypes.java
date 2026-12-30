@@ -77,6 +77,8 @@ public final class BedrockTypes {
     public static final Type<Position3f> OPTIONAL_POSITION_3F = new OptionalType<>(POSITION_3F);
     public static final Type<Position2f> POSITION_2F = new Position2fType();
     public static final Type<GameRule> GAME_RULE = new GameRuleType();
+    public static final Type<EnchantOption> ENCHANT_OPTION = new EnchantOptionType();
+    public static final Type<EnchantOption[]> ENCHANT_OPTION_ARRAY = new ArrayType<>(ENCHANT_OPTION, UNSIGNED_VAR_INT);
     public static final Type<GameRule[]> GAME_RULE_ARRAY = new ArrayType<>(GAME_RULE, UNSIGNED_VAR_INT);
     public static final Type<Experiment> EXPERIMENT = new ExperimentType();
     public static final Type<Experiment[]> EXPERIMENT_ARRAY = new ArrayType<>(EXPERIMENT, UNSIGNED_INT_LE);

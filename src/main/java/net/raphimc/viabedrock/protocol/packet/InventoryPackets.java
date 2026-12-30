@@ -59,6 +59,7 @@ import net.raphimc.viabedrock.ViaBedrock;
 import net.raphimc.viabedrock.api.chunk.BedrockBlockEntity;
 import net.raphimc.viabedrock.api.model.container.ChestContainer;
 import net.raphimc.viabedrock.api.model.container.Container;
+import net.raphimc.viabedrock.api.model.container.EnchantingContainer;
 import net.raphimc.viabedrock.api.model.container.player.InventoryContainer;
 import net.raphimc.viabedrock.api.model.entity.Entity;
 import net.raphimc.viabedrock.api.util.PacketFactory;
@@ -123,6 +124,7 @@ public final class InventoryPackets {
                     container = new ChestContainer(wrapper.user(), containerId, title, position, 27);
                 }
                 case MINECART_CHEST -> container = new ChestContainer(wrapper.user(), containerId, new TranslationComponent("container.chest"));
+                case ENCHANTMENT -> container = new EnchantingContainer(wrapper.user(), containerId, new TranslationComponent("container.enchant"), position);
                 case NONE, CAULDRON, JUKEBOX, ARMOR, HAND, HUD, DECORATED_POT -> { // Bedrock client can't open these containers
                     wrapper.cancel();
                     return;
