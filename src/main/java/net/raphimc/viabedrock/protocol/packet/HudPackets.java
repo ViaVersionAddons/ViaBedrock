@@ -481,8 +481,14 @@ public final class HudPackets {
                     wrapper.write(Types.VAR_INT, BossEventOperationType.REMOVE.ordinal()); // operation
                 }
                 case Update_Percent -> {
-                    wrapper.write(Types.VAR_INT, BossEventOperationType.UPDATE_PROGRESS.ordinal()); // operation
-                    wrapper.write(Types.FLOAT, healthPercent); // progress
+                    if (healthPercent <= 0.0f) {
+                        // Boss died - send REMOVE to hide the boss bar
+                        entity.setHasBossBar(false);
+                        wrapper.write(Types.VAR_INT, BossEventOperationType.REMOVE.ordinal()); // operation
+                    } else {
+                        wrapper.write(Types.VAR_INT, BossEventOperationType.UPDATE_PROGRESS.ordinal()); // operation
+                        wrapper.write(Types.FLOAT, healthPercent); // progress
+                    }
                 }
                 case Update_Name -> {
                     wrapper.write(Types.VAR_INT, BossEventOperationType.UPDATE_NAME.ordinal()); // operation
