@@ -58,6 +58,7 @@ import net.raphimc.viabedrock.protocol.data.generated.bedrock.CustomBlockTags;
 import net.raphimc.viabedrock.protocol.data.generated.java.RegistryKeys;
 import net.raphimc.viabedrock.protocol.model.Position3f;
 import net.raphimc.viabedrock.protocol.rewriter.BlockEntityRewriter;
+import net.raphimc.viabedrock.protocol.rewriter.blockentity.ChestBlockEntityRewriter;
 import net.raphimc.viabedrock.protocol.rewriter.BlockStateRewriter;
 import net.raphimc.viabedrock.protocol.types.BedrockTypes;
 
@@ -204,7 +205,14 @@ public class ChunkTracker extends StoredObject {
         final int sectionY = blockPosition.y() & 15;
         final int sectionZ = blockPosition.z() & 15;
 
-        return this.getJavaBlockState(chunkSection, sectionX, sectionY, sectionZ);
+        final int javaState = this.getJavaBlockState(chunkSection, sectionX, sectionY, sectionZ);
+        // Resolve double chest pairing for chest and trapped chest blocks
+        final BlockStateRewriter rewriter = this.user().get(BlockStateRewriter.class);
+        final String tag = rewriter.tag(javaState);
+        if (CustomBlockTags.CHEST.equals(tag) || CustomBlockTags.TRAPPED_CHEST.equals(tag)) {
+            return ChestBlockEntityRewriter.pairedState(javaState, this.getBlockEntity(blockPosition));
+        }
+        return javaState;
     }
 
     public int getJavaBlockState(final BedrockChunkSection section, final int sectionX, final int sectionY, final int sectionZ) {
@@ -387,13 +395,14 @@ public class ChunkTracker extends StoredObject {
         palette.setIdAt(sectionX, sectionY, sectionZ, blockState);
         final String tag = blockStateRewriter.tag(blockState);
 
-        int remappedBlockState = this.getJavaBlockState(section, sectionX, sectionY, sectionZ);
-        if (!Objects.equals(prevTag, tag)) {
+        if (layer == 0 && !Objects.equals(prevTag, tag)) {
             this.getChunk(blockPosition.x() >> 4, blockPosition.z() >> 4).removeBlockEntityAt(blockPosition);
             entityTracker.removeItemFrame(blockPosition);
         }
 
-        if (prevBlockState != blockState) {
+        int remappedBlockState = this.getJavaBlockState(section, sectionX, sectionY, sectionZ);
+
+        if (layer == 0 && prevBlockState != blockState) {
             if (BlockEntityRewriter.isBlockEntity(tag)) {
                 final BedrockBlockEntity bedrockBlockEntity = this.getBlockEntity(blockPosition);
                 BlockEntity javaBlockEntity = null;
