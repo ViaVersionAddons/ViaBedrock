@@ -23,7 +23,6 @@ import com.viaversion.viaversion.api.protocol.packet.PacketWrapper;
 import com.viaversion.viaversion.api.protocol.remapper.PacketHandler;
 import com.viaversion.viaversion.api.protocol.remapper.PacketHandlers;
 import com.viaversion.viaversion.api.type.Types;
-import com.viaversion.viaversion.exception.InformativeException;
 import com.viaversion.viaversion.protocols.v26_3to26_4.packet.ClientboundPackets26_4;
 import com.viaversion.viaversion.protocols.v26_2to26_3.packet.ServerboundPackets26_3;
 import com.viaversion.viaversion.util.Pair;
@@ -241,24 +240,17 @@ public final class ClientPlayerPackets {
             }
         });
         protocol.registerClientbound(ClientboundBedrockPackets.UPDATE_PLAYER_GAME_TYPE, ClientboundPackets26_4.PLAYER_INFO_UPDATE, wrapper -> {
-            final GameSessionStorage gameSession = wrapper.user().get(GameSessionStorage.class);
-            final EntityTracker tracker = wrapper.user().get(EntityTracker.class);
-            final PlayerListStorage playerList = wrapper.user().get(PlayerListStorage.class);
-
-            final GameType gameType;
-            final long entityUniqueId;
-            try {
-                gameType = GameType.getByValue(wrapper.read(BedrockTypes.VAR_INT));
-                entityUniqueId = wrapper.read(BedrockTypes.VAR_LONG);
-                wrapper.read(BedrockTypes.UNSIGNED_VAR_LONG); // tick
-                if (gameType == null || wrapper.read(Types.REMAINING_BYTES).length != 0) {
-                    wrapper.cancel();
-                    return;
-                }
-            } catch (final InformativeException malformed) {
+            final GameType gameType = GameType.getByValue(wrapper.read(BedrockTypes.VAR_INT)); // game type
+            final long entityUniqueId = wrapper.read(BedrockTypes.VAR_LONG); // entity unique id
+            wrapper.read(BedrockTypes.UNSIGNED_VAR_LONG); // tick
+            if (gameType == null || wrapper.read(Types.REMAINING_BYTES).length != 0) {
                 wrapper.cancel();
                 return;
             }
+
+            final GameSessionStorage gameSession = wrapper.user().get(GameSessionStorage.class);
+            final EntityTracker tracker = wrapper.user().get(EntityTracker.class);
+            final PlayerListStorage playerList = wrapper.user().get(PlayerListStorage.class);
             final Pair<UUID, String> playerListEntry = playerList.getPlayer(entityUniqueId);
             if (playerListEntry == null || !(tracker.getEntityByUid(entityUniqueId) instanceof PlayerEntity player)
                     || !player.javaUuid().equals(playerListEntry.key())) {
@@ -680,12 +672,8 @@ public final class ClientPlayerPackets {
     }
 
     private static GameType readGameType(final PacketWrapper wrapper) {
-        try {
-            final GameType mode = GameType.getByValue(wrapper.read(BedrockTypes.VAR_INT));
-            return wrapper.read(Types.REMAINING_BYTES).length == 0 ? mode : null;
-        } catch (final InformativeException malformed) {
-            return null;
-        }
+        final GameType mode = GameType.getByValue(wrapper.read(BedrockTypes.VAR_INT));
+        return wrapper.read(Types.REMAINING_BYTES).length == 0 ? mode : null;
     }
 
     private ClientPlayerPackets() {
