@@ -23,7 +23,6 @@ import com.viaversion.viaversion.api.protocol.packet.PacketWrapper;
 import com.viaversion.viaversion.api.protocol.remapper.PacketHandler;
 import com.viaversion.viaversion.api.protocol.remapper.PacketHandlers;
 import com.viaversion.viaversion.api.type.Types;
-import com.viaversion.viaversion.exception.InformativeException;
 import com.viaversion.viaversion.protocols.v26_3to26_4.packet.ClientboundPackets26_4;
 import com.viaversion.viaversion.protocols.v26_2to26_3.packet.ServerboundPackets26_3;
 import com.viaversion.viaversion.util.Pair;
@@ -199,7 +198,7 @@ public final class ClientPlayerPackets {
         });
         protocol.registerClientbound(ClientboundBedrockPackets.SET_PLAYER_GAME_TYPE, null, wrapper -> {
             wrapper.cancel();
-            final GameType gameType = readGameType(wrapper);
+            final GameType gameType = GameType.getByValue(wrapper.read(BedrockTypes.VAR_INT));
             if (gameType == null) {
                 return;
             }
@@ -214,8 +213,8 @@ public final class ClientPlayerPackets {
                     wrapper.cancel();
                     final GameSessionStorage gameSession = wrapper.user().get(GameSessionStorage.class);
                     final GameType previousDefault = gameSession.getLevelGameType();
-                    final GameType nextDefault = readGameType(wrapper);
-                    if (nextDefault == null || nextDefault == GameType.Undefined || nextDefault == previousDefault) {
+                    final GameType nextDefault = GameType.getByValue(wrapper.read(BedrockTypes.VAR_INT), GameType.Undefined); // game type
+                    if (nextDefault == GameType.Undefined || nextDefault == previousDefault) {
                         return;
                     }
                     gameSession.setLevelGameType(nextDefault);
@@ -245,17 +244,11 @@ public final class ClientPlayerPackets {
             final EntityTracker tracker = wrapper.user().get(EntityTracker.class);
             final PlayerListStorage playerList = wrapper.user().get(PlayerListStorage.class);
 
-            final GameType gameType;
-            final long entityUniqueId;
-            try {
-                gameType = GameType.getByValue(wrapper.read(BedrockTypes.VAR_INT));
-                entityUniqueId = wrapper.read(BedrockTypes.VAR_LONG);
-                wrapper.read(BedrockTypes.UNSIGNED_VAR_LONG); // tick
-                if (gameType == null || wrapper.read(Types.REMAINING_BYTES).length != 0) {
-                    wrapper.cancel();
-                    return;
-                }
-            } catch (final InformativeException malformed) {
+            final GameType gameType = GameType.getByValue(wrapper.read(BedrockTypes.VAR_INT)); // game type
+            final long entityUniqueId = wrapper.read(BedrockTypes.VAR_LONG); // entity unique id
+            wrapper.read(BedrockTypes.UNSIGNED_VAR_LONG); // tick
+
+            if (gameType == null) {
                 wrapper.cancel();
                 return;
             }
@@ -677,15 +670,6 @@ public final class ClientPlayerPackets {
                 clientPlayer.addAuthInputData(PlayerAuthInputData.MissedSwing);
             }
         });
-    }
-
-    private static GameType readGameType(final PacketWrapper wrapper) {
-        try {
-            final GameType mode = GameType.getByValue(wrapper.read(BedrockTypes.VAR_INT));
-            return wrapper.read(Types.REMAINING_BYTES).length == 0 ? mode : null;
-        } catch (final InformativeException malformed) {
-            return null;
-        }
     }
 
     private ClientPlayerPackets() {
