@@ -57,6 +57,8 @@ public class ClientPlayerEntity extends PlayerEntity {
     // Initial spawn and respawning
     private boolean initiallySpawned;
     private DimensionChangeInfo dimensionChangeInfo;
+    private EndCredits endCredits = EndCredits.IDLE;
+    private boolean awaitingRespawn;
     private boolean wasInsideUnloadedChunk;
 
     // Position syncing
@@ -100,6 +102,10 @@ public class ClientPlayerEntity extends PlayerEntity {
     @Override
     public void tick() {
         super.tick();
+
+        if (this.endCredits != EndCredits.IDLE && !this.isDead()) {
+            this.endCredits = EndCredits.IDLE;
+        }
 
         this.prevPosition = this.position;
         this.prevOnGround = this.onGround;
@@ -344,6 +350,9 @@ public class ClientPlayerEntity extends PlayerEntity {
     }
 
     public void setDimensionChangeInfo(final DimensionChangeInfo dimensionChangeInfo) {
+        if (dimensionChangeInfo != null) {
+            this.endCredits = EndCredits.IDLE;
+        }
         this.dimensionChangeInfo = dimensionChangeInfo;
     }
 
@@ -549,7 +558,43 @@ public class ClientPlayerEntity extends PlayerEntity {
         return false;
     }
 
+    public boolean startEndCredits(final long runtimeId) {
+        if (runtimeId != this.runtimeId() || this.endCredits != EndCredits.IDLE || this.isDead()) {
+            return false;
+        }
+        this.endCredits = EndCredits.SHOWING;
+        return true;
+    }
+
+    public boolean finishEndCredits() {
+        if (this.endCredits != EndCredits.SHOWING || this.isDead()) {
+            return false;
+        }
+        this.endCredits = EndCredits.AWAITING_TRANSFER;
+        return true;
+    }
+
+    // Immediate respawn may trigger multiple Java commands from the same death.
+    // A live player's command (for instance after the credits) is unrelated.
+    // Ignore duplicate win-screen callbacks until the host moves us out of the End.
+    public boolean beginRespawnRequest() {
+        if (!this.isDead()) {
+            return this.endCredits == EndCredits.IDLE;
+        }
+        if (this.awaitingRespawn) {
+            return false;
+        }
+        this.awaitingRespawn = true;
+        return true;
+    }
+
     public record DimensionChangeInfo(Long loadingScreenId) {
+    }
+
+    private enum EndCredits {
+        IDLE,
+        SHOWING,
+        AWAITING_TRANSFER
     }
 
     public record BlockBreakingInfo(BlockPosition position, Direction direction) {

@@ -41,6 +41,7 @@ import net.raphimc.viabedrock.protocol.ClientboundBedrockPackets;
 import net.raphimc.viabedrock.protocol.ServerboundBedrockPackets;
 import net.raphimc.viabedrock.protocol.data.ProtocolConstants;
 import net.raphimc.viabedrock.protocol.data.enums.Direction;
+import net.raphimc.viabedrock.protocol.data.enums.Dimension;
 import net.raphimc.viabedrock.protocol.data.enums.bedrock.AbilitiesIndex;
 import net.raphimc.viabedrock.protocol.data.enums.bedrock.ActorFlags;
 import net.raphimc.viabedrock.protocol.data.enums.bedrock.ComplexInventoryTransaction_Type;
@@ -77,7 +78,41 @@ public final class ClientPlayerPackets {
         PacketFactory.sendJavaGameEvent(wrapper.user(), GameEventType.CHANGE_GAME_MODE, clientPlayer.javaGameMode().ordinal());
     };
 
+    static void handleCredits(final PacketWrapper wrapper, final ClientPlayerEntity player, final Dimension dimension) {
+        final long runtimeId = wrapper.read(BedrockTypes.UNSIGNED_VAR_LONG);
+        final int state = wrapper.read(BedrockTypes.VAR_INT);
+        if (state != ShowCreditsPacketPayload_CreditsState.Start.getValue() || dimension != Dimension.END || !player.startEndCredits(runtimeId)) {
+            wrapper.cancel();
+            return;
+        }
+        wrapper.write(Types.UNSIGNED_BYTE, (short) GameEventType.WIN_GAME.ordinal());
+        wrapper.write(Types.FLOAT, 1F);
+    }
+
+    static void handleRespawnCommand(final PacketWrapper wrapper, final ClientPlayerEntity clientPlayer) {
+        // Closing Java's win screen sends the same command as respawning.
+        // Bedrock waits for the credits acknowledgement before changing dimension.
+        if (clientPlayer.finishEndCredits()) {
+            wrapper.setPacketType(ServerboundBedrockPackets.SHOW_CREDITS);
+            wrapper.write(BedrockTypes.UNSIGNED_VAR_LONG, clientPlayer.runtimeId());
+            wrapper.write(BedrockTypes.VAR_INT, ShowCreditsPacketPayload_CreditsState.Finished.getValue());
+            return;
+        }
+        if (!clientPlayer.beginRespawnRequest()) {
+            wrapper.cancel();
+            return;
+        }
+        wrapper.write(BedrockTypes.POSITION_3F, Position3f.ZERO); // position
+        wrapper.write(Types.BYTE, (byte) PlayerRespawnState.ClientReadyToSpawn.getValue()); // state
+        wrapper.write(BedrockTypes.UNSIGNED_VAR_LONG, clientPlayer.runtimeId()); // entity runtime id
+    }
+
     public static void register(final BedrockProtocol protocol) {
+        protocol.registerClientbound(ClientboundBedrockPackets.SHOW_CREDITS, ClientboundPackets26_4.GAME_EVENT, wrapper -> {
+            final ClientPlayerEntity player = wrapper.user().get(EntityTracker.class).getClientPlayer();
+            handleCredits(wrapper, player, wrapper.user().get(ChunkTracker.class).getDimension());
+        });
+
         protocol.registerClientbound(ClientboundBedrockPackets.RESPAWN, ClientboundPackets26_4.RESPAWN, wrapper -> {
             final Position3f position = wrapper.read(BedrockTypes.POSITION_3F); // position
             final byte rawState = wrapper.read(Types.BYTE); // state
@@ -305,11 +340,7 @@ public final class ClientPlayerPackets {
             final ClientCommandAction action = ClientCommandAction.values()[wrapper.read(Types.VAR_INT)]; // action
 
             switch (action) {
-                case PERFORM_RESPAWN -> {
-                    wrapper.write(BedrockTypes.POSITION_3F, Position3f.ZERO); // position
-                    wrapper.write(Types.BYTE, (byte) PlayerRespawnState.ClientReadyToSpawn.getValue()); // state
-                    wrapper.write(BedrockTypes.UNSIGNED_VAR_LONG, clientPlayer.runtimeId()); // entity runtime id
-                }
+                case PERFORM_RESPAWN -> handleRespawnCommand(wrapper, clientPlayer);
                 case REQUEST_STATS, REQUEST_GAMERULE_VALUES -> wrapper.cancel();
                 default -> throw new IllegalStateException("Unhandled ClientCommandAction: " + action);
             }
