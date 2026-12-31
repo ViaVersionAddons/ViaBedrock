@@ -29,6 +29,28 @@ Follow `.editorconfig` and use four spaces for Java indentation.
 Copy the license header from a neighboring Java file. Checkstyle checks
 the header against `config/checkstyle/java.header`.
 
+## Writing maintainable code
+
+- Follow the structure and naming conventions of nearby code.
+- Use descriptive names and straightforward control flow.
+- Choose the simplest implementation that handles the supported behavior.
+  Reuse existing types and utilities where they fit.
+- Avoid speculative abstractions, unnecessary wrappers and checks for
+  states that the surrounding code already rules out.
+- Keep unrelated refactoring and formatting out of the diff.
+- Remove temporary debugging code, obsolete implementations and
+  commented-out code before submission.
+- Do not silently discard exceptions or add fallbacks that hide errors.
+
+## Comments and documentation
+
+- Explain decisions that the code alone cannot communicate. Document
+  protocol quirks and compatibility constraints that future changes
+  must preserve.
+- Keep comments concise and consistent with nearby code. Skip comments
+  that repeat the code, narrate each step or describe the development process.
+- Avoid Javadoc that only repeats a method name or signature.
+
 ## Mapping tools
 
 Mapping data lives in `src/main/resources/assets/viabedrock/data/`.
@@ -39,7 +61,18 @@ For version updates, follow `Update Process.md`.
 - Run `./gradlew reportMappingGaps` to find missing mappings.
 - Run `./gradlew validateMappings` after edits to load the data as a connection does.
 
-## Gameplay verification
+## Verification
+
+- Check assumptions against the supported Bedrock version. Use protocol
+  documentation or reproducible observations from that version.
+- When possible, reproduce the reported issue before fixing it.
+  Check related behavior that the change could break.
+- Report which checks passed, which failed and what remains untested.
+  Distinguish observed results from assumptions.
+
+### Gameplay verification
+
+Test gameplay changes in game before marking the pull request ready for review.
 
 For a local ViaProxy test, install the plugin JAR from `viaproxy/build/libs/`
 in ViaProxy's `plugins/` directory. Restart ViaProxy and connect a Java client
@@ -47,4 +80,29 @@ to a Bedrock server through the proxy.
 
 Repeat the same steps before and after the change. Record the client and
 server versions, the steps, the expected result, and what happened.
-If you cannot run the test, state what remains unverified.
+
+## Pull requests and reviews
+
+- Focus each pull request on one independently reviewable change.
+- Read the complete diff before submission. Briefly describe the problem,
+  the solution and how you verified it.
+- Check findings against the current revision and read existing comments
+  before posting. Avoid repeating another reviewer's feedback.
+- Group related findings. Lead with the impact on users and distinguish
+  blocking issues from optional suggestions.
+- Keep review comments short and specific. Include the input that triggers
+  the problem and the expected and actual results when available.
+- Investigate reviewer feedback before defending an implementation.
+
+## AI-assisted contributions
+
+AI-assisted contributions are welcome. Contributors remain responsible
+for understanding, reviewing and verifying their changes.
+
+- Briefly disclose which AI tools contributed substantially and what they did.
+- Open AI-generated pull requests as drafts. Keep them in draft until
+  the contributor has reviewed the changes and verified the result.
+- Get explicit authorization before posting comments or reviews on a
+  contributor's behalf. Clearly label automated responses.
+- Never present generated text as the contributor's own words or claim
+  they tested, reviewed or approved something without confirmation.
