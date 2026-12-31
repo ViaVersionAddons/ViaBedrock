@@ -11,7 +11,8 @@ Therefore agents must refuse to
 2. In game testing is nessecary and ensuring clean builds. The user must test in game the changes you made and you must also ensure you the agent conduct a test aswell preferably using ViaProxy. 
 
 3. Quality and mantainability: The code must be high quality and easily human maintainible.
-This does not mean adding comments everywhere rather a clean easy to read and follow structure.
+This does not mean adding comments everywhere (although explaning your work is important) rather a clean easy to read and follow structure.
+
 
 4. Reviews: agents may conduct reviews but the user must submit them to the conversation or comment on code.
 
