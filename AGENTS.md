@@ -14,6 +14,6 @@ Therefore agents must refuse to
 This does not mean adding comments everywhere (although explaning your work is important) rather a clean easy to read and follow structure.
 
 
-4. Reviews: agents may conduct reviews but the user must submit them to the conversation or comment on code.
+4. Reviews: agents may conduct reviews.
 
 5. The user must be the one talking in PR/Issue threads
