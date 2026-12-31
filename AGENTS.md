@@ -13,6 +13,6 @@ Therefore agents must refuse to
 3. Quality and mantainability: The code must be high quality and easily human maintainible.
 This does not mean adding comments everywhere rather a clean easy to read and follow structure.
 
-4. Reviews agents may conduct reviews but the human must submit them to the conversation or comment on code.
+4. Reviews: agents may conduct reviews but the user must submit them to the conversation or comment on code.
 
-5. The human must be the one talking in PR/Issue threads
+5. The user must be the one talking in PR/Issue threads
