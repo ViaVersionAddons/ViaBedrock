@@ -20,7 +20,6 @@ package net.raphimc.viabedrock.protocol.rewriter.blockentity;
 import com.viaversion.nbt.tag.CompoundTag;
 import com.viaversion.nbt.tag.IntTag;
 import com.viaversion.nbt.tag.ShortTag;
-import com.viaversion.nbt.tag.StringTag;
 import com.viaversion.viaversion.api.connection.UserConnection;
 import com.viaversion.viaversion.api.minecraft.blockentity.BlockEntity;
 import com.viaversion.viaversion.api.minecraft.blockentity.BlockEntityImpl;
@@ -48,13 +47,16 @@ public class MobSpawnerBlockEntityRewriter implements BlockEntityRewriter.Rewrit
         this.copy(bedrockTag, javaTag, "RequiredPlayerRange", ShortTag.class);
         this.copy(bedrockTag, javaTag, "SpawnRange", ShortTag.class);
 
-        if (bedrockTag.get("EntityId") instanceof IntTag entityIdTag) {
-            final int bedrockEntityId = entityIdTag.asInt();
-            final String bedrockEntityIdentifier = BedrockProtocol.MAPPINGS.getBedrockEntities().inverse().getOrDefault(bedrockEntityId, "viabedrock:" + bedrockEntityId);
-            bedrockTag.putString("EntityIdentifier", bedrockEntityIdentifier);
+        final String bedrockEntityIdentifier;
+        if (bedrockTag.contains("EntityId")) {
+            // Legacy actor types carry category flags above the low byte.
+            final int type = bedrockTag.get("EntityId") instanceof IntTag id ? id.asInt() & 0xFF : 0;
+            bedrockEntityIdentifier = type == 1 ? "minecraft:unknown"
+                    : BedrockProtocol.MAPPINGS.getBedrockEntities().inverse().getOrDefault(type, "minecraft:unknown");
+        } else {
+            bedrockEntityIdentifier = bedrockTag.getString("EntityIdentifier", "");
         }
-        if (bedrockTag.get("EntityIdentifier") instanceof StringTag entityIdentifierTag) {
-            final String bedrockEntityIdentifier = entityIdentifierTag.getValue();
+        if (!bedrockEntityIdentifier.isEmpty()) {
             final EntityTypes26_4 javaEntityType = BedrockProtocol.MAPPINGS.getBedrockToJavaEntities().get(Key.namespaced(bedrockEntityIdentifier));
             if (javaEntityType != null) {
                 final CompoundTag spawnData = new CompoundTag();
