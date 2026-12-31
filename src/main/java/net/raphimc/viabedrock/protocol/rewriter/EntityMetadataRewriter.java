@@ -1,11 +1,6 @@
 /*
  * This file is part of ViaBedrock - https://github.com/RaphiMC/ViaBedrock
- * Copyright (C) 2023-2025 RK_01/RaphiMC and contributors
- * Portions Copyright (C) 2026 Peaks2000 - https://github.com/Peaks2000/ViaBedrock
- *
- * The creeper SWELL_DIR and IS_IGNITED translation is adapted from Peaks2000's ViaBedrock fork:
- * https://github.com/Peaks2000/ViaBedrock/commit/1e8a269e2b8ec238fdc545603e70050e10f1bc72
- * Modified by StackAnvil in 2026: inlined the swell direction and documented the native swell rules.
+ * Copyright (C) 2023-2026 RK_01/RaphiMC and contributors
  *
  * This program is free software: you can redistribute it and/or modify
  * it under the terms of the GNU General Public License as published by
