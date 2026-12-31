@@ -16,6 +16,9 @@ checkstyle {
 
         <module name="Checker">
             <property name="tabWidth" value="4"/>
+            <module name="RegexpHeader">
+                <property name="headerFile" value="\${config_loc}/java.header"/>
+            </module>
             <module name="FileTabCharacter"/>
             <module name="NewlineAtEndOfFile"/>
             <module name="TreeWalker">
