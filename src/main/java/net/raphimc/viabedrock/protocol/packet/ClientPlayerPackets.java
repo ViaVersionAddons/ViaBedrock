@@ -193,18 +193,19 @@ public final class ClientPlayerPackets {
                     final ClientPlayerEntity clientPlayer = wrapper.user().get(EntityTracker.class).getClientPlayer();
                     final boolean onGround = wrapper.read(Types.BOOLEAN);
                     final long tick = wrapper.read(BedrockTypes.UNSIGNED_VAR_LONG);
-                    final AbstractHorseEntity horse = clientPlayer.correctHorseMovement(tick, position, vehicleRotation, onGround);
-                    if (horse == null) {
+                    final ClientPlayerEntity.HorseCorrection correction = clientPlayer.correctHorseMovement(tick, position, vehicleRotation, onGround);
+                    if (correction == null) {
                         wrapper.cancel();
                         return;
                     }
+                    final AbstractHorseEntity horse = correction.horse();
                     wrapper.setPacketType(ClientboundPackets26_4.MOVE_VEHICLE);
                     wrapper.write(Types.DOUBLE, (double) horse.position().x());
                     wrapper.write(Types.DOUBLE, (double) horse.position().y());
                     wrapper.write(Types.DOUBLE, (double) horse.position().z());
                     wrapper.write(Types.FLOAT, horse.rotation().y());
                     wrapper.write(Types.FLOAT, horse.rotation().x());
-                    if (tick == clientPlayer.age()) {
+                    if (correction.applyMotion()) {
                         wrapper.send(BedrockProtocol.class);
                         wrapper.cancel();
                         final PacketWrapper motion = PacketWrapper.create(ClientboundPackets26_4.SET_ENTITY_MOTION, wrapper.user());
@@ -497,10 +498,11 @@ public final class ClientPlayerPackets {
             clientPlayer.tick();
 
             // Java moves the horse using the keys from the previous tick.
+            final boolean controlsHorse = clientPlayer.controlledHorse() != null;
             final ClientPlayerEntity.HorseMovement horseMovement = clientPlayer.consumeHorseMovement();
-            final Set<InputFlag> movementInput = horseMovement != null ? prevInputFlags : clientPlayer.inputFlags();
+            final Set<InputFlag> movementInput = controlsHorse ? prevInputFlags : clientPlayer.inputFlags();
             final Set<InputFlag> prevMovementInput = clientPlayer.updateMovementInput(movementInput);
-            if (horseMovement == null && prevOnGround && clientPlayer.inputFlags().contains(InputFlag.JUMP)) {
+            if (!controlsHorse && prevOnGround && clientPlayer.inputFlags().contains(InputFlag.JUMP)) {
                 clientPlayer.addAuthInputData(PlayerAuthInputData.StartJumping);
             }
 

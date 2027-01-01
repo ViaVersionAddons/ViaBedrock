@@ -523,7 +523,7 @@ public class ClientPlayerEntity extends PlayerEntity {
         return this.horsePositions.containsKey(tick);
     }
 
-    public AbstractHorseEntity correctHorseMovement(final long tick, final Position3f position, final Position2f rotation, final boolean onGround) {
+    public HorseCorrection correctHorseMovement(final long tick, final Position3f position, final Position2f rotation, final boolean onGround) {
         final AbstractHorseEntity horse = this.controlledHorse();
         final Position3f predicted = this.horsePositions.get(tick);
         if (horse == null || predicted == null) {
@@ -533,18 +533,20 @@ public class ClientPlayerEntity extends PlayerEntity {
         // Keep movement made since the corrected tick, including any turns or jumps.
         final Position3f offset = position.subtract(predicted);
         this.horsePositions.keySet().removeIf(key -> key <= tick);
+        final boolean pendingMovement = this.horseMovement != null && this.horseMovement.horse() == horse;
+        final boolean applyMotion = this.horsePositions.isEmpty() && !pendingMovement;
         this.horsePositions.replaceAll((key, value) -> value.add(offset));
         horse.setPosition(horse.position().add(offset));
-        if (this.horseMovement != null && this.horseMovement.horse() == horse) {
+        if (pendingMovement) {
             final HorseMovement pending = this.horseMovement;
             this.horseMovement = new HorseMovement(horse, pending.position().add(offset), pending.rotation(), pending.delta(), pending.onGround());
         }
-        if (tick == this.age) {
+        if (applyMotion) {
             horse.setRotation(new Position3f(rotation.x(), rotation.y(), rotation.y()));
             horse.setOnGround(onGround);
         }
         this.setPosition(horse.position().add(0F, this.eyeOffset(), 0F));
-        return horse;
+        return new HorseCorrection(horse, applyMotion);
     }
 
     public Set<InputFlag> updateMovementInput(final Set<InputFlag> input) {
@@ -640,6 +642,9 @@ public class ClientPlayerEntity extends PlayerEntity {
         }
 
         return false;
+    }
+
+    public record HorseCorrection(AbstractHorseEntity horse, boolean applyMotion) {
     }
 
     public record HorseMovement(AbstractHorseEntity horse, Position3f position, Position3f rotation, Position3f delta, boolean onGround) {
