@@ -145,6 +145,7 @@ public final class ClientPlayerPackets {
                         clientPlayer.clearEffects();
 
                         clientPlayer.setHealth(clientPlayer.attributes().get("minecraft:health").maxValue());
+                        clientPlayer.completeRespawn();
                         clientPlayer.sendPlayerActionPacketToServer(PlayerActionType.Respawn, -1);
                         wrapper.write(Types.VAR_INT, chunkTracker.getDimension().ordinal()); // dimension id
                         wrapper.write(Types.STRING, chunkTracker.getDimension().getKey()); // dimension name

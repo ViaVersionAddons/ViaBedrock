@@ -103,10 +103,6 @@ public class ClientPlayerEntity extends PlayerEntity {
     public void tick() {
         super.tick();
 
-        if (this.endCredits != EndCredits.IDLE && !this.isDead()) {
-            this.endCredits = EndCredits.IDLE;
-        }
-
         this.prevPosition = this.position;
         this.prevOnGround = this.onGround;
         this.prevInputFlags = this.inputFlags;
@@ -574,18 +570,22 @@ public class ClientPlayerEntity extends PlayerEntity {
         return true;
     }
 
-    // Immediate respawn may trigger multiple Java commands from the same death.
-    // A live player's command (for instance after the credits) is unrelated.
-    // Ignore duplicate win-screen callbacks until the host moves us out of the End.
     public boolean beginRespawnRequest() {
         if (!this.isDead()) {
+            // Ignore duplicate win-screen callbacks until the host changes dimension.
             return this.endCredits == EndCredits.IDLE;
         }
+        // Immediate respawn may trigger multiple Java commands from the same death.
         if (this.awaitingRespawn) {
             return false;
         }
         this.awaitingRespawn = true;
         return true;
+    }
+
+    public void completeRespawn() {
+        this.awaitingRespawn = false;
+        this.endCredits = EndCredits.IDLE;
     }
 
     public record DimensionChangeInfo(Long loadingScreenId) {
