@@ -177,15 +177,6 @@ public final class HudPackets {
                 }
                 infoAddPacket.send(BedrockProtocol.class);
 
-                // A recreated Java profile defaults to Survival, even while the local player is flying.
-                final var local = wrapper.user().get(EntityTracker.class).getClientPlayer();
-                if (local != null && profiles.values().stream().anyMatch(profile -> local.javaUuid().equals(profile.id()))) {
-                    final Pair<Long, String> listed = playerListStorage.getPlayer(local.javaUuid());
-                    if (listed != null && listed.key() == local.uniqueId()) {
-                        ClientPlayerPackets.CLIENT_PLAYER_GAME_MODE_INFO_UPDATE.handle(wrapper);
-                    }
-                }
-
                 final List<String> names = new ArrayList<>();
                 for (GameProfile profile : profiles.values()) {
                     names.add(profile.name());
