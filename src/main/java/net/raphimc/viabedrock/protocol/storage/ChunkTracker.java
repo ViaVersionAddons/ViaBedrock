@@ -208,7 +208,7 @@ public class ChunkTracker extends StoredObject {
         final int javaState = this.getJavaBlockState(chunkSection, sectionX, sectionY, sectionZ);
         // Resolve double chest pairing for chest and trapped chest blocks
         final BlockStateRewriter rewriter = this.user().get(BlockStateRewriter.class);
-        final String tag = rewriter.tag(javaState);
+        final String tag = rewriter.tag(this.getBlockState(blockPosition));
         if (CustomBlockTags.CHEST.equals(tag) || CustomBlockTags.TRAPPED_CHEST.equals(tag)) {
             return ChestBlockEntityRewriter.pairedState(javaState, this.getBlockEntity(blockPosition));
         }
@@ -400,7 +400,7 @@ public class ChunkTracker extends StoredObject {
             entityTracker.removeItemFrame(blockPosition);
         }
 
-        int remappedBlockState = this.getJavaBlockState(section, sectionX, sectionY, sectionZ);
+        int remappedBlockState = this.getJavaBlockState(blockPosition);
 
         if (layer == 0 && prevBlockState != blockState) {
             if (BlockEntityRewriter.isBlockEntity(tag)) {
