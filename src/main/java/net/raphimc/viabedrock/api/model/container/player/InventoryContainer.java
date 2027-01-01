@@ -27,10 +27,13 @@ import com.viaversion.viaversion.protocols.v26_3to26_4.packet.ClientboundPackets
 import net.raphimc.viabedrock.api.model.container.Container;
 import net.raphimc.viabedrock.protocol.BedrockProtocol;
 import net.raphimc.viabedrock.protocol.ServerboundBedrockPackets;
+import net.raphimc.viabedrock.protocol.data.enums.bedrock.generated.ContainerEnumName;
 import net.raphimc.viabedrock.protocol.data.enums.bedrock.generated.ContainerID;
 import net.raphimc.viabedrock.protocol.data.enums.bedrock.generated.ContainerType;
 import net.raphimc.viabedrock.protocol.data.enums.bedrock.generated.InteractPacketPayload_Action;
+import net.raphimc.viabedrock.protocol.data.enums.java.generated.ContainerInput;
 import net.raphimc.viabedrock.protocol.model.BedrockItem;
+import net.raphimc.viabedrock.protocol.model.FullContainerName;
 import net.raphimc.viabedrock.protocol.rewriter.ItemRewriter;
 import net.raphimc.viabedrock.protocol.storage.EntityTracker;
 import net.raphimc.viabedrock.protocol.storage.InventoryTracker;
@@ -50,6 +53,15 @@ public class InventoryContainer extends Container {
     }
 
     @Override
+    public FullContainerName getFullContainerName(final int slot) {
+        if (slot < 9) {
+            return new FullContainerName(ContainerEnumName.HotbarContainer, null);
+        }
+
+        return new FullContainerName(ContainerEnumName.InventoryContainer, null);
+    }
+
+    @Override
     public Item[] getJavaItems() {
         final InventoryTracker inventoryTracker = this.user.get(InventoryTracker.class);
         final Item[] inventoryItems = super.getJavaItems();
@@ -58,6 +70,7 @@ public class InventoryContainer extends Container {
         final Container hudContainer = inventoryTracker.getHudContainer();
 
         final Item[] combinedItems = StructuredItem.emptyArray(46);
+        combinedItems[0] = hudContainer.getJavaItem(50);
         System.arraycopy(armorItems, 0, combinedItems, 5, armorItems.length);
         System.arraycopy(inventoryItems, 9, combinedItems, 9, 27);
         System.arraycopy(inventoryItems, 0, combinedItems, 36, 9);
@@ -88,8 +101,25 @@ public class InventoryContainer extends Container {
     }
 
     @Override
+    public int bedrockSlot(final int slot) {
+        if (slot >= 36 && slot < 45) {
+            return slot - 36;
+        } else {
+            return super.bedrockSlot(slot);
+        }
+    }
+
+    @Override
     public byte javaContainerId() {
         return (byte) ContainerID.CONTAINER_ID_INVENTORY.getValue();
+    }
+
+    @Override
+    public boolean handleClick(final int revision, final short javaSlot, final byte button, final ContainerInput action) {
+        if (javaSlot >= 0 && javaSlot <= 4) {
+            return this.user.get(InventoryTracker.class).getHudContainer().handleClick(revision, javaSlot, button, action);
+        }
+        return super.handleClick(revision, javaSlot, button, action);
     }
 
     public byte getSelectedHotbarSlot() {

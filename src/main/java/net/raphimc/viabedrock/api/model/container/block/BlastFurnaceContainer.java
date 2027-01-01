@@ -15,23 +15,29 @@
  * You should have received a copy of the GNU General Public License
  * along with this program.  If not, see <http://www.gnu.org/licenses/>.
  */
-package net.raphimc.viabedrock.api.model.container;
+package net.raphimc.viabedrock.api.model.container.block;
 
 import com.viaversion.viaversion.api.connection.UserConnection;
 import com.viaversion.viaversion.api.minecraft.BlockPosition;
 import com.viaversion.viaversion.libs.mcstructs.text.TextComponent;
+import net.raphimc.viabedrock.protocol.data.enums.bedrock.generated.ContainerEnumName;
 import net.raphimc.viabedrock.protocol.data.enums.bedrock.generated.ContainerType;
 import net.raphimc.viabedrock.protocol.data.generated.bedrock.CustomBlockTags;
+import net.raphimc.viabedrock.protocol.model.FullContainerName;
 
-public class ChestContainer extends Container {
+public class BlastFurnaceContainer extends FurnaceContainer {
 
-    public ChestContainer(final UserConnection user, final byte containerId, final TextComponent title) {
-        // A chest minecart has no fixed block position to validate.
-        super(user, containerId, ContainerType.MINECART_CHEST, title, null, 27);
+    public BlastFurnaceContainer(final UserConnection user, final byte containerId, final TextComponent title, final BlockPosition position) {
+        super(user, containerId, ContainerType.BLAST_FURNACE, title, position, CustomBlockTags.BLAST_FURNACE);
     }
 
-    public ChestContainer(final UserConnection user, final byte containerId, final TextComponent title, final BlockPosition position, final int size) {
-        super(user, containerId, ContainerType.CONTAINER, title, position, size, CustomBlockTags.CHEST, CustomBlockTags.TRAPPED_CHEST);
+    @Override
+    public FullContainerName getFullContainerName(final int slot) {
+        if (slot == 0) {
+            return new FullContainerName(ContainerEnumName.BlastFurnaceIngredientContainer, null);
+        } else {
+            return super.getFullContainerName(slot);
+        }
     }
 
 }

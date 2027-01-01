@@ -99,6 +99,39 @@ public class InventoryTracker extends StoredObject {
         return null;
     }
 
+    public Container getContainerFromName(final FullContainerName containerName, final int slot) {
+        if (containerName.name() == ContainerEnumName.InventoryContainer) {
+            return this.inventoryContainer;
+        }
+        if (containerName.name() == ContainerEnumName.HotbarContainer) {
+            return this.inventoryContainer;
+        }
+        if (containerName.name() == ContainerEnumName.OffhandContainer) {
+            return this.offhandContainer;
+        }
+        if (containerName.name() == ContainerEnumName.ArmorContainer) {
+            return this.armorContainer;
+        }
+        if (containerName.name() == ContainerEnumName.CursorContainer) {
+            return this.hudContainer;
+        }
+        if (containerName.name() == ContainerEnumName.CraftingInputContainer) {
+            return this.hudContainer;
+        }
+        if (containerName.name() == ContainerEnumName.DynamicContainer) {
+            return this.dynamicContainerRegistry.get(containerName);
+        }
+        if (this.currentContainer != null) {
+            final int javaSlot = this.currentContainer.javaSlot(slot);
+            if (javaSlot >= 0 && javaSlot < this.currentContainer.size()
+                && this.currentContainer.bedrockSlot(javaSlot) == slot
+                && containerName.equals(this.currentContainer.getFullContainerName(slot))) {
+                return this.currentContainer;
+            }
+        }
+        return null;
+    }
+
     public BundleContainer getDynamicContainer(final FullContainerName containerName) {
         return this.dynamicContainerRegistry.get(containerName);
     }
@@ -150,7 +183,7 @@ public class InventoryTracker extends StoredObject {
             final int blockState = chunkTracker.getBlockState(this.currentContainer.position());
             final String tag = blockStateRewriter.tag(blockState);
             if (!this.currentContainer.isValidBlockTag(tag)) {
-                ViaBedrock.getPlatform().getLogger().log(Level.INFO, "Closing " + this.currentContainer.type() + " because block state is not valid for container type: " + blockState);
+                ViaBedrock.getPlatform().getLogger().log(Level.INFO, "Closing " + this.currentContainer.type() + " because block state is not valid for container type: " + blockState + " (" + tag + ")");
                 this.forceCloseCurrentContainer();
                 return;
             }

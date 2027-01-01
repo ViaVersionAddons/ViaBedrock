@@ -46,6 +46,7 @@ import net.raphimc.viabedrock.protocol.data.enums.bedrock.generated.ItemVersion;
 import net.raphimc.viabedrock.protocol.data.generated.bedrock.CustomItemTags;
 import net.raphimc.viabedrock.protocol.model.BedrockItem;
 import net.raphimc.viabedrock.protocol.model.ItemEntry;
+import net.raphimc.viabedrock.protocol.model.recipe.ItemDescriptor;
 import net.raphimc.viabedrock.protocol.rewriter.item.BundleItemRewriter;
 import net.raphimc.viabedrock.protocol.rewriter.resourcepack.CustomAttachableResourceRewriter;
 import net.raphimc.viabedrock.protocol.rewriter.resourcepack.CustomItemTextureResourceRewriter;
@@ -53,6 +54,7 @@ import net.raphimc.viabedrock.protocol.storage.ResourcePackStorage;
 import net.raphimc.viabedrock.protocol.types.BedrockTypes;
 import net.raphimc.viabedrock.protocol.types.array.ArrayType;
 import net.raphimc.viabedrock.protocol.types.item.BedrockItemType;
+import net.raphimc.viabedrock.protocol.types.item.NetworkItemDescriptorType;
 import net.raphimc.viabedrock.protocol.types.item.NetworkItemStackDescriptorType;
 
 import java.util.HashMap;
@@ -75,6 +77,8 @@ public class ItemRewriter extends StoredObject {
     private final Type<BedrockItem> newItemType;
     private final Type<BedrockItem> optionalNewItemType;
     private final Type<BedrockItem[]> newItemArrayType;
+    private final Type<ItemDescriptor> itemDescriptorType;
+    private final Type<ItemDescriptor[]> itemDescriptorsType;
 
     static {
         // TODO: Add missing item nbt rewriters
@@ -119,6 +123,8 @@ public class ItemRewriter extends StoredObject {
         this.newItemType = new NetworkItemStackDescriptorType(this.items.getOrDefault("minecraft:shield", 0), this.blockItemValidBlockStates, false);
         this.optionalNewItemType = new OptionalType<>(this.newItemType);
         this.newItemArrayType = new ArrayType<>(this.newItemType, BedrockTypes.UNSIGNED_VAR_INT);
+        this.itemDescriptorType = new NetworkItemDescriptorType(this);
+        this.itemDescriptorsType = new ArrayType<>(this.itemDescriptorType, BedrockTypes.UNSIGNED_VAR_INT);
     }
 
     public Item javaItem(final BedrockItem bedrockItem) {
@@ -283,6 +289,24 @@ public class ItemRewriter extends StoredObject {
         return bedrockItems;
     }
 
+    public int maxStackSize(final BedrockItem bedrockItem) {
+        if (bedrockItem == null || bedrockItem.isEmpty()) {
+            return 64;
+        }
+
+        final String identifier = this.items.inverse().get(bedrockItem.identifier());
+        if (identifier == null) {
+            return 64;
+        }
+
+        final ItemDefinitions.ItemDefinition itemDefinition = this.user().get(ResourcePackStorage.class).getItems().get(identifier);
+        if (itemDefinition != null && itemDefinition.maxStackSize() != null) {
+            return Math.max(1, itemDefinition.maxStackSize());
+        }
+
+        return 64; // TODO: Fallbacks for items that don't have data
+    }
+
     public BiMap<String, Integer> getItems() {
         return this.items;
     }
@@ -313,6 +337,14 @@ public class ItemRewriter extends StoredObject {
 
     public Type<BedrockItem[]> newItemArrayType() {
         return this.newItemArrayType;
+    }
+
+    public Type<ItemDescriptor> itemDescriptorType() {
+        return this.itemDescriptorType;
+    }
+
+    public Type<ItemDescriptor[]> itemDescriptorsType() {
+        return this.itemDescriptorsType;
     }
 
     public interface NbtRewriter {
