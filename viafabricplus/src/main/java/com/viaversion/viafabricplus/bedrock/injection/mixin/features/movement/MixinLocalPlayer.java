@@ -19,6 +19,7 @@
  */
 package com.viaversion.viafabricplus.bedrock.injection.mixin.features.movement;
 
+import com.llamalad7.mixinextras.injector.ModifyExpressionValue;
 import com.viaversion.viafabricplus.ViaFabricPlus;
 import net.minecraft.client.player.LocalPlayer;
 import net.raphimc.viabedrock.api.BedrockProtocolVersion;
@@ -36,6 +37,19 @@ public abstract class MixinLocalPlayer {
     @Redirect(method = {"shouldStopRunSprinting", "canStartSprinting"}, at = @At(value = "INVOKE", target = "Lnet/minecraft/client/player/LocalPlayer;isSprintingPossible(Z)Z"))
     private boolean allowNonSwimWaterSprinting(final LocalPlayer instance, final boolean allowedInShallowWater) {
         return this.isSprintingPossible(allowedInShallowWater || ViaFabricPlus.api().targetVersion().equals(BedrockProtocolVersion.BEDROCK_LATEST) && (instance.isSwimming() || instance.onGround()));
+    }
+
+    @ModifyExpressionValue(method = "isHorizontalCollisionMinor", at = @At(value = "CONSTANT", args = "doubleValue=0.13962633907794952"))
+    private double useBedrockWallSprintAngle(final double javaAngle) {
+        final LocalPlayer player = (LocalPlayer) (Object) this;
+        if (!ViaFabricPlus.api().targetVersion().equals(BedrockProtocolVersion.BEDROCK_LATEST)
+                || player.isPassenger() || player.isInWater() || player.isInLava()
+                || player.getAbilities().flying || player.isFallFlying() || player.onClimbable()) {
+            return javaAngle;
+        }
+
+        // Bedrock 1.26.70 keeps sprinting through glancing collisions up to about 57 degrees.
+        return 0.997D;
     }
 
 }
