@@ -1,0 +1,88 @@
+plugins {
+    id "net.fabricmc.fabric-loom" version "1.20-SNAPSHOT"
+    id "me.modmuss50.mod-publish-plugin" version "2.2.1"
+    id "viafabricplus.mod-conventions"
+    id "viafabricplus.publishing-conventions"
+}
+
+base.archivesName = project.maven_name
+
+repositories {
+    maven {
+        name = "Lenni0451"
+        url = "https://maven.lenni0451.net/everything"
+    }
+    maven {
+        name = "OpenCollab Snapshots"
+        url = "https://repo.opencollab.dev/maven-snapshots"
+
+        content {
+            includeGroupByRegex "org\\.cloudburstmc\\..+"
+            includeGroup "dev.opencollab"
+        }
+    }
+    maven {
+        name = "Jitpack"
+        url = "https://jitpack.io"
+
+        content {
+            includeGroupByRegex "com\\.github\\..+"
+        }
+    }
+}
+
+loom {
+    accessWidenerPath = file("src/main/resources/viafabricplus-bedrock.classtweaker")
+}
+
+dependencies {
+    minecraft "com.mojang:minecraft:${project.minecraft_version}"
+    implementation "net.fabricmc:fabric-loader:0.20.1"
+    implementation "com.viaversion:viafabricplus:5.2.1"
+
+    jarInJar(project(":")) {
+        exclude group: "com.mojang", module: "brigadier"
+        exclude group: "at.yawk.lz4", module: "lz4-java"
+        exclude group: "org.joml", module: "joml"
+        exclude group: "io.netty"
+    }
+    jarInJar("net.raphimc:MinecraftAuth:5.0.2") {
+        exclude group: "com.google.code.gson", module: "gson"
+    }
+    jarInJar("org.cloudburstmc.netty:netty-transport-nethernet:2.0.0.CR6-20261203.181844-28") {
+        exclude group: "io.netty"
+        exclude group: "org.bouncycastle"
+        exclude group: "dev.opencollab", module: "libdatachannel-java"
+    }
+    jarInJar "dev.opencollab:libdatachannel-java-arch-detect:0.24.6.0-20261201.112142-16"
+}
+
+def latestCommit = providers.exec {
+    commandLine = ["git", "log", "-1", "--pretty=[%h](https://github.com/RaphiMC/ViaBedrock/commit/%H) %B"]
+}.standardOutput.asText.map { it.trim() }
+
+publishMods {
+    file = tasks.jar.archiveFile
+    version = "${project.maven_version}+${System.getenv("GITHUB_RUN_NUMBER")}"
+    displayName = version.map { "$it (${project.minecraft_version})".toString() }
+    changelog = latestCommit
+    type = BETA
+    modLoaders.add("fabric")
+    // Only upload from the publish workflow
+    dryRun = System.getenv("GITHUB_ACTIONS") == null
+
+    curseforge {
+        accessToken = providers.environmentVariable("CURSEFORGE_TOKEN")
+        projectId = "1684810"
+        minecraftVersions.add(project.minecraft_version)
+        javaVersions.add(JavaVersion.toVersion(project.java_version))
+        client = true
+        requires("viafabricplus")
+    }
+    modrinth {
+        accessToken = providers.environmentVariable("MODRINTH_TOKEN")
+        projectId = "bKhHBluE"
+        minecraftVersions.add(project.minecraft_version)
+        requires("viafabricplus")
+    }
+}

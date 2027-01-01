@@ -1,0 +1,45 @@
+plugins {
+    id "base.publishing-conventions"
+}
+
+publishing {
+    repositories {
+        // Only registered with credentials, so that publishing ViaBedrock doesn't require access to this repository
+        if (project.hasProperty("ViaUsername")) {
+            maven {
+                name = "Via"
+                url = "https://repo.viaversion.com/"
+
+                credentials(PasswordCredentials)
+                authentication {
+                    basic(BasicAuthentication)
+                }
+            }
+        }
+    }
+    publications {
+        mavenJava {
+            pom {
+                name = "ViaFabricPlus Bedrock"
+                description = "Minecraft: Bedrock Edition support for the ViaFabricPlus mod"
+                url = "https://github.com/RaphiMC/ViaBedrock"
+                licenses {
+                    license {
+                        name = "GPL-3.0 License"
+                        url = "https://github.com/RaphiMC/ViaBedrock/blob/main/LICENSE"
+                    }
+                }
+                developers {
+                    developer {
+                        id = "florianreuth"
+                    }
+                }
+                scm {
+                    connection = "scm:git:git://github.com/RaphiMC/ViaBedrock.git"
+                    developerConnection = "scm:git:ssh://github.com/RaphiMC/ViaBedrock.git"
+                    url = "https://github.com/RaphiMC/ViaBedrock.git"
+                }
+            }
+        }
+    }
+}

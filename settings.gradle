@@ -2,6 +2,10 @@ pluginManagement {
     repositories {
         mavenCentral()
         gradlePluginPortal()
+        maven {
+            name = "Fabric"
+            url = "https://maven.fabricmc.net/"
+        }
     }
 }
 
@@ -11,4 +15,5 @@ plugins {
 
 rootProject.name = "ViaBedrock"
 
+include("viafabricplus")
 include("viaproxy")

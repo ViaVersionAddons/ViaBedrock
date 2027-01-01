@@ -1,0 +1,30 @@
+plugins {
+    id "java-library"
+    id "base.base-conventions"
+    id "viabedrock.checkstyle"
+    id "base.transitive-jar-in-jar-configuration"
+    id "base.exclude-run-folder"
+}
+
+repositories {
+    maven {
+        name = "ViaVersion"
+        url = "https://repo.viaversion.com"
+
+        content {
+            includeGroupByRegex "com\\.viaversion(\\..+)?"
+            includeGroupByRegex "net\\.raphimc(\\..+)?"
+        }
+    }
+}
+
+processResources {
+    inputs.property("version", project.version)
+    inputs.property("mcVersion", project.minecraft_version)
+
+    def projectVersion = project.version
+    def mcVersion = project.minecraft_version
+    filesMatching("fabric.mod.json") {
+        expand("version": projectVersion, "mcVersion": mcVersion)
+    }
+}

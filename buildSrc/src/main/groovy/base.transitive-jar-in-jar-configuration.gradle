@@ -1,0 +1,28 @@
+configurations {
+    jarInJar
+
+    api.extendsFrom(jarInJar)
+    include.extendsFrom(jarInJar)
+}
+
+// Loom only nests direct dependencies, so the transitive ones are added individually
+["api", "include"].each { targetName ->
+    configurations.named(targetName) {
+        defaultDependencies { dependencies ->
+            configurations.jarInJar.incoming.resolutionResult.allComponents
+                .findAll { !it.variants.any { isPlatform(it) } }
+                .collect { it.id }
+                .findAll { it instanceof ModuleComponentIdentifier }
+                .each {
+                    dependencies.add(project.dependencies.create("${it.group}:${it.module}:${it.version}") {
+                        transitive = false
+                    })
+                }
+        }
+    }
+}
+
+static boolean isPlatform(ResolvedVariantResult variant) {
+    def category = variant.attributes.keySet().find { it.name == Category.CATEGORY_ATTRIBUTE.name }
+    return category != null && variant.attributes.getAttribute(category).toString() in [Category.REGULAR_PLATFORM, Category.ENFORCED_PLATFORM]
+}

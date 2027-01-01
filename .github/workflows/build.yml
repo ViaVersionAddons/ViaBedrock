@@ -37,3 +37,9 @@ jobs:
           name: "ViaBedrock ViaProxy"
           path: "viaproxy/build/libs/"
           if-no-files-found: "error"
+      - name: "Upload ViaFabricPlus addon artifacts to GitHub"
+        uses: "actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9" # v7.0.2
+        with:
+          name: "ViaBedrock ViaFabricPlus"
+          path: "viafabricplus/build/libs/"
+          if-no-files-found: "error"
