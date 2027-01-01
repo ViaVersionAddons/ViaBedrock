@@ -17,6 +17,7 @@
  */
 package net.raphimc.viabedrock.viaproxy;
 
+import net.lenni0451.commons.unchecked.function.ThrowingFunction;
 import net.lenni0451.reflect.stream.RStream;
 import net.raphimc.minecraftauth.msa.model.MsaDeviceCode;
 import net.raphimc.viabedrock.api.BedrockProtocolVersion;
@@ -24,7 +25,6 @@ import net.raphimc.viaproxy.ViaProxy;
 import net.raphimc.viaproxy.saves.impl.accounts.Account;
 import net.raphimc.viaproxy.ui.I18n;
 import net.raphimc.viaproxy.ui.ViaProxyWindow;
-import net.raphimc.viaproxy.util.TFunction;
 
 import javax.swing.*;
 import java.io.IOException;
@@ -53,8 +53,8 @@ final class BedrockUi {
         bedrock.addActionListener(e -> {
             microsoft.setEnabled(false);
             try {
-                final TFunction<Consumer<MsaDeviceCode>, Account> login = ViaBedrockPlugin::login;
-                accounts.methods().by("handleLogin", TFunction.class).invokeArgs(login);
+                final ThrowingFunction<Consumer<MsaDeviceCode>, Account> login = ViaBedrockPlugin::login;
+                accounts.methods().by("handleLogin", ThrowingFunction.class).invokeArgs(login);
             } catch (final Throwable t) {
                 microsoft.setEnabled(true);
                 ViaProxyWindow.showException(t);
