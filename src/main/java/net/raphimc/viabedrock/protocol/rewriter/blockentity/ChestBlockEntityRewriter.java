@@ -32,14 +32,11 @@ public final class ChestBlockEntityRewriter extends LootableContainerBlockEntity
     @Override
     public BlockEntity toJava(final UserConnection user, final BedrockBlockEntity bedrockBlockEntity) {
         final BlockEntity javaBlockEntity = super.toJava(user, bedrockBlockEntity);
-        final int originalId = user.get(ChunkTracker.class).getJavaBlockState(bedrockBlockEntity.position());
-        final BlockState original = BedrockProtocol.MAPPINGS.getJavaBlockStates().inverse().get(originalId);
-        final BlockState paired = withPair(original, bedrockBlockEntity);
-        if (paired == original) {
-            return javaBlockEntity;
-        }
-        final Integer javaId = BedrockProtocol.MAPPINGS.getJavaBlockStates().get(paired);
-        return javaId == null ? javaBlockEntity : new BlockEntityWithBlockState(javaBlockEntity, javaId);
+        // The tracker already holds the incoming tag, including updates that remove a pair.
+        final int javaId = user.get(ChunkTracker.class).getJavaBlockState(bedrockBlockEntity.position());
+        final BlockState state = BedrockProtocol.MAPPINGS.getJavaBlockStates().inverse().get(javaId);
+        return state != null && state.properties().containsKey("type")
+            ? new BlockEntityWithBlockState(javaBlockEntity, javaId) : javaBlockEntity;
     }
 
     static BlockState withPair(final BlockState state, final BedrockBlockEntity blockEntity) {
@@ -72,6 +69,16 @@ public final class ChestBlockEntityRewriter extends LootableContainerBlockEntity
             default -> false;
         };
         return left ? state.withProperty("type", "left") : right ? state.withProperty("type", "right") : state;
+    }
+
+    public static int pairedState(final int javaId, final BedrockBlockEntity blockEntity) {
+        if (blockEntity == null) {
+            return javaId;
+        }
+        final var states = BedrockProtocol.MAPPINGS.getJavaBlockStates();
+        final BlockState original = states.inverse().get(javaId);
+        final BlockState paired = withPair(original, blockEntity);
+        return paired == original ? javaId : states.getOrDefault(paired, javaId);
     }
 
 }
