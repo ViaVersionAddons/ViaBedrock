@@ -215,6 +215,11 @@ checkstyle {
                 <module name="SuppressWithNearbyCommentFilter"/>
             </module>
             <module name="SuppressWarningsFilter"/>
+            <!-- Mixins require modid\$ prefixes and shadowed members with their original visibility -->
+            <module name="SuppressionSingleFilter">
+                <property name="files" value="[\\\\/]viafabricplus[\\\\/]bedrock[\\\\/]injection[\\\\/]"/>
+                <property name="checks" value="AbbreviationAsWordInName|ConstantName|MemberName|MethodName|VisibilityModifier"/>
+            </module>
         </module>
     """)
 }

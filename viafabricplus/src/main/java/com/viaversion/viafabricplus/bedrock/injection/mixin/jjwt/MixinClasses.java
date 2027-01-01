@@ -1,0 +1,37 @@
+/*
+ * This file is part of ViaBedrock - https://github.com/RaphiMC/ViaBedrock
+ * Copyright (C) 2023-2027 RK_01/RaphiMC and contributors
+ *
+ * This program is free software: you can redistribute it and/or modify
+ * it under the terms of the GNU General Public License as published by
+ * the Free Software Foundation, either version 3 of the License, or
+ * (at your option) any later version.
+ *
+ * This program is distributed in the hope that it will be useful,
+ * but WITHOUT ANY WARRANTY; without even the implied warranty of
+ * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+ * GNU General Public License for more details.
+ *
+ * You should have received a copy of the GNU General Public License
+ * along with this program.  If not, see <http://www.gnu.org/licenses/>.
+ */
+package com.viaversion.viafabricplus.bedrock.injection.mixin.jjwt;
+
+import io.jsonwebtoken.lang.Classes;
+import io.jsonwebtoken.lang.UnknownClassException;
+import org.spongepowered.asm.mixin.Mixin;
+import org.spongepowered.asm.mixin.Overwrite;
+
+@Mixin(value = Classes.class, remap = false)
+public abstract class MixinClasses {
+
+    /**
+     * @author Florian Reuth (EnZaXD)
+     * @reason Use normal Class.forName instead of JsonWebToken's service loading mechanism
+     */
+    @Overwrite
+    public static <T> Class<T> forName(final String fqcn) throws UnknownClassException, ClassNotFoundException {
+        return (Class<T>) Class.forName(fqcn);
+    }
+
+}
