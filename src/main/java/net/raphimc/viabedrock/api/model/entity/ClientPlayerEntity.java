@@ -68,6 +68,7 @@ public class ClientPlayerEntity extends PlayerEntity {
     private boolean serverSideTeleportConfirmed;
 
     // Server Authoritative Movement
+    private final MovementPredictionHistory movementPrediction = new MovementPredictionHistory();
     private Position3f prevPosition;
     private boolean prevOnGround;
     private final Set<PlayerAuthInputData> authInputData = EnumSet.noneOf(PlayerAuthInputData.class);
@@ -136,6 +137,45 @@ public class ClientPlayerEntity extends PlayerEntity {
         wrapper.write(Types.FLOAT, relatives.contains(Relative.Y_ROT) ? 0F : this.rotation.y()); // yaw
         wrapper.write(Types.FLOAT, relatives.contains(Relative.X_ROT) ? 0F : this.rotation.x()); // pitch
         wrapper.write(Types.INT, EnumUtil.getIntBitmaskFromEnumSet(relatives, Relative::ordinal)); // flags
+    }
+
+    public void recordMovementPrediction() {
+        if (this.onGround && this.horizontalCollision && this.mountRuntimeId == -1 && this.dimensionChangeInfo == null) {
+            this.movementPrediction.record(this.age, this.position, this.gameSession.getMovementRewindHistorySize());
+        }
+    }
+
+    public void applyMovementCorrection(final PacketWrapper wrapper, final long tick, final Position3f corrected, final Position3f velocity, final boolean onGround) {
+        if (tick > this.age || tick < (long) this.age - this.gameSession.getMovementRewindHistorySize()
+                || !this.movementPrediction.acceptCorrection(tick)) {
+            wrapper.cancel();
+            return;
+        }
+
+        final Set<Relative> relatives = EnumSet.copyOf(Relative.union(Relative.ROTATION, Relative.VELOCITY));
+        final MovementPredictionHistory.BlockedAxis blockedAxis = tick < this.age && this.onGround && onGround
+                && this.horizontalCollision && this.mountRuntimeId == -1
+                ? this.movementPrediction.blockedAxis(tick, this.age, this.position, corrected, velocity)
+                : MovementPredictionHistory.BlockedAxis.NONE;
+        final Position3f position = switch (blockedAxis) {
+            case X -> {
+                relatives.addAll(EnumSet.of(Relative.Y, Relative.Z));
+                relatives.remove(Relative.DELTA_X);
+                yield new Position3f(corrected.x(), this.position.y(), this.position.z());
+            }
+            case Z -> {
+                relatives.addAll(EnumSet.of(Relative.X, Relative.Y));
+                relatives.remove(Relative.DELTA_Z);
+                yield new Position3f(this.position.x(), this.position.y(), corrected.z());
+            }
+            case NONE -> corrected;
+        };
+
+        // A rewind updates tracked position without resetting the sent input history.
+        super.setPosition(position);
+        this.prevPosition = position;
+        this.setOnGround(onGround);
+        this.writePlayerPositionPacketToClient(wrapper, relatives, true);
     }
 
     public void sendPlayerActionPacketToServer(final PlayerActionType action) {
@@ -271,6 +311,15 @@ public class ClientPlayerEntity extends PlayerEntity {
     public void setPosition(final Position3f position) {
         super.setPosition(position);
         this.prevPosition = position;
+        this.movementPrediction.reset(this.age);
+    }
+
+    @Override
+    public void setMountEntityRuntimeId(final long runtimeId) {
+        if (runtimeId != this.mountRuntimeId) {
+            this.movementPrediction.reset(this.age);
+        }
+        super.setMountEntityRuntimeId(runtimeId);
     }
 
     @Override
@@ -347,6 +396,9 @@ public class ClientPlayerEntity extends PlayerEntity {
 
     public void setDimensionChangeInfo(final DimensionChangeInfo dimensionChangeInfo) {
         this.dimensionChangeInfo = dimensionChangeInfo;
+        if (dimensionChangeInfo != null) {
+            this.movementPrediction.reset(this.age);
+        }
     }
 
     public Set<InputFlag> inputFlags() {

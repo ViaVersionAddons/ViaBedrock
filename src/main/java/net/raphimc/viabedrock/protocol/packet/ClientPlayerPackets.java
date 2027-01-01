@@ -166,8 +166,6 @@ public final class ClientPlayerPackets {
             }
         });
         protocol.registerClientbound(ClientboundBedrockPackets.CORRECT_PLAYER_MOVE_PREDICTION, ClientboundPackets26_4.PLAYER_POSITION, wrapper -> {
-            final GameSessionStorage gameSession = wrapper.user().get(GameSessionStorage.class);
-
             final byte rawRewindType = wrapper.read(Types.BYTE); // rewind type
             final RewindType rewindType = RewindType.getByValue(rawRewindType);
             if (rewindType == null) {
@@ -175,7 +173,7 @@ public final class ClientPlayerPackets {
                 return;
             }
             final Position3f position = wrapper.read(BedrockTypes.POSITION_3F); // position
-            wrapper.read(BedrockTypes.POSITION_3F); // position delta
+            final Position3f velocity = wrapper.read(BedrockTypes.POSITION_3F); // position delta
             wrapper.read(BedrockTypes.POSITION_2F); // vehicle rotation
             if (wrapper.read(Types.BOOLEAN)) {
                 wrapper.read(BedrockTypes.FLOAT_LE); // vehicle angular velocity
@@ -185,14 +183,7 @@ public final class ClientPlayerPackets {
                     final ClientPlayerEntity clientPlayer = wrapper.user().get(EntityTracker.class).getClientPlayer();
                     final boolean onGround = wrapper.read(Types.BOOLEAN); // on ground
                     final long tick = wrapper.read(BedrockTypes.UNSIGNED_VAR_LONG); // tick
-                    if (tick > clientPlayer.age() || tick < clientPlayer.age() - gameSession.getMovementRewindHistorySize()) {
-                        wrapper.cancel();
-                        return;
-                    }
-
-                    clientPlayer.setPosition(position);
-                    clientPlayer.setOnGround(onGround);
-                    clientPlayer.writePlayerPositionPacketToClient(wrapper, Relative.union(Relative.ROTATION, Relative.VELOCITY), true);
+                    clientPlayer.applyMovementCorrection(wrapper, tick, position, velocity, onGround);
                 }
                 case Vehicle -> wrapper.cancel();
                 default -> throw new IllegalStateException("Unhandled RewindType: " + rewindType);
@@ -614,6 +605,7 @@ public final class ClientPlayerPackets {
             wrapper.write(BedrockTypes.POSITION_3F, MathUtil.calculateCameraOrientation(clientPlayer.rotation().y(), clientPlayer.rotation().x())); // camera orientation
             wrapper.write(BedrockTypes.POSITION_2F, MathUtil.calculateMovementDirections(clientPlayer.authInputData(), false)); // raw move vector
 
+            clientPlayer.recordMovementPrediction();
             clientPlayer.authInputData().clear();
             clientPlayer.authInputBlockActions().clear();
         });
