@@ -2,6 +2,8 @@
  * This file is part of ViaBedrock - https://github.com/RaphiMC/ViaBedrock
  * Copyright (C) 2023-2027 RK_01/RaphiMC and contributors
  *
+ * SPDX-License-Identifier: GPL-3.0-or-later
+ *
  * This program is free software: you can redistribute it and/or modify
  * it under the terms of the GNU General Public License as published by
  * the Free Software Foundation, either version 3 of the License, or
@@ -13,7 +15,7 @@
  * GNU General Public License for more details.
  *
  * You should have received a copy of the GNU General Public License
- * along with this program.  If not, see <http://www.gnu.org/licenses/>.
+ * along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
 package com.viaversion.viafabricplus.bedrock.screen.impl.realms;
 
@@ -21,7 +23,6 @@ import com.viaversion.viafabricplus.bedrock.ViaFabricPlusBedrock;
 import com.viaversion.viafabricplus.bedrock.features.realms.BedrockRealmTimelineService;
 import com.viaversion.viafabricplus.bedrock.features.realms.BedrockRealmsError;
 import com.viaversion.viafabricplus.screen.base.VFPScreen;
-import java.util.List;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.Button;
@@ -30,6 +31,8 @@ import net.minecraft.util.FormattedCharSequence;
 import net.raphimc.minecraftauth.bedrock.BedrockAuthManager;
 import net.raphimc.minecraftauth.extra.realms.model.RealmsServer;
 import org.jspecify.annotations.NonNull;
+
+import java.util.List;
 
 public final class BedrockRealmTimelineScreen extends VFPScreen {
 

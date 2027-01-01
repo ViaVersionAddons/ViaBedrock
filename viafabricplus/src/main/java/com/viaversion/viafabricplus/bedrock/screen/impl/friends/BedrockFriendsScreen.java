@@ -2,6 +2,8 @@
  * This file is part of ViaBedrock - https://github.com/RaphiMC/ViaBedrock
  * Copyright (C) 2023-2027 RK_01/RaphiMC and contributors
  *
+ * SPDX-License-Identifier: GPL-3.0-or-later
+ *
  * This program is free software: you can redistribute it and/or modify
  * it under the terms of the GNU General Public License as published by
  * the Free Software Foundation, either version 3 of the License, or
@@ -13,25 +15,22 @@
  * GNU General Public License for more details.
  *
  * You should have received a copy of the GNU General Public License
- * along with this program.  If not, see <http://www.gnu.org/licenses/>.
+ * along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
 package com.viaversion.viafabricplus.bedrock.screen.impl.friends;
 
 import com.viaversion.viafabricplus.bedrock.ViaFabricPlusBedrock;
-import com.viaversion.viafabricplus.bedrock.features.friends.BedrockFriendsService.FriendWorld;
 import com.viaversion.viafabricplus.bedrock.features.friends.BedrockFriendsService;
+import com.viaversion.viafabricplus.bedrock.features.friends.BedrockFriendsService.FriendWorld;
+import com.viaversion.viafabricplus.bedrock.features.friends.BedrockSocialService;
 import com.viaversion.viafabricplus.bedrock.features.friends.BedrockSocialService.FriendRequests;
 import com.viaversion.viafabricplus.bedrock.features.friends.BedrockSocialService.SocialUser;
-import com.viaversion.viafabricplus.bedrock.features.friends.BedrockSocialService;
 import com.viaversion.viafabricplus.bedrock.features.friends.BedrockXboxError;
 import com.viaversion.viafabricplus.bedrock.protocoltranslator.network.BedrockConnectionUtil;
 import com.viaversion.viafabricplus.screen.base.VFPScreen;
 import com.viaversion.viafabricplus.screen.base.list.VFPList;
 import com.viaversion.viafabricplus.screen.base.list.VFPListEntry;
 import com.viaversion.viafabricplus.screen.base.list.VFPTextEntry;
-import java.util.Comparator;
-import java.util.List;
-import java.util.concurrent.TimeUnit;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
@@ -43,6 +42,10 @@ import net.raphimc.minecraftauth.bedrock.BedrockAuthManager;
 import net.raphimc.viabedrock.protocol.data.ProtocolConstants;
 import org.jetbrains.annotations.Nullable;
 import org.jspecify.annotations.NonNull;
+
+import java.util.Comparator;
+import java.util.List;
+import java.util.concurrent.TimeUnit;
 
 public final class BedrockFriendsScreen extends VFPScreen {
 

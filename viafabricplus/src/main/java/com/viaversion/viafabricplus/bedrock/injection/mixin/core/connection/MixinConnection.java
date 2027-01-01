@@ -2,6 +2,8 @@
  * This file is part of ViaBedrock - https://github.com/RaphiMC/ViaBedrock
  * Copyright (C) 2023-2027 RK_01/RaphiMC and contributors
  *
+ * SPDX-License-Identifier: GPL-3.0-or-later
+ *
  * This program is free software: you can redistribute it and/or modify
  * it under the terms of the GNU General Public License as published by
  * the Free Software Foundation, either version 3 of the License, or
@@ -13,7 +15,7 @@
  * GNU General Public License for more details.
  *
  * You should have received a copy of the GNU General Public License
- * along with this program.  If not, see <http://www.gnu.org/licenses/>.
+ * along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
 package com.viaversion.viafabricplus.bedrock.injection.mixin.core.connection;
 
@@ -31,15 +33,7 @@ import com.viaversion.viafabricplus.injection.access.core.IConnection;
 import com.viaversion.viaversion.api.protocol.version.ProtocolVersion;
 import io.netty.bootstrap.AbstractBootstrap;
 import io.netty.bootstrap.Bootstrap;
-import io.netty.channel.Channel;
-import io.netty.channel.ChannelFuture;
-import io.netty.channel.ChannelFutureListener;
-import io.netty.channel.ChannelHandlerContext;
-import io.netty.channel.SimpleChannelInboundHandler;
-import java.io.IOException;
-import java.net.InetAddress;
-import java.net.InetSocketAddress;
-import java.net.SocketAddress;
+import io.netty.channel.*;
 import net.minecraft.network.Connection;
 import net.minecraft.network.protocol.Packet;
 import net.minecraft.server.network.EventLoopGroupHolder;
@@ -49,17 +43,18 @@ import net.raphimc.viabedrock.api.BedrockProtocolVersion;
 import org.cloudburstmc.netty.channel.nethernet.NetherNetChannelFactory;
 import org.cloudburstmc.netty.channel.nethernet.config.NetherChannelOption;
 import org.cloudburstmc.netty.channel.nethernet.config.NetherNetAddress;
-import org.cloudburstmc.netty.channel.nethernet.signaling.NetherNetClientSignaling;
-import org.cloudburstmc.netty.channel.nethernet.signaling.NetherNetDiscoverySignaling;
-import org.cloudburstmc.netty.channel.nethernet.signaling.NetherNetHTTPClientSignaling;
-import org.cloudburstmc.netty.channel.nethernet.signaling.NetherNetXboxRpcSignaling;
-import org.cloudburstmc.netty.channel.nethernet.signaling.NetherNetXboxSignaling;
+import org.cloudburstmc.netty.channel.nethernet.signaling.*;
 import org.cloudburstmc.netty.util.nethernet.OperatorIdentity;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
+
+import java.io.IOException;
+import java.net.InetAddress;
+import java.net.InetSocketAddress;
+import java.net.SocketAddress;
 
 @Mixin(value = Connection.class, priority = 1001) // Apply after ViaFabricPlus' own connection mixin
 public abstract class MixinConnection extends SimpleChannelInboundHandler<Packet<?>> {
